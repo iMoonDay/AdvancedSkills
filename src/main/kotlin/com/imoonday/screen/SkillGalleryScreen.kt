@@ -1,11 +1,9 @@
 package com.imoonday.screen
 
+import com.imoonday.*
 import com.imoonday.screen.component.CustomScrollContainer
 import com.imoonday.skill.Skill
-import com.imoonday.util.alpha
-import com.imoonday.util.id
-import com.imoonday.util.toText
-import com.imoonday.util.translate
+import com.imoonday.util.*
 import io.wispforest.owo.ui.base.BaseOwoScreen
 import io.wispforest.owo.ui.component.Components
 import io.wispforest.owo.ui.component.LabelComponent
@@ -66,18 +64,18 @@ class SkillGalleryScreen(
 
         rootComponent.child(Containers.horizontalFlow(Sizing.fill(100), Sizing.content()).apply {
             horizontalAlignment(HorizontalAlignment.CENTER)
-            child(Components.label(translate("screen", "gallery.title")))
+            child(Components.label(TranslationUtils.translate("screen", "gallery.title", arrayOf<Any>())))
         })
         rootComponent.child(Containers.horizontalFlow(Sizing.fill(100), Sizing.fill(95)).apply {
             horizontalAlignment(HorizontalAlignment.CENTER)
             child(skillScroll)
             child(infoBox)
         })
-        rootComponent.child(Components.texture(id("suggestion.png"), 0, 0, 16, 16, 16, 16).apply {
+        rootComponent.child(Components.texture(AdvancedSkills.id("suggestion.png"), 0, 0, 16, 16, 16, 16).apply {
             tooltip(
                 listOf(
-                    translate("screen", "gallery.suggestion"),
-                    issueUrl.toText().formatted(Formatting.GRAY)
+                    TranslationUtils.translate("screen", "gallery.suggestion", arrayOf<Any>()),
+                    Util.toText(issueUrl).formatted(Formatting.GRAY)
                 )
             )
             mouseDown().subscribe { _, _, button ->
@@ -111,27 +109,48 @@ class SkillGalleryScreen(
                     alignment(HorizontalAlignment.CENTER, VerticalAlignment.CENTER)
                     child(Components.texture(it.icon, 0, 0, 32, 32, 32, 32))
                 })
-                child(Components.label(translate("screen", "gallery.info.name", it.name.string)).trim())
+                child(Components.label(
+                    TranslationUtils.translate(
+                        "screen",
+                        "gallery.info.name",
+                        arrayOf<Any>(it.name.string)
+                    )
+                ).trim())
                 child(
                     Components.label(
-                        translate(
+                        TranslationUtils.translate(
                             "screen",
                             "gallery.info.type",
-                            it.types.joinToString(" ") { type -> type.displayName.string })
+                            arrayOf<Any>(it.types.joinToString(" ") { type -> type.displayName.string })
+                        )
                     )
                         .trim()
                 )
-                child(Components.label(translate("screen", "gallery.info.description", it.description.string)).trim())
+                child(Components.label(
+                    TranslationUtils.translate(
+                        "screen",
+                        "gallery.info.description",
+                        arrayOf<Any>(it.description.string)
+                    )
+                ).trim())
                 child(
                     Components.label(
-                        translate(
+                        TranslationUtils.translate(
                             "screen",
                             "gallery.info.cooldown",
-                            "${it.getCooldown(client?.world) / 20.0}s"
+                            arrayOf<Any>(
+                                "${it.getCooldown(client?.world) / 20.0}s"
+                            )
                         )
                     ).trim()
                 )
-                child(Components.label(translate("screen", "gallery.info.rarity", it.rarity.displayName.string)).trim())
+                child(Components.label(
+                    TranslationUtils.translate(
+                        "screen",
+                        "gallery.info.rarity",
+                        arrayOf<Any>(it.rarity.displayName.string)
+                    )
+                ).trim())
             }
         }
     }
@@ -164,7 +183,7 @@ class SkillGalleryScreen(
             child(content)
             alignment(HorizontalAlignment.CENTER, VerticalAlignment.CENTER)
 
-            content.child(Components.label(index.toString().padStart(3, '0').toText()))
+            content.child(Components.label(Util.toText(index.toString().padStart(3, '0'))))
             content.child(Components.texture(skill.icon, 0, 0, 16, 16, 16, 16))
             content.child(Containers.verticalFlow(Sizing.content(), Sizing.content()).apply {
                 gap(2)
@@ -175,8 +194,8 @@ class SkillGalleryScreen(
                 child(Containers.horizontalFlow(Sizing.content(), Sizing.content()).apply {
                     gap(5)
                     child(Components.label(skill.rarity.displayName))
-                    child(Components.label("|".toText()))
-                    child(Components.label(skill.types.joinToString(" ") { it.displayName.string }.toText()))
+                    child(Components.label(Util.toText("|")))
+                    child(Components.label(Util.toText(skill.types.joinToString(" ") { it.displayName.string })))
                 })
             })
 
@@ -191,7 +210,7 @@ class SkillGalleryScreen(
             if (selectedSkill == skill || hovered) {
                 context.fill(
                     x, y, x + width, y + height,
-                    Color.WHITE.alpha(if (selectedSkill == skill) 0.4 else 0.2).rgb
+                    Util.alpha(Color.WHITE, if (selectedSkill == skill) 0.4 else 0.2).rgb
                 )
             }
         }

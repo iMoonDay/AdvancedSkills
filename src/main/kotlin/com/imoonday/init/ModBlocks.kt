@@ -1,9 +1,9 @@
 package com.imoonday.init
 
+import com.imoonday.*
 import com.imoonday.block.FrostTrapBlock
 import com.imoonday.block.InvisibleTrapBlock
 import com.imoonday.block.entity.InvisibleTrapBlockEntity
-import com.imoonday.util.id
 import net.fabricmc.fabric.api.`object`.builder.v1.block.FabricBlockSettings
 import net.minecraft.block.Block
 import net.minecraft.block.entity.BlockEntity
@@ -44,7 +44,7 @@ object ModBlocks {
     val FROST_TRAP_ENTITY = registerEntity("frost_trap", ::InvisibleTrapBlockEntity, FROST_TRAP)
 
     fun <T : Block> T.register(id: String): T {
-        return Registry.register(Registries.BLOCK, id(id), this)
+        return Registry.register(Registries.BLOCK, AdvancedSkills.id(id), this)
     }
 
     fun <T : BlockEntity> registerEntity(
@@ -52,7 +52,7 @@ object ModBlocks {
         factory: BlockEntityFactory<T>,
         vararg blocks: Block,
     ): BlockEntityType<T> = Registry.register(
-        Registries.BLOCK_ENTITY_TYPE, id(id), BlockEntityType.Builder.create(factory, *blocks).build(
+        Registries.BLOCK_ENTITY_TYPE, AdvancedSkills.id(id), BlockEntityType.Builder.create(factory, *blocks).build(
             Util.getChoiceType(TypeReferences.BLOCK_ENTITY, id)
         )
     )

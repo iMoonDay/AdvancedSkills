@@ -1,8 +1,8 @@
 package com.imoonday.init
 
+import com.imoonday.*
 import com.imoonday.component.properties
 import com.imoonday.effect.*
-import com.imoonday.util.id
 import net.minecraft.entity.LivingEntity
 import net.minecraft.entity.effect.StatusEffect
 import net.minecraft.nbt.NbtElement
@@ -31,7 +31,7 @@ object ModEffects {
 
     fun <T : StatusEffect> T.register(id: String): T {
         if (this is SyncClientEffect) SYNC_CLIENT_EFFECTS.add(this)
-        return Registry.register(Registries.STATUS_EFFECT, id(id), this)
+        return Registry.register(Registries.STATUS_EFFECT, AdvancedSkills.id(id), this)
     }
 
     fun init() = Unit

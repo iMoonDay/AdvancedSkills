@@ -1,7 +1,7 @@
 package com.imoonday.network
 
+import com.imoonday.*
 import com.imoonday.util.canFreshChoice
-import com.imoonday.util.id
 import com.imoonday.util.learnableData
 import com.imoonday.util.refreshChoice
 import net.fabricmc.fabric.api.networking.v1.FabricPacket
@@ -13,7 +13,7 @@ class RefreshChoiceC2SRequest : FabricPacket {
 
     companion object {
 
-        val id = id("refresh_choice_c2s")
+        val id = AdvancedSkills.id("refresh_choice_c2s")
         val pType = PacketType.create(id) {
             RefreshChoiceC2SRequest()
         }!!

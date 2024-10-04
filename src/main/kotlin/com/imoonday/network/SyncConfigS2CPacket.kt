@@ -1,7 +1,7 @@
 package com.imoonday.network
 
+import com.imoonday.*
 import com.imoonday.config.Config
-import com.imoonday.util.id
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.fabricmc.fabric.api.networking.v1.FabricPacket
 import net.fabricmc.fabric.api.networking.v1.PacketType
@@ -14,7 +14,7 @@ class SyncConfigS2CPacket(
 
     companion object {
 
-        val id = id("sync_config_s2c")
+        val id = AdvancedSkills.id("sync_config_s2c")
         val pType = PacketType.create(id) {
             SyncConfigS2CPacket(it.readNbt()!!)
         }!!

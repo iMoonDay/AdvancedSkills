@@ -1,8 +1,7 @@
 package com.imoonday.render
 
 import com.imoonday.config.UIConfig
-import com.imoonday.util.alpha
-import com.imoonday.util.skillContainer
+import com.imoonday.util.*
 import net.minecraft.client.MinecraftClient
 import net.minecraft.client.gui.DrawContext
 import java.awt.Color
@@ -33,7 +32,7 @@ object SkillSlotRenderer {
             y,
             x + 18 * layout.maxOf { it.size } + 2,
             y + 18 * layout.size + 2,
-            Color.DARK_GRAY.alpha(0.75).rgb
+            Utils.alpha(Color.DARK_GRAY, 0.75).rgb
         )
     }
 

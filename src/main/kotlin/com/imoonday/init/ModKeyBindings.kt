@@ -3,10 +3,7 @@ package com.imoonday.init
 import com.imoonday.network.UseSkillC2SRequest
 import com.imoonday.screen.*
 import com.imoonday.skill.Skills
-import com.imoonday.util.SkillContainer
-import com.imoonday.util.isPressedInScreen
-import com.imoonday.util.learnableData
-import com.imoonday.util.requestUse
+import com.imoonday.util.*
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper
 import net.minecraft.client.MinecraftClient
@@ -78,7 +75,7 @@ object ModKeyBindings {
                 if (key.isPressed && pressStates[key] == false) {
                     callback(it, key)
                     pressStates[key] = true
-                } else if (!key.isPressed && !key.isPressedInScreen && pressStates[key] == true) {
+                } else if (!key.isPressed && !Utils.isPressedInScreen(key) && pressStates[key] == true) {
                     releaseCallback(it, key)
                     pressStates[key] = false
                 }

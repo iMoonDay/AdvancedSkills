@@ -5,9 +5,7 @@ import com.imoonday.init.ModSounds
 import com.imoonday.trigger.AttackTrigger
 import com.imoonday.trigger.PersistentTrigger
 import com.imoonday.trigger.RespawnTrigger
-import com.imoonday.util.SkillType
-import com.imoonday.util.UseResult
-import com.imoonday.util.translate
+import com.imoonday.util.*
 import net.minecraft.entity.EquipmentSlot
 import net.minecraft.entity.LivingEntity
 import net.minecraft.entity.damage.DamageSource
@@ -36,9 +34,15 @@ class DisarmSkill : Skill(
         if (!player.isUsing()) return amount
         if (Random.nextFloat() <= 0.45f) {
             target.addStatusEffect(StatusEffectInstance(ModEffects.DISARM, 20 * 5, 0))
-            player.sendMessage(translate("skill", "disarm.success"), true)
+            player.sendMessage(TranslationUtils.translate("skill", "disarm.success", arrayOf<Any>()), true)
             target.world.playSound(null, player.blockPos, ModSounds.DISARM, SoundCategory.PLAYERS)
-            (target as? PlayerEntity)?.sendMessage(translate("skill", "disarm.disarmed"), true)
+            (target as? PlayerEntity)?.sendMessage(
+                TranslationUtils.translate(
+                    "skill",
+                    "disarm.disarmed",
+                    arrayOf<Any>()
+                ), true
+            )
             if (Random.nextFloat() <= 0.01f) {
                 if (target is ServerPlayerEntity)
                     target.dropSelectedItem(true)
@@ -49,7 +53,7 @@ class DisarmSkill : Skill(
                 }
             }
         } else {
-            player.sendMessage(translate("skill", "disarm.failed"), true)
+            player.sendMessage(TranslationUtils.translate("skill", "disarm.failed", arrayOf<Any>()), true)
         }
 
         player.stopUsing()

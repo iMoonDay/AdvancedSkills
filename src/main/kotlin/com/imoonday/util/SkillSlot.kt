@@ -1,5 +1,6 @@
 package com.imoonday.util
 
+import com.imoonday.*
 import com.imoonday.skill.Skill
 import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.nbt.NbtCompound
@@ -16,7 +17,7 @@ sealed class SkillSlot(
     open val u: Int = (index - 1) * 9
     abstract val v: Int
     val tooltip: Text
-        get() = translate("skillSlot", type, index)
+        get() = TranslationUtils.translate("skillSlot", type, arrayOf<Any>(index))
 
     fun isEmpty() = skill.isEmpty()
     fun toNbt(): NbtCompound = NbtCompound().apply {
@@ -85,7 +86,7 @@ sealed class SkillSlot(
 
     companion object {
 
-        val indexTexture = id("index.png")
+        val indexTexture = AdvancedSkills.id("index.png")
 
         fun fromNbt(tag: NbtCompound): SkillSlot {
             val index = tag.getInt("index")

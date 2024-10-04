@@ -3,9 +3,7 @@ package com.imoonday.skill
 import com.imoonday.component.properties
 import com.imoonday.entity.SpecialTameHorseEntity
 import com.imoonday.component.Components
-import com.imoonday.util.SkillType
-import com.imoonday.util.UseResult
-import com.imoonday.util.translateSkill
+import com.imoonday.util.*
 import net.minecraft.server.network.ServerPlayerEntity
 import net.minecraft.server.world.ServerWorld
 import net.minecraft.sound.SoundEvents
@@ -20,9 +18,10 @@ class ExclusiveMountSkill : Skill(
 
     override fun use(user: ServerPlayerEntity): UseResult {
         if (!user.isOnGround && !user.isTouchingWater || user.hasVehicle()) return UseResult.fail(
-            translateSkill(
+            TranslationUtils.translateSkill(
                 "exclusive_mount",
-                "unsupportedStatus"
+                "unsupportedStatus",
+                arrayOf<Any>()
             )
         )
         val newHorse = SpecialTameHorseEntity(user.world, user).apply {
@@ -43,6 +42,12 @@ class ExclusiveMountSkill : Skill(
             newHorse.putPlayerOnBack(user)
             user.startCooling()
             return UseResult.consume()
-        } else return UseResult.fail(translateSkill("exclusive_mount", "unsupportedPlace"))
+        } else return UseResult.fail(
+            TranslationUtils.translateSkill(
+                "exclusive_mount",
+                "unsupportedPlace",
+                arrayOf<Any>()
+            )
+        )
     }
 }

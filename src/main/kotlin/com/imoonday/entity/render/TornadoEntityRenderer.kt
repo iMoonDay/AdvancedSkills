@@ -1,8 +1,8 @@
 package com.imoonday.entity.render
 
+import com.imoonday.*
 import com.imoonday.entity.TornadoEntity
 import com.imoonday.init.ModEntities
-import com.imoonday.util.id
 import net.minecraft.client.model.ModelPart
 import net.minecraft.client.render.OverlayTexture
 import net.minecraft.client.render.RenderLayer
@@ -42,7 +42,7 @@ class TornadoEntityRenderer(val context: EntityRendererFactory.Context) :
 
     companion object {
 
-        val texture = id("textures/entity/tornado.png")
+        val texture = AdvancedSkills.id("textures/entity/tornado.png")
         private val layer: RenderLayer = RenderLayer.getEntityTranslucentCull(texture)
     }
 }

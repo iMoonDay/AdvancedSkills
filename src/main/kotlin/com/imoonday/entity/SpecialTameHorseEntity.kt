@@ -1,12 +1,10 @@
 package com.imoonday.entity
 
-import com.imoonday.util.startCooling
 import com.imoonday.component.properties
-import com.imoonday.util.stopCooling
 import com.imoonday.component.Components
 import com.imoonday.init.ModEntities
 import com.imoonday.skill.Skills
-import com.imoonday.util.translateSkill
+import com.imoonday.util.*
 import net.minecraft.block.LeavesBlock
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.EquipmentSlot
@@ -36,14 +34,21 @@ class SpecialTameHorseEntity(entityType: EntityType<out HorseEntity>, world: Wor
         equipHorseArmor(owner, Items.DIAMOND_HORSE_ARMOR.defaultStack)
         setEquipmentDropChance(EquipmentSlot.CHEST, 0.0f)
         updateSaddle()
-        customName = translateSkill("exclusive_mount", "customName", owner.displayName.string)
+        customName =
+            TranslationUtils.translateSkill("exclusive_mount", "customName", arrayOf<Any>(owner.displayName.string))
     }
 
     override fun method_48926(): EntityView = world
 
     public override fun putPlayerOnBack(player: PlayerEntity) {
         if (owner != player) {
-            if (!world.isClient) player.sendMessage(translateSkill("exclusive_mount", "notOwner"), true)
+            if (!world.isClient) player.sendMessage(
+                TranslationUtils.translateSkill(
+                    "exclusive_mount",
+                    "notOwner",
+                    arrayOf<Any>()
+                ), true
+            )
             return
         }
         super.putPlayerOnBack(player)
@@ -65,15 +70,21 @@ class SpecialTameHorseEntity(entityType: EntityType<out HorseEntity>, world: Wor
             val attacker = damageSource.attacker ?: damageSource.source
             sendMessage(
                 if (attacker == null) {
-                    translateSkill("exclusive_mount", "dead", blockPos.x, blockPos.y, blockPos.z)
+                    TranslationUtils.translateSkill(
+                        "exclusive_mount",
+                        "dead",
+                        arrayOf<Any>(blockPos.x, blockPos.y, blockPos.z)
+                    )
                 } else {
-                    translateSkill(
+                    TranslationUtils.translateSkill(
                         "exclusive_mount",
                         "killed",
-                        blockPos.x,
-                        blockPos.y,
-                        blockPos.z,
-                        attacker.displayName.string
+                        arrayOf<Any>(
+                            blockPos.x,
+                            blockPos.y,
+                            blockPos.z,
+                            attacker.displayName.string
+                        )
                     )
                 }
             )
@@ -128,7 +139,7 @@ class SpecialTameHorseEntity(entityType: EntityType<out HorseEntity>, world: Wor
 
     override fun openInventory(player: PlayerEntity) {
         if (!world.isClient) player.sendMessage(
-            translateSkill("exclusive_mount", "inventory"),
+            TranslationUtils.translateSkill("exclusive_mount", "inventory", arrayOf<Any>()),
             true
         )
     }

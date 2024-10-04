@@ -28,12 +28,12 @@ class SkillWheelScreen : Screen(Text.empty()) {
         if (size <= 0) size = 1
         val centerX = context.scaledWindowWidth / 2
         val centerY = context.scaledWindowHeight / 2
-        context.drawTextWithBackground(
-            translate("screen", "wheel.tip"),
+        Utils.drawTextWithBackground(
+            context, TranslationUtils.translate("screen", "wheel.tip", arrayOf<Any>()),
             centerX,
             6,
             Color.WHITE.rgb,
-            Color.GRAY.alpha(0.4).rgb
+            Utils.alpha(Color.GRAY, 0.4).rgb
         )
         val positions = calculatePositions(size)
         selectingSlot = findSlot(size, mouseX, mouseY, centerX, centerY)
@@ -52,33 +52,38 @@ class SkillWheelScreen : Screen(Text.empty()) {
                 )
             }
         }
-        context.drawTextWithBackground(
-            selectingSlot?.let { player.getSkill(it).name } ?: translate("screen", "wheel.cancel"),
+        Utils.drawTextWithBackground(
+            context,
+            selectingSlot?.let { player.getSkill(it).name } ?: TranslationUtils.translate(
+                "screen",
+                "wheel.cancel",
+                arrayOf<Any>()
+            ),
             centerX,
             centerY - 16 - 4,
             Color.WHITE.rgb,
-            Color.GRAY.alpha(0.4).rgb
+            Utils.alpha(Color.GRAY, 0.4).rgb
         )
         selectingSlot?.let {
             ModKeyBindings.skillKeys.getOrNull(it - 1)?.run {
-                if (!this.isUnbound) context.drawTextWithBackground(
-                    boundKeyLocalizedText,
+                if (!this.isUnbound) Utils.drawTextWithBackground(
+                    context, boundKeyLocalizedText,
                     centerX,
                     centerY + 8 + 4,
                     Color.WHITE.rgb,
-                    Color.GRAY.alpha(0.4).rgb
+                    Utils.alpha(Color.GRAY, 0.4).rgb
                 )
             }
             it.let { player.getSkill(it) }.takeIf { !it.invalid }?.run {
                 var y = centerY + 60
                 textRenderer.textHandler.wrapLines(description, (context.scaledWindowWidth * 0.65).toInt(), Style.EMPTY)
                     .forEach {
-                        context.drawTextWithBackground(
-                            it.string,
+                        Utils.drawTextWithBackground(
+                            context, it.string,
                             centerX,
                             y,
                             Color.WHITE.rgb,
-                            Color.GRAY.alpha(0.4).rgb
+                            Utils.alpha(Color.GRAY, 0.4).rgb
                         )
                         y += textRenderer.fontHeight + 2
                     }
@@ -115,7 +120,7 @@ class SkillWheelScreen : Screen(Text.empty()) {
     override fun tick() {
         super.tick()
         handleMovement()
-        if (!ModKeyBindings.QUICK_CAST.isPressedInScreen) close()
+        if (!Utils.isPressedInScreen(ModKeyBindings.QUICK_CAST)) close()
     }
 
     override fun close() {
@@ -173,6 +178,6 @@ class SkillWheelScreen : Screen(Text.empty()) {
             options.jumpKey,
             options.sprintKey,
             options.sneakKey
-        ).forEach { it.isPressed = it.isPressedInScreen }
+        ).forEach { it.isPressed = Utils.isPressedInScreen(it) }
     }
 }

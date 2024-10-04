@@ -24,6 +24,7 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback
 import net.fabricmc.fabric.api.loot.v2.LootTableEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.minecraft.block.Blocks
+import net.minecraft.client.*
 import net.minecraft.client.render.entity.LivingEntityRenderer
 import net.minecraft.client.render.entity.PlayerEntityRenderer
 import net.minecraft.loot.LootPool
@@ -106,7 +107,7 @@ object EventHandler {
 
     fun registerClient() {
         HudRenderCallback.EVENT.register { context, _ ->
-            SkillSlotRenderer.render(client!!, context)
+            SkillSlotRenderer.render(MinecraftClient.getInstance()!!, context)
             Skill.getTriggers<HudRenderTrigger>().forEach { it.render(context) }
             Skill.getTriggers<CrosshairTrigger> { it.shouldRender() && it.getPriority() < 0 }
                 .minByOrNull { it.getPriority() }

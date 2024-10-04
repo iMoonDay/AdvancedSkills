@@ -4,9 +4,7 @@ import com.imoonday.trigger.AutoStopTrigger
 import com.imoonday.trigger.BreatheInWaterTrigger
 import com.imoonday.trigger.FluidMovementTrigger
 import com.imoonday.trigger.TickTrigger
-import com.imoonday.util.SkillType
-import com.imoonday.util.UseResult
-import com.imoonday.util.toBlockPos
+import com.imoonday.util.*
 import net.minecraft.client.network.ClientPlayerEntity
 import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.fluid.Fluid
@@ -31,7 +29,7 @@ class LiquidShieldSkill : Skill(
     override fun clientTick(player: ClientPlayerEntity, usedTime: Int) {
         if (player.isUsing()
             && usedTime % 4 == 0
-            && player.world.getFluidState(player.eyePos.toBlockPos()).isOf(Fluids.WATER)
+            && player.world.getFluidState(Utils.toBlockPos(player.eyePos)).isOf(Fluids.WATER)
         ) {
             val rotation = player.rotationVector.normalize().multiply(player.width / 2.0)
             player.world.addParticle(

@@ -2,10 +2,7 @@ package com.imoonday.skill
 
 import com.imoonday.trigger.DamageTrigger
 import com.imoonday.trigger.ReflectionTrigger
-import com.imoonday.util.SkillType
-import com.imoonday.util.UseResult
-import com.imoonday.util.playSound
-import com.imoonday.util.translateSkill
+import com.imoonday.util.*
 import net.minecraft.entity.Entity
 import net.minecraft.entity.damage.DamageSource
 import net.minecraft.server.network.ServerPlayerEntity
@@ -38,9 +35,8 @@ class PerfectReflectionSkill : Skill(
         player.playSound(SoundEvents.ITEM_SHIELD_BLOCK)
         player.heal(amount / 10)
         player.sendMessage(
-            translateSkill(
-                id.path, "success",
-                time?.let { " ${it / 1000.0}s" } ?: ""), true)
+            TranslationUtils.translateSkill(id.path, "success",
+                arrayOf<Any>(time?.let { " ${it / 1000.0}s" } ?: "")), true)
         attacker?.run {
             damage(player.damageSources.thorns(player), amount * 1.5f)
             velocityDirty = true

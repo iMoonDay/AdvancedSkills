@@ -1,8 +1,8 @@
 package com.imoonday.init
 
+import com.imoonday.*
 import com.imoonday.item.SkillFruitItem
 import com.imoonday.skill.Skill
-import com.imoonday.util.id
 import net.minecraft.item.Item
 import net.minecraft.registry.Registries
 import net.minecraft.registry.Registry
@@ -38,7 +38,7 @@ object ModItems {
 
     fun <T : Item> T.register(id: String): T {
         if (this is SkillFruitItem) FRUITS.add(this)
-        return Registry.register(Registries.ITEM, id(id), this)
+        return Registry.register(Registries.ITEM, AdvancedSkills.id(id), this)
     }
 
     fun init() = Unit

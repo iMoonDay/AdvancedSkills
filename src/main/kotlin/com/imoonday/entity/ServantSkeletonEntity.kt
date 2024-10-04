@@ -1,9 +1,8 @@
 package com.imoonday.entity
 
-import com.imoonday.util.isUsing
 import com.imoonday.init.ModEntities
 import com.imoonday.skill.Skills
-import com.imoonday.util.translateSkill
+import com.imoonday.util.*
 import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.EquipmentSlot
@@ -37,7 +36,8 @@ class ServantSkeletonEntity(
 
     constructor(world: World, owner: PlayerEntity) : this(ModEntities.SERVANT_SKELETON, world) {
         ownerUuid = owner.uuid
-        customName = translateSkill("undead_summoning", "customName", owner.displayName.string)
+        customName =
+            TranslationUtils.translateSkill("undead_summoning", "customName", arrayOf<Any>(owner.displayName.string))
         equipStack(EquipmentSlot.MAINHAND, ItemStack(Items.BOW))
         refreshPositionAndAngles(owner.x, owner.y, owner.z, owner.yaw, owner.pitch)
     }

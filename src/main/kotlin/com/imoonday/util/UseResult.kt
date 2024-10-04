@@ -1,9 +1,9 @@
 package com.imoonday.util
 
-import com.imoonday.skill.Skill
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.text.Text
+import com.imoonday.skill.*
+import net.minecraft.entity.player.*
+import net.minecraft.nbt.*
+import net.minecraft.text.*
 
 class UseResult(
     val success: Boolean,
@@ -27,10 +27,10 @@ class UseResult(
         fun of(success: Boolean, successMessage: Text? = null, failMessage: Text? = null) =
             if (success) success(successMessage) else fail(failMessage)
 
-        fun passive(name: String) = fail(translate("useSkill", "passive", name))
+        fun passive(name: String) = fail(TranslationUtils.translate("useSkill", "passive", arrayOf<Any>(name)))
         fun startUsing(user: PlayerEntity, skill: Skill, data: NbtCompound? = null, failedMessage: Text? = null) = of(
             user.startUsing(skill, data), null,
-            failedMessage ?: translateActive(true, skill.name.string)
+            failedMessage ?: TranslationUtils.translateActive(true, skill.name.string)
         )
 
         fun toggleUsing(
@@ -40,7 +40,7 @@ class UseResult(
         ): UseResult {
             val active = user.toggleUsing(skill, data)
             if (!active) user.startCooling(skill)
-            return consume(translateActive(active, skill.name.string))
+            return consume(TranslationUtils.translateActive(active, skill.name.string))
         }
     }
 }

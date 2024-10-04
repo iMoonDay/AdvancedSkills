@@ -11,6 +11,7 @@ import com.imoonday.util.PlayerUtils.getNextLevelExp
 import com.imoonday.util.PlayerUtils.shouldLearnSkill
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
+import net.minecraft.client.*
 import net.minecraft.client.network.ClientPlayerEntity
 import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.entity.projectile.ProjectileUtil
@@ -116,16 +117,18 @@ fun PlayerEntity.learn(skill: Skill, toast: Boolean = true, message: Boolean = t
                 ServerPlayNetworking.send(it, LearnSkillS2CPacket(skill, toast))
             }
             if (message) {
-                sendMessage(translate("learnSkill", "message", skill.name.string).styled {
-                    it.withHoverEvent(
-                        HoverEvent(
-                            HoverEvent.Action.SHOW_ITEM,
-                            HoverEvent.ItemStackContent(skill.item?.defaultStack ?: Items.AIR.defaultStack)
-                        )
-                    )
-                })
+                sendMessage(
+                    TranslationUtils.translate("learnSkill", "message", arrayOf<Any>(skill.name.string))
+                        .styled {
+                            it.withHoverEvent(
+                                HoverEvent(
+                                    HoverEvent.Action.SHOW_ITEM,
+                                    HoverEvent.ItemStackContent(skill.item?.defaultStack ?: Items.AIR.defaultStack)
+                                )
+                            )
+                        })
                 if (skillContainer.getAllSkills().size == Skill.getValidSkills().size)
-                    sendMessage(translate("learnSkill", "all"))
+                    sendMessage(TranslationUtils.translate("learnSkill", "all", arrayOf<Any>()))
             }
         }
         syncData()
@@ -134,12 +137,12 @@ fun PlayerEntity.learn(skill: Skill, toast: Boolean = true, message: Boolean = t
 fun PlayerEntity.learnAll(toast: Boolean = false) =
     Skill.getLearnableSkills(learnedSkills)
         .forEach { learn(it, toast, false) }
-        .also { sendMessage(translate("learnSkill", "all")) }
+        .also { sendMessage(TranslationUtils.translate("learnSkill", "all", arrayOf<Any>())) }
 
 fun PlayerEntity.forget(skill: Skill, message: Boolean = true): Boolean =
     skillContainer.forget(skill, { result ->
         if (result && message) {
-            sendMessage(translate("forgetSkill", "message", skill.name.string).styled {
+            sendMessage(TranslationUtils.translate("forgetSkill", "message", arrayOf<Any>(skill.name.string)).styled {
                 it.withHoverEvent(
                     HoverEvent(
                         HoverEvent.Action.SHOW_ITEM,
@@ -157,7 +160,14 @@ fun PlayerEntity.forget(skill: Skill, message: Boolean = true): Boolean =
     }
 
 fun PlayerEntity.forgetAll() =
-    learnedSkills.forEach { forget(it, false) }.also { sendMessage(translate("forgetSkill", "all")) }
+    learnedSkills.forEach { forget(it, false) }.also {
+        sendMessage(
+            TranslationUtils.translate(
+                "forgetSkill",
+                "all",
+                arrayOf<Any>()
+            )
+        ) }
 
 fun PlayerEntity.learnRandomly(filter: (Skill) -> Boolean = { true }): Boolean =
     Skill.getValidSkills()
@@ -336,7 +346,7 @@ private fun PlayerEntity.updateLevel() {
         }
     }
     if (added && this is ServerPlayerEntity) {
-        sendMessage(translate("skillLevel", "addChoice"))
+        sendMessage(TranslationUtils.translate("skillLevel", "addChoice", arrayOf<Any>()))
         playSound(SoundEvents.ENTITY_PLAYER_LEVELUP)
         syncData()
     }
@@ -410,7 +420,13 @@ fun ServerPlayerEntity.onDamage() {
     lastDamagedTime = Util.getMeasuringTimeMs()
     val l = lastDamagedTime - lastReflectedTime
     if (l < 1000) {
-        sendMessage(translateSkill("extreme_reflection", "early", (l / 1000.0).toString()), true)
+        sendMessage(
+            TranslationUtils.translateSkill(
+                "extreme_reflection",
+                "early",
+                arrayOf<Any>((l / 1000.0).toString())
+            ), true
+        )
         lastReflectedTime = 0
         lastDamagedTime = 0
     }
@@ -471,7 +487,7 @@ val PlayerEntity.skillInitialized: Boolean
 
 fun PlayerEntity.updateScreen(data: NbtCompound = NbtCompound()) {
     if (world.isClient) {
-        (client!!.currentScreen as? AutoSyncedScreen)?.update(data)
+        (MinecraftClient.getInstance()!!.currentScreen as? AutoSyncedScreen)?.update(data)
     }
 }
 
@@ -498,6 +514,6 @@ fun ServerPlayerEntity.spawnParticles(
 fun ServerPlayerEntity.playSound(sound: SoundEvent) = world.playSound(null, blockPos, sound, SoundCategory.PLAYERS)
 
 val clientPlayer: ClientPlayerEntity?
-    get() = client?.player
+    get() = MinecraftClient.getInstance()?.player
 val PlayerEntity.horizontalRotationVector: Vec3d
     get() = getRotationVector(0f, yaw)

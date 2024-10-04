@@ -40,11 +40,17 @@ class PrimaryConfinementSkill : LongPressSkill(
                         true
                     )
                 )
-                return UseResult.success(translateSkill("primary_confinement", "success"))
+                return UseResult.success(
+                    TranslationUtils.translateSkill(
+                        "primary_confinement",
+                        "success",
+                        arrayOf<Any>()
+                    )
+                )
             }
-            return UseResult.pass(translateSkill("primary_confinement", "failed"))
+            return UseResult.pass(TranslationUtils.translateSkill("primary_confinement", "failed", arrayOf<Any>()))
         }
-        return UseResult.pass(translateSkill("primary_confinement", "empty"))
+        return UseResult.pass(TranslationUtils.translateSkill("primary_confinement", "empty", arrayOf<Any>()))
     }
 
     override fun getCrosshair(): Crosshair {

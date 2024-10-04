@@ -1,8 +1,8 @@
 package com.imoonday.entity
 
+import com.imoonday.*
 import com.imoonday.entity.render.EffectEnergyBallEntityRenderer
 import com.imoonday.init.ModEntities
-import com.imoonday.util.id
 import net.minecraft.client.render.entity.EntityRendererFactory
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.LivingEntity
@@ -44,7 +44,7 @@ class SlownessEnergyBallEntity(entityType: EntityType<out SlownessEnergyBallEnti
     class Renderer(context: EntityRendererFactory.Context) :
         EffectEnergyBallEntityRenderer<SlownessEnergyBallEntity>(context) {
 
-        override val texture: Identifier = id("textures/entity/freeze_energy_ball.png")
+        override val texture: Identifier = AdvancedSkills.id("textures/entity/freeze_energy_ball.png")
         override var scale = 1f
     }
 }

@@ -1,9 +1,6 @@
 package com.imoonday.trigger
 
-import com.imoonday.util.UseResult
-import com.imoonday.util.lastDamagedTime
-import com.imoonday.util.lastReflectedTime
-import com.imoonday.util.translateSkill
+import com.imoonday.util.*
 import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.server.network.ServerPlayerEntity
 import net.minecraft.util.Util
@@ -13,7 +10,7 @@ interface ReflectionTrigger : AutoStopTrigger {
     fun startReflecting(user: PlayerEntity) = UseResult.of(
         user.startUsing { it.putLong("startTime", Util.getMeasuringTimeMs()) },
         null,
-        translateSkill("extreme_reflection", "active")
+        TranslationUtils.translateSkill("extreme_reflection", "active", arrayOf<Any>())
     )
 
     override fun onStop(player: ServerPlayerEntity) {
@@ -23,7 +20,11 @@ interface ReflectionTrigger : AutoStopTrigger {
             val l = it - time
             if (l < 1000) {
                 player.sendMessage(
-                    translateSkill("extreme_reflection", "late", (l / 1000.0).toString()),
+                    TranslationUtils.translateSkill(
+                        "extreme_reflection",
+                        "late",
+                        arrayOf<Any>((l / 1000.0).toString())
+                    ),
                     true
                 )
                 player.lastDamagedTime = 0

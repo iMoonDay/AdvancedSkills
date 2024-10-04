@@ -1,8 +1,8 @@
 package com.imoonday.screen.component
 
+import com.imoonday.*
 import com.imoonday.skill.Skill
-import com.imoonday.util.id
-import com.imoonday.util.translate
+import com.imoonday.util.*
 import io.wispforest.owo.ui.base.BaseOwoToast
 import io.wispforest.owo.ui.component.Components
 import io.wispforest.owo.ui.container.Containers
@@ -14,7 +14,7 @@ import io.wispforest.owo.ui.core.VerticalAlignment
 import net.minecraft.client.toast.Toast
 import net.minecraft.util.Formatting
 
-private val texture = id("toasts.png")
+private val texture = AdvancedSkills.id("toasts.png")
 
 class SkillToast(val skill: Skill, timeout: Long = 5000) : BaseOwoToast<FlowLayout>(
     {
@@ -41,7 +41,9 @@ class SkillToast(val skill: Skill, timeout: Long = 5000) : BaseOwoToast<FlowLayo
                 alignment(HorizontalAlignment.LEFT, VerticalAlignment.CENTER)
                 child(
                     Components.label(
-                        translate("learnSkill", "toast").copy().formatted(Formatting.YELLOW)
+                        TranslationUtils.translate("learnSkill", "toast", arrayOf<Any>())
+                            .copy()
+                            .formatted(Formatting.YELLOW)
                     )
                 )
                 child(Components.label(skill.name.copy().formatted(Formatting.WHITE)))

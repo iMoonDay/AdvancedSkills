@@ -1,14 +1,13 @@
 package com.imoonday
 
-import com.imoonday.config.Config
+import com.imoonday.config.*
 import com.imoonday.init.*
-import com.imoonday.network.Channels
-import com.imoonday.skill.Skills
-import com.imoonday.util.EventHandler
-import com.imoonday.util.SkillArgumentType
-import net.fabricmc.api.ModInitializer
-import org.slf4j.Logger
-import org.slf4j.LoggerFactory
+import com.imoonday.network.*
+import com.imoonday.skill.*
+import com.imoonday.util.*
+import net.fabricmc.api.*
+import net.minecraft.util.*
+import org.slf4j.*
 
 const val MOD_ID = "advanced_skills"
 val LOGGER: Logger = LoggerFactory.getLogger(MOD_ID)
@@ -30,4 +29,6 @@ object AdvancedSkills : ModInitializer {
         ModGameRules.init()
         EventHandler.register()
     }
+
+    fun id(name: String): Identifier = Identifier(MOD_ID, name)
 }

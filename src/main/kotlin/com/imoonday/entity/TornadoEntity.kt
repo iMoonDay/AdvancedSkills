@@ -1,16 +1,13 @@
 package com.imoonday.entity
 
-import com.imoonday.init.ModEntities
-import com.imoonday.util.blockPosSet
-import net.minecraft.entity.Entity
-import net.minecraft.entity.EntityType
-import net.minecraft.entity.LivingEntity
-import net.minecraft.entity.MovementType
-import net.minecraft.entity.projectile.ProjectileEntity
-import net.minecraft.particle.ParticleTypes
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.util.math.Vec3d
-import net.minecraft.world.World
+import com.imoonday.init.*
+import com.imoonday.util.*
+import net.minecraft.entity.*
+import net.minecraft.entity.projectile.*
+import net.minecraft.particle.*
+import net.minecraft.server.world.*
+import net.minecraft.util.math.*
+import net.minecraft.world.*
 
 class TornadoEntity(type: EntityType<out ProjectileEntity>, world: World) :
     ProjectileEntity(type, world) {
@@ -33,7 +30,7 @@ class TornadoEntity(type: EntityType<out ProjectileEntity>, world: World) :
         world.getNonSpectatingEntities(LivingEntity::class.java, boundingBox.expand(1.0)).forEach {
             if (it != owner) it.addVelocity(velocity)
         }
-        val posSet = boundingBox.expand(1.0).blockPosSet
+        val posSet = Utils.getBlockPosSet(boundingBox.expand(1.0))
         posSet.filter { world.getBlockState(it).block.hardness == 0f }
             .forEach { world.breakBlock(it, true, this) }
         if (world.getBlockCollisions(this, boundingBox).toList().isNotEmpty()) {

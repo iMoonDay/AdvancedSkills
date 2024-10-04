@@ -1,10 +1,9 @@
 package com.imoonday.item
 
 import com.imoonday.skill.Skill
-import com.imoonday.util.client
-import com.imoonday.util.learn
-import com.imoonday.util.translate
+import com.imoonday.util.*
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings
+import net.minecraft.client.*
 import net.minecraft.client.item.TooltipContext
 import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.item.Item
@@ -30,7 +29,7 @@ class SkillItem(val skill: Skill, settings: Settings) : Item(settings) {
         tooltip: MutableList<Text>,
         context: TooltipContext,
     ) {
-        if (world?.isClient == true) tooltip.addAll(skill.getItemTooltips(client!!))
+        if (world?.isClient == true) tooltip.addAll(skill.getItemTooltips(MinecraftClient.getInstance()!!))
         super.appendTooltip(stack, world, tooltip, context)
     }
 
@@ -38,14 +37,14 @@ class SkillItem(val skill: Skill, settings: Settings) : Item(settings) {
         val stack = user.getStackInHand(hand)
         if (world.isClient) return TypedActionResult.success(stack)
         if (skill.invalid) {
-            user.sendMessage(translate("learnSkill", "invalid", skill.name.string))
+            user.sendMessage(TranslationUtils.translate("learnSkill", "invalid", arrayOf<Any>(skill.name.string)))
             return TypedActionResult.fail(stack)
         }
         if (user.learn(skill)) {
             stack.decrement(1)
             return TypedActionResult.success(stack)
         }
-        user.sendMessage(translate("learnSkill", "failedSelf", skill.name.string))
+        user.sendMessage(TranslationUtils.translate("learnSkill", "failedSelf", arrayOf<Any>(skill.name.string)))
         return TypedActionResult.fail(stack)
     }
 }

@@ -1,10 +1,7 @@
 package com.imoonday.skill
 
 import com.imoonday.trigger.AutoStopTrigger
-import com.imoonday.util.SkillType
-import com.imoonday.util.UseResult
-import com.imoonday.util.blockPosSet
-import com.imoonday.util.spawnParticles
+import com.imoonday.util.*
 import net.minecraft.block.Blocks
 import net.minecraft.particle.ParticleTypes
 import net.minecraft.server.network.ServerPlayerEntity
@@ -25,7 +22,7 @@ class AbsoluteDomainSkill : Skill(
     override fun serverTick(player: ServerPlayerEntity, usedTime: Int) {
         super.serverTick(player, usedTime)
         if (!player.isUsing()) return
-        player.boundingBox.expand(1.0).blockPosSet.filter {
+        Utils.getBlockPosSet(player.boundingBox.expand(1.0)).filter {
             val hardness = player.world.getBlockState(it).getHardness(player.world, it)
             hardness < maxHardness && hardness >= 0 && it.y >= player.blockY
         }.forEach {

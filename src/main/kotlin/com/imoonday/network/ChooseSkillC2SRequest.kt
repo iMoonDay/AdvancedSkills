@@ -1,7 +1,7 @@
 package com.imoonday.network
 
+import com.imoonday.*
 import com.imoonday.util.choose
-import com.imoonday.util.id
 import net.fabricmc.fabric.api.networking.v1.FabricPacket
 import net.fabricmc.fabric.api.networking.v1.PacketType
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
@@ -13,7 +13,7 @@ class ChooseSkillC2SRequest(
 
     companion object {
 
-        val id = id("choose_skill_c2s")
+        val id = AdvancedSkills.id("choose_skill_c2s")
         val pType = PacketType.create(id) {
             ChooseSkillC2SRequest(it.readInt())
         }!!

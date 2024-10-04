@@ -1,10 +1,7 @@
 package com.imoonday.skill
 
 import com.imoonday.entity.HookEntity
-import com.imoonday.util.SkillType
-import com.imoonday.util.UseResult
-import com.imoonday.util.plus
-import com.imoonday.util.times
+import com.imoonday.util.*
 import net.minecraft.server.network.ServerPlayerEntity
 
 class BiologicalHookSkill : Skill(
@@ -17,7 +14,7 @@ class BiologicalHookSkill : Skill(
     override fun use(user: ServerPlayerEntity): UseResult {
         user.world.spawnEntity(HookEntity(user.world, user).apply {
             velocity = user.rotationVector
-            setPosition(user.eyePos + user.rotationVector * 0.5)
+            setPosition(user.eyePos.add(user.rotationVector.multiply(0.5)))
         })
         return UseResult.success()
     }

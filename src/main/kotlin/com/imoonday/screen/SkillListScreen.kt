@@ -1,5 +1,6 @@
 package com.imoonday.screen
 
+import com.imoonday.*
 import com.imoonday.screen.component.ShiftScrollContainer
 import com.imoonday.skill.Skill
 import com.imoonday.util.*
@@ -49,7 +50,13 @@ class SkillListScreen(
 
     override fun createAdapter(): OwoUIAdapter<FlowLayout> = OwoUIAdapter.create(this, Containers::verticalFlow)!!
 
-    private val learnButton = Components.button(translate("screen", "list.button.learn")) {
+    private val learnButton = Components.button(
+        TranslationUtils.translate(
+            "screen",
+            "list.button.learn",
+            arrayOf<Any>()
+        )
+    ) {
         client!!.setScreen(SkillLearningScreen(player) { SkillListScreen(player) })
     }.apply {
         active(!player.learnableData.isEmpty())
@@ -74,14 +81,16 @@ class SkillListScreen(
             ).apply {
                 child(
                     Components.label(
-                        translate(
+                        TranslationUtils.translate(
                             "screen",
                             "list.level",
-                            "${player.skillLevel % 100}${if (player.skillLevel > 100) " (+${player.skillLevel / 100})" else ""}"
+                            arrayOf<Any>(
+                                "${player.skillLevel % 100}${if (player.skillLevel > 100) " (+${player.skillLevel / 100})" else ""}"
+                            )
                         )
                     )
                 )
-                child(Components.label(translate("screen", "list.exp", player.skillExp)))
+                child(Components.label(translateTest("screen", "list.exp", player.skillExp)))
                 child(Containers.grid(Sizing.fill(100), Sizing.fill(80), 1, 2).apply {
                     gap(3)
                     child(Containers.horizontalFlow(Sizing.fill(100), Sizing.fill(100)).apply {
@@ -104,19 +113,19 @@ class SkillListScreen(
                                 (player as ClientPlayerEntity).networkHandler.sendCommand("skills @s $content")
                                 if (close) close()
                             }.apply {
-                                tooltip(translate("screen", "list.button.tooltip"))
+                                tooltip(translateTest("screen", "list.button.tooltip"))
                             }
                         gap(5)
-                        child(createButton(translate("screen", "list.button.learnAll"), "learn-all"))
-                        child(createButton(translate("screen", "list.button.forgetAll"), "forget-all"))
-                        child(createButton(translate("screen", "list.button.resetCooldown"), "reset-cooldown", true))
+                        child(createButton(translateTest("screen", "list.button.learnAll"), "learn-all"))
+                        child(createButton(translateTest("screen", "list.button.forgetAll"), "forget-all"))
+                        child(createButton(translateTest("screen", "list.button.resetCooldown"), "reset-cooldown", true))
                     })
                 }
                 child(Containers.horizontalFlow(Sizing.content(), Sizing.content()).apply {
                     positioning(Positioning.relative(100, 0))
                     gap(5)
                     child(learnButton)
-                    child(Components.button(translate("screen", "list.button.inventory")) {
+                    child(Components.button(translateTest("screen", "list.button.inventory")) {
                         client!!.setScreen(SkillInventoryScreen(player) { SkillListScreen(player) })
                     })
                 })
@@ -147,7 +156,7 @@ class SkillListScreen(
     ) : FlowLayout(Sizing.fill(98), Sizing.content(5), Algorithm.HORIZONTAL) {
 
         private val content: FlowLayout = Containers.horizontalFlow(Sizing.content(), Sizing.content())
-        private val equipButton = Components.texture(com.imoonday.util.id("equip.png"), 0, 0, 16, 16, 16, 16).apply {
+        private val equipButton = Components.texture(AdvancedSkills.id("equip.png"), 0, 0, 16, 16, 16, 16).apply {
             mouseDown().subscribe { _, _, button ->
                 if (button == 0) {
                     return@subscribe getValidSlot()?.run {
@@ -188,7 +197,7 @@ class SkillListScreen(
                 child(Containers.horizontalFlow(Sizing.content(), Sizing.content()).apply {
                     gap(5)
                     child(Components.label(skill.formattedName))
-                    child(Components.label("(${skill.getCooldown(client?.world) / 20.0}s)".toText()))
+                    child(Components.label(Util.toText("(${skill.getCooldown(client?.world) / 20.0}s)")))
                 })
                 child(
                     ShiftScrollContainer.horizontalScroll(
@@ -240,7 +249,7 @@ class SkillListScreen(
                     y,
                     x + width,
                     y + height,
-                    Color.WHITE.alpha(if (selectedSkill == skill) 0.4 else 0.2).rgb
+                    Util.alpha(Color.WHITE, if (selectedSkill == skill) 0.4 else 0.2).rgb
                 )
             }
         }
@@ -322,7 +331,7 @@ class SkillListScreen(
                     y + 3,
                     x + width - 3,
                     y + height - 3,
-                    Color.WHITE.alpha(if (selectedSkill == skill) 0.4 else 0.2).rgb
+                    Util.alpha(Color.WHITE, if (selectedSkill == skill) 0.4 else 0.2).rgb
                 )
             }
         }

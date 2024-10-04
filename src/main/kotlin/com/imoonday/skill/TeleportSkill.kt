@@ -20,7 +20,13 @@ class TeleportSkill : Skill(
             val offset = rotationVector.withAxis(Direction.Axis.Y, 0.0).normalize().multiply(2.0)
             val collisions = world.getBlockCollisions(this, boundingBox.offset(offset))
             if (!collisions.all { it.isEmpty }) {
-                return UseResult.fail(translateSkill(this@TeleportSkill.id.path, "collide"))
+                return UseResult.fail(
+                    TranslationUtils.translateSkill(
+                        this@TeleportSkill.id.path,
+                        "collide",
+                        arrayOf<Any>()
+                    )
+                )
             }
             val velocity = velocity
             val prevPos = pos

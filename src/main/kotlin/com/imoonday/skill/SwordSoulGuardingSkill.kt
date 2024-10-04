@@ -6,10 +6,7 @@ import com.imoonday.trigger.AttackTrigger
 import com.imoonday.trigger.AutoStopTrigger
 import com.imoonday.trigger.DamageTrigger
 import com.imoonday.trigger.FeatureRendererTrigger
-import com.imoonday.util.SkillType
-import com.imoonday.util.UseResult
-import com.imoonday.util.minus
-import com.imoonday.util.playSound
+import com.imoonday.util.*
 import net.minecraft.client.render.OverlayTexture
 import net.minecraft.client.render.VertexConsumerProvider
 import net.minecraft.client.render.entity.EntityRendererFactory
@@ -61,7 +58,7 @@ class SwordSoulGuardingSkill : Skill(
     ) {
         if (target.isRemoved) return
         player.world.spawnEntity(EnchantedSwordEntity(player.world, player, target).apply {
-            setPosition(player.eyePos - player.rotationVector)
+            setPosition(player.eyePos.subtract(player.rotationVector))
         })
         player.playSound(SoundEvents.ENTITY_ARROW_SHOOT)
     }

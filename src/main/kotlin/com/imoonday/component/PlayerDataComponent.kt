@@ -47,7 +47,7 @@ class PlayerDataComponent(private val player: PlayerEntity) :
             val name = it.skill.name.string
             it.unequip()
             if (!player.world.isClient) {
-                player.sendMessage(translate("unequipSkill", "banned", name))
+                player.sendMessage(TranslationUtils.translate("unequipSkill", "banned", arrayOf<Any>(name)))
             }
             player.updateScreen()
         }

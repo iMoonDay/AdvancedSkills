@@ -21,9 +21,11 @@ class AdvancedPurificationSkill : Skill(
         ?.let {
             user.removeStatusEffect(it.effectType)
             return UseResult.success(
-                translateSkill(
+                TranslationUtils.translateSkill(
                     id.path, "success",
-                    Text.translatable(it.translationKey).string
+                    arrayOf<Any>(
+                        Text.translatable(it.translationKey).string
+                    )
                 )
             )
         } ?: user.statusEffects
@@ -31,14 +33,16 @@ class AdvancedPurificationSkill : Skill(
         .randomOrNull()
         ?.let {
             val duration = it.duration
-            it.setDuration(it.mapDuration { it - 30 * 20 })
+            Utils.setDuration(it, it.mapDuration { it - 30 * 20 })
             user.send(EntityStatusEffectS2CPacket(user.id, it))
             val amount = (duration - it.duration) / 20.0
             return UseResult.success(
-                translateSkill(
+                TranslationUtils.translateSkill(
                     "primary_purification", "success",
-                    Text.translatable(it.translationKey).string,
-                    amount
+                    arrayOf<Any>(
+                        Text.translatable(it.translationKey).string,
+                        amount
+                    )
                 )
             )
         }

@@ -23,18 +23,30 @@ class SkillLearningScreen(
     private var selectedBox: SkillBox? = null
 
     override fun createAdapter(): OwoUIAdapter<FlowLayout> = OwoUIAdapter.create(this, Containers::verticalFlow)!!
-    private val refreshButton = Components.button(translate("screen", "learn.refresh")) {
+    private val refreshButton = Components.button(
+        TranslationUtils.translate(
+            "screen",
+            "learn.refresh",
+            arrayOf<Any>()
+        )
+    ) {
         player.refreshChoice()
     }.apply {
         active(player.canFreshChoice())
     }
     private val learnButton =
-        Components.button(translate("screen", "learn.learn")) {
+        Components.button(TranslationUtils.translate("screen", "learn.learn", arrayOf<Any>())) {
             selectedBox?.choose()
         }.apply {
             active(selectedBox != null && !selectedBox!!.skill.invalid)
         }
-    private val countLabel = Components.label(translate("screen", "learn.count", player.learnableData.count))
+    private val countLabel = Components.label(
+        TranslationUtils.translate(
+            "screen",
+            "learn.count",
+            arrayOf<Any>(player.learnableData.count)
+        )
+    )
 
     override fun build(rootComponent: FlowLayout) {
         rootComponent.surface(Surface.VANILLA_TRANSLUCENT)
@@ -77,7 +89,7 @@ class SkillLearningScreen(
         }
         refreshButton.active(player.canFreshChoice())
         learnButton.active(selectedBox != null && !selectedBox!!.skill.invalid)
-        countLabel.text(translate("screen", "learn.count", player.learnableData.count))
+        countLabel.text(TranslationUtils.translate("screen", "learn.count", arrayOf<Any>(player.learnableData.count)))
     }
 
     override fun close() = client!!.setScreen(parent())
@@ -107,19 +119,25 @@ class SkillLearningScreen(
                             alignment(HorizontalAlignment.CENTER, VerticalAlignment.CENTER)
                             child(Components.texture(it.icon, 0, 0, 32, 32, 32, 32))
                         })
-                        child(Components.label(translate("screen", "gallery.info.name", it.name.string)).trim())
+                        child(Components.label(
+                            TranslationUtils.translate(
+                                "screen",
+                                "gallery.info.name",
+                                arrayOf<Any>(it.name.string)
+                            )
+                        ).trim())
                         child(
                             Components.label(
-                                translate(
-                                    "screen",
+                                TranslationUtils.translate("screen",
                                     "gallery.info.type",
-                                    it.types.joinToString(" ") { type -> type.displayName.string })
+                                    arrayOf<Any>(it.types.joinToString(" ") { type -> type.displayName.string })
+                                )
                             )
                                 .trim()
                         )
                         child(
                             Components.label(
-                                translate(
+                                translateTest(
                                     "screen",
                                     "gallery.info.description",
                                     it.description.string
@@ -128,7 +146,7 @@ class SkillLearningScreen(
                         )
                         child(
                             Components.label(
-                                translate(
+                                translateTest(
                                     "screen",
                                     "gallery.info.cooldown",
                                     "${it.getCooldown(client?.world) / 20.0}s"
@@ -137,7 +155,7 @@ class SkillLearningScreen(
                         )
                         child(
                             Components.label(
-                                translate(
+                                translateTest(
                                     "screen",
                                     "gallery.info.rarity",
                                     it.rarity.displayName.string
@@ -180,7 +198,7 @@ class SkillLearningScreen(
                     y + edge,
                     x + width - edge,
                     y + height - edge,
-                    Color.WHITE.alpha(if (selectedBox == this) 0.4 else 0.2).rgb
+                    Util.alpha(Color.WHITE, if (selectedBox == this) 0.4 else 0.2).rgb
                 )
             }
         }

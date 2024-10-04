@@ -48,7 +48,7 @@ object ModCommands {
             val target = getTarget(context)
             target.resetData()
             context.source.sendFeedback(
-                { translate("reset", null, target.displayName.string) },
+                { TranslationUtils.translate("reset", null, arrayOf<Any>(target.displayName.string)) },
                 true
             )
             1
@@ -116,9 +116,11 @@ object ModCommands {
 
         context.source.sendFeedback(
             {
-                translate(
+                TranslationUtils.translate(
                     "skillExp", "query",
-                    target.displayName.string, exp
+                    arrayOf<Any>(
+                        target.displayName.string, exp
+                    )
                 )
             },
             true
@@ -132,9 +134,11 @@ object ModCommands {
 
         context.source.sendFeedback(
             {
-                translate(
+                TranslationUtils.translate(
                     "skillLevel", "query",
-                    target.displayName.string, level
+                    arrayOf<Any>(
+                        target.displayName.string, level
+                    )
                 )
             },
             true
@@ -162,18 +166,22 @@ object ModCommands {
         }
         if (targets.size == 1) {
             context.source.sendFeedback({
-                translate(
+                TranslationUtils.translate(
                     "skillExp", "set.single",
-                    amount,
-                    targets.first().displayName.string
+                    arrayOf<Any>(
+                        amount,
+                        targets.first().displayName.string
+                    )
                 )
             }, true)
         } else {
             context.source.sendFeedback({
-                translate(
+                TranslationUtils.translate(
                     "skillExp", "set.multiple",
-                    amount,
-                    targets.size
+                    arrayOf<Any>(
+                        amount,
+                        targets.size
+                    )
                 )
             }, true)
         }
@@ -189,18 +197,22 @@ object ModCommands {
         }
         if (targets.size == 1) {
             context.source.sendFeedback({
-                translate(
+                TranslationUtils.translate(
                     "skillLevel", "set.single",
-                    amount,
-                    targets.first().displayName.string
+                    arrayOf<Any>(
+                        amount,
+                        targets.first().displayName.string
+                    )
                 )
             }, true)
         } else {
             context.source.sendFeedback({
-                translate(
+                TranslationUtils.translate(
                     "skillLevel", "set.multiple",
-                    amount,
-                    targets.size
+                    arrayOf<Any>(
+                        amount,
+                        targets.size
+                    )
                 )
             }, true)
         }
@@ -228,18 +240,22 @@ object ModCommands {
         }
         if (targets.size == 1) {
             context.source.sendFeedback({
-                translate(
+                TranslationUtils.translate(
                     "skillExp", "give.single",
-                    amount,
-                    targets.first().displayName.string
+                    arrayOf<Any>(
+                        amount,
+                        targets.first().displayName.string
+                    )
                 )
             }, true)
         } else {
             context.source.sendFeedback({
-                translate(
+                TranslationUtils.translate(
                     "skillExp", "give.multiple",
-                    amount,
-                    targets.size
+                    arrayOf<Any>(
+                        amount,
+                        targets.size
+                    )
                 )
             }, true)
         }
@@ -255,18 +271,22 @@ object ModCommands {
         }
         if (targets.size == 1) {
             context.source.sendFeedback({
-                translate(
+                TranslationUtils.translate(
                     "skillLevel", "give.single",
-                    amount,
-                    targets.first().displayName.string
+                    arrayOf<Any>(
+                        amount,
+                        targets.first().displayName.string
+                    )
                 )
             }, true)
         } else {
             context.source.sendFeedback({
-                translate(
+                TranslationUtils.translate(
                     "skillLevel", "give.multiple",
-                    amount,
-                    targets.size
+                    arrayOf<Any>(
+                        amount,
+                        targets.size
+                    )
                 )
             }, true)
         }
@@ -279,7 +299,7 @@ object ModCommands {
             val skills = target.learnedSkills
 
             if (skills.isNotEmpty())
-                it.source.sendMessage(skills.joinToString(", ") { it.name.string }.toText())
+                it.source.sendMessage(Utils.toText(skills.joinToString(", ") { it.name.string }))
             skills.size
         }
 
@@ -290,10 +310,12 @@ object ModCommands {
                 target.learnedSkills.forEach { target.stopCooling(it) }
                 it.source.sendFeedback(
                     {
-                        translate(
+                        TranslationUtils.translate(
                             "resetCooldown",
                             null,
-                            target.displayName.string
+                            arrayOf<Any>(
+                                target.displayName.string
+                            )
                         )
                     },
                     true
@@ -312,12 +334,14 @@ object ModCommands {
             if (target.equip(Skill.EMPTY, slot)) {
                 it.source.sendFeedback(
                     {
-                        translate(
+                        TranslationUtils.translate(
                             "unequipSkill",
                             "success",
-                            target.displayName.string,
-                            original.name.string,
-                            slot
+                            arrayOf<Any>(
+                                target.displayName.string,
+                                original.name.string,
+                                slot
+                            )
                         )
                     },
                     true
@@ -325,10 +349,12 @@ object ModCommands {
             } else {
                 it.source.sendFeedback(
                     {
-                        translate(
+                        TranslationUtils.translate(
                             "unequipSkill", "failed",
-                            target.displayName.string,
-                            slot
+                            arrayOf<Any>(
+                                target.displayName.string,
+                                slot
+                            )
                         )
                     },
                     true
@@ -350,12 +376,14 @@ object ModCommands {
                 if (target.equip(skill, slot)) {
                     it.source.sendFeedback(
                         {
-                            translate(
+                            TranslationUtils.translate(
                                 "equipSkill",
                                 "success",
-                                target.displayName.string,
-                                skill.name.string,
-                                slot
+                                arrayOf<Any>(
+                                    target.displayName.string,
+                                    skill.name.string,
+                                    slot
+                                )
                             )
                         },
                         true
@@ -363,11 +391,13 @@ object ModCommands {
                 } else {
                     it.source.sendFeedback(
                         {
-                            translate(
+                            TranslationUtils.translate(
                                 "equipSkill", "failed",
-                                target.displayName.string,
-                                skill.name.string,
-                                slot
+                                arrayOf<Any>(
+                                    target.displayName.string,
+                                    skill.name.string,
+                                    slot
+                                )
                             )
                         },
                         true
@@ -393,11 +423,13 @@ object ModCommands {
                     if (!target.forget(skill)) {
                         it.source.sendFeedback(
                             {
-                                translate(
+                                TranslationUtils.translate(
                                     "forgetSkill",
                                     "failed",
-                                    target.displayName.string,
-                                    skill.name.string
+                                    arrayOf<Any>(
+                                        target.displayName.string,
+                                        skill.name.string
+                                    )
                                 )
                             },
                             true
@@ -422,10 +454,12 @@ object ModCommands {
                     if (!target.learn(skill)) {
                         it.source.sendFeedback(
                             {
-                                translate(
+                                TranslationUtils.translate(
                                     "learnSkill", "failed",
-                                    target.displayName.string,
-                                    skill.name.string
+                                    arrayOf<Any>(
+                                        target.displayName.string,
+                                        skill.name.string
+                                    )
                                 )
                             },
                             true

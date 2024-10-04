@@ -1,8 +1,8 @@
 package com.imoonday.init
 
+import com.imoonday.*
 import com.imoonday.entity.*
 import com.imoonday.entity.render.*
-import com.imoonday.util.id
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry
 import net.fabricmc.fabric.api.`object`.builder.v1.entity.FabricDefaultAttributeRegistry
@@ -146,18 +146,18 @@ object ModEntities {
     val MAGNET_MODEL_LAYER: EntityModelLayer = registerModelLayer("magnet")
 
     fun <T : Entity> EntityType<T>.register(name: String): EntityType<T> =
-        Registry.register(Registries.ENTITY_TYPE, id(name), this)
+        Registry.register(Registries.ENTITY_TYPE, AdvancedSkills.id(name), this)
 
     fun <T : LivingEntity> EntityType<T>.register(
         name: String,
         attributeContainer: DefaultAttributeContainer,
     ): EntityType<T> {
-        Registry.register(Registries.ENTITY_TYPE, id(name), this)
+        Registry.register(Registries.ENTITY_TYPE, AdvancedSkills.id(name), this)
         FabricDefaultAttributeRegistry.register(this, attributeContainer)
         return this
     }
 
-    private fun registerModelLayer(id: String): EntityModelLayer = EntityModelLayer(id(id), "main")
+    private fun registerModelLayer(id: String): EntityModelLayer = EntityModelLayer(AdvancedSkills.id(id), "main")
 
     fun init() = Unit
 

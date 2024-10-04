@@ -2,10 +2,7 @@ package com.imoonday.screen
 
 import com.imoonday.config.UIConfig
 import com.imoonday.render.SkillSlotRenderer
-import com.imoonday.util.clientPlayer
-import com.imoonday.util.keyCode
-import com.imoonday.util.skillContainer
-import com.imoonday.util.translate
+import com.imoonday.util.*
 import io.wispforest.owo.ui.base.BaseOwoScreen
 import io.wispforest.owo.ui.component.Components
 import io.wispforest.owo.ui.container.Containers
@@ -26,7 +23,7 @@ class SkillSlotScreen : BaseOwoScreen<FlowLayout>() {
 
         rootComponent.child(
             Components.label(
-                translate("screen", "slot.title")
+                TranslationUtils.translate("screen", "slot.title", arrayOf<Any>())
             )
         )
 
@@ -61,19 +58,19 @@ class SkillSlotScreen : BaseOwoScreen<FlowLayout>() {
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
         val amount = if (hasShiftDown()) 10 else 1
         when (keyCode) {
-            GLFW.GLFW_KEY_LEFT, client!!.options.leftKey.keyCode -> {
+            GLFW.GLFW_KEY_LEFT, Utils.getKeyCode(client!!.options.leftKey) -> {
                 UIConfig.instance.uiOffsetX += amount
             }
 
-            GLFW.GLFW_KEY_RIGHT, client!!.options.rightKey.keyCode -> {
+            GLFW.GLFW_KEY_RIGHT, Utils.getKeyCode(client!!.options.rightKey) -> {
                 UIConfig.instance.uiOffsetX -= amount
             }
 
-            GLFW.GLFW_KEY_UP, client!!.options.forwardKey.keyCode -> {
+            GLFW.GLFW_KEY_UP, Utils.getKeyCode(client!!.options.forwardKey) -> {
                 UIConfig.instance.uiOffsetY -= amount
             }
 
-            GLFW.GLFW_KEY_DOWN, client!!.options.backKey.keyCode -> {
+            GLFW.GLFW_KEY_DOWN, Utils.getKeyCode(client!!.options.backKey) -> {
                 UIConfig.instance.uiOffsetY += amount
             }
         }

@@ -1,8 +1,8 @@
 package com.imoonday.entity
 
+import com.imoonday.*
 import com.imoonday.init.ModEntities
-import com.imoonday.util.blockPosSet
-import com.imoonday.util.id
+import com.imoonday.util.*
 import net.minecraft.client.model.*
 import net.minecraft.client.render.OverlayTexture
 import net.minecraft.client.render.RenderLayer
@@ -60,7 +60,7 @@ class MeteoriteEntity(type: EntityType<out MeteoriteEntity>, world: World) : Ent
         val velocity = velocity
         val box = boundingBox
         if (!world.isClient) {
-            val collideCount = box.blockPosSet
+            val collideCount = Utils.getBlockPosSet(box)
                 .filter { !world.getBlockState(it).isAir && world.getBlockState(it).fluidState.isEmpty }
                 .count { world.breakBlock(it, this.radius <= 50, this) }
             if (shouldExplode(collideCount)) {
@@ -174,7 +174,7 @@ class MeteoriteEntity(type: EntityType<out MeteoriteEntity>, world: World) : Ent
 
         companion object {
 
-            private val TEXTURE: Identifier = id("textures/entity/meteorite.png")
+            private val TEXTURE: Identifier = AdvancedSkills.id("textures/entity/meteorite.png")
             private val LAYER: RenderLayer = RenderLayer.getEntityCutoutNoCull(TEXTURE)
             val texturedModelData: TexturedModelData
                 get() {

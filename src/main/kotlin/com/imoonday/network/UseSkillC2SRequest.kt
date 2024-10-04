@@ -1,10 +1,10 @@
 package com.imoonday.network
 
+import com.imoonday.*
 import com.imoonday.trigger.SendPlayerDataTrigger
 import com.imoonday.trigger.SendTime
 import com.imoonday.util.SkillSlot
 import com.imoonday.util.getSkill
-import com.imoonday.util.id
 import net.fabricmc.fabric.api.networking.v1.FabricPacket
 import net.fabricmc.fabric.api.networking.v1.PacketType
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
@@ -19,7 +19,7 @@ class UseSkillC2SRequest(
 
     companion object {
 
-        val id = id("use_skill_c2s")
+        val id = AdvancedSkills.id("use_skill_c2s")
         val pType = PacketType.create(id) {
             UseSkillC2SRequest(
                 it.readInt(),

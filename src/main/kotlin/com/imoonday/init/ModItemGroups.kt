@@ -1,8 +1,8 @@
 package com.imoonday.init
 
+import com.imoonday.*
 import com.imoonday.skill.Skill
-import com.imoonday.util.id
-import com.imoonday.util.translate
+import com.imoonday.util.*
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup
 import net.minecraft.item.ItemGroup
 import net.minecraft.item.Items
@@ -16,7 +16,7 @@ object ModItemGroups {
     val ITEM_GROUP_KEY = register("advanced_skills")
     val GROUP: ItemGroup = FabricItemGroup.builder()
         .icon { ModItems.UNIQUE_SKILL_FRUIT.defaultStack ?: Items.BARRIER.defaultStack }
-        .displayName(translate("key", "category"))
+        .displayName(TranslationUtils.translate("key", "category", arrayOf<Any>()))
         .entries { _, entries ->
             ModItems.FRUITS.forEach { entries.add(it) }
             Skill.getValidSkills().mapNotNull { it.item }.forEach { entries.add(it) }
@@ -28,7 +28,7 @@ object ModItemGroups {
     }
 
     private fun register(id: String): RegistryKey<ItemGroup> {
-        return RegistryKey.of(RegistryKeys.ITEM_GROUP, id(id))!!
+        return RegistryKey.of(RegistryKeys.ITEM_GROUP, AdvancedSkills.id(id))!!
     }
 
     private fun ItemGroup.register() = Registry.register(Registries.ITEM_GROUP, ITEM_GROUP_KEY, this)!!

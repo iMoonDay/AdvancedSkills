@@ -1,8 +1,8 @@
 package com.imoonday.entity.render
 
+import com.imoonday.*
 import com.imoonday.entity.MagnetEntity
 import com.imoonday.init.ModEntities
-import com.imoonday.util.id
 import net.minecraft.client.model.ModelPart
 import net.minecraft.client.render.OverlayTexture
 import net.minecraft.client.render.RenderLayer
@@ -40,7 +40,7 @@ class MagnetEntityRenderer(val context: EntityRendererFactory.Context) :
 
     companion object {
 
-        val texture = id("textures/entity/magnet.png")
+        val texture = AdvancedSkills.id("textures/entity/magnet.png")
         private val layer: RenderLayer = RenderLayer.getEntityCutoutNoCull(texture)
     }
 }

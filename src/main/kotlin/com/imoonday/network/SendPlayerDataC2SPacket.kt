@@ -1,11 +1,11 @@
 package com.imoonday.network
 
+import com.imoonday.*
 import com.imoonday.skill.Skill
 import com.imoonday.trigger.SendPlayerDataTrigger
 import com.imoonday.trigger.SendTime.*
 import com.imoonday.util.hasEquipped
 import com.imoonday.util.hasLearned
-import com.imoonday.util.id
 import com.imoonday.util.isUsing
 import net.fabricmc.fabric.api.networking.v1.FabricPacket
 import net.fabricmc.fabric.api.networking.v1.PacketType
@@ -20,7 +20,7 @@ class SendPlayerDataC2SPacket(
 
     companion object {
 
-        val id = id("send_player_data_c2s")
+        val id = AdvancedSkills.id("send_player_data_c2s")
         val pType = PacketType.create(id) {
             SendPlayerDataC2SPacket(Skill.fromId(it.readIdentifier()), it.readNbt()!!)
         }!!

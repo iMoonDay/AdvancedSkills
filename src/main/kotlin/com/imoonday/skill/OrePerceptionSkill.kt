@@ -28,8 +28,9 @@ class OrePerceptionSkill : Skill(
         super.renderLast(context)
         if (clientPlayer?.isUsing() == true) {
             val world = clientPlayer!!.world
-            clientPlayer!!.boundingBox.expand(15.0)
-                .blockPosSet
+            Utils.getBlockPosSet(
+                clientPlayer!!.boundingBox.expand(15.0)
+            )
                 .asSequence()
                 .filter { pos ->
                     world.getBlockState(pos).isIn(ConventionalBlockTags.ORES)
@@ -55,7 +56,7 @@ class OrePerceptionSkill : Skill(
                     Renderer3d.renderThroughWalls()
                     Renderer3d.renderEdged(
                         context.matrixStack(),
-                        color.alpha(0.25),
+                        Utils.alpha(color, 0.25),
                         color,
                         Vec3d(box.minX + it.x, box.minY + it.y, box.minZ + it.z),
                         Vec3d(box.xLength, box.yLength, box.zLength)

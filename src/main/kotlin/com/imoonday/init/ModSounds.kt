@@ -1,6 +1,6 @@
 package com.imoonday.init
 
-import com.imoonday.util.id
+import com.imoonday.*
 import net.minecraft.registry.Registries
 import net.minecraft.registry.Registry
 import net.minecraft.sound.SoundEvent
@@ -34,7 +34,7 @@ object ModSounds {
     fun init() = Unit
 
     fun register(name: String): SoundEvent {
-        val id = id(name)
+        val id = AdvancedSkills.id(name)
         return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id))
     }
 }

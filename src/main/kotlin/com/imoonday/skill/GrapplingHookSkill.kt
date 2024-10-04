@@ -1,30 +1,23 @@
 package com.imoonday.skill
 
-import com.imoonday.trigger.CrosshairTrigger
-import com.imoonday.trigger.FeatureRendererTrigger
-import com.imoonday.trigger.WorldRendererTrigger
+import com.imoonday.trigger.*
 import com.imoonday.util.*
-import fi.dy.masa.malilib.util.NBTUtils
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
-import net.minecraft.client.render.LightmapTextureManager
-import net.minecraft.client.render.RenderLayer
-import net.minecraft.client.render.VertexConsumer
-import net.minecraft.client.render.VertexConsumerProvider
-import net.minecraft.client.render.entity.EntityRendererFactory
-import net.minecraft.client.render.entity.feature.FeatureRendererContext
-import net.minecraft.client.render.entity.model.EntityModel
-import net.minecraft.client.util.math.MatrixStack
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.util.hit.HitResult
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.MathHelper
-import net.minecraft.world.LightType
+import fi.dy.masa.malilib.util.*
+import net.fabricmc.fabric.api.client.rendering.v1.*
+import net.minecraft.client.render.*
+import net.minecraft.client.render.entity.*
+import net.minecraft.client.render.entity.feature.*
+import net.minecraft.client.render.entity.model.*
+import net.minecraft.client.util.math.*
+import net.minecraft.entity.player.*
+import net.minecraft.nbt.*
+import net.minecraft.server.network.*
+import net.minecraft.util.hit.*
+import net.minecraft.util.math.*
+import net.minecraft.world.*
 import org.joml.Matrix4f
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
+import java.lang.Math
+import kotlin.math.*
 
 class GrapplingHookSkill : LongPressSkill(
     id = "grappling_hook",
@@ -63,7 +56,7 @@ class GrapplingHookSkill : LongPressSkill(
                 NBTUtils.readVec3d(it)?.run {
                     val pos = player.pos
                     val distance = distanceTo(pos)
-                    if (player.blockPos.down() == toBlockPos()
+                    if (player.blockPos.down() == Utils.toBlockPos(this)
                         || player.calculateAngle(this) > PI / 4.5
                     ) {
                         if (!player.world.isClient) {
@@ -80,7 +73,7 @@ class GrapplingHookSkill : LongPressSkill(
                     ).subtract(pos).normalize()
                         .multiply((distance / maxDistance) + 1)
                     player.velocityDirty = true
-                    player.addVelocity((newVelocity - player.velocity).multiply(0.5))
+                    player.addVelocity((newVelocity.subtract(player.velocity)).multiply(0.5))
                 }
             }
         }
@@ -119,7 +112,7 @@ class GrapplingHookSkill : LongPressSkill(
             player.prevBodyYaw,
             player.bodyYaw
         ) * (Math.PI.toFloat() / 180)).toDouble() + 1.5707963267948966
-        val leashOffset = player.getLeashPos(1.0f) - player.pos
+        val leashOffset = player.getLeashPos(1.0f).subtract(player.pos)
         val entityPosX = cos(rotationAngle) * leashOffset.z + sin(rotationAngle) * leashOffset.x
         val entityPosY = sin(rotationAngle) * leashOffset.z - cos(rotationAngle) * leashOffset.x
         val entityPosZ = MathHelper.lerp(tickDelta.toDouble(), player.prevX, player.x) + entityPosX
@@ -138,7 +131,7 @@ class GrapplingHookSkill : LongPressSkill(
         val offsetX = leashLengthZ * inverseSqrt
         val offsetZ = leashLengthX * inverseSqrt
         val entityBlockPos = BlockPos.ofFloored(player.getCameraPosVec(tickDelta))
-        val holdingEntityBlockPos = pos.toBlockPos()
+        val holdingEntityBlockPos = Utils.toBlockPos(pos)
         val entityBlockLight = player.world.getLightLevel(LightType.BLOCK, entityBlockPos)
         val holdingEntityBlockLight =
             player.world.getLightLevel(LightType.BLOCK, holdingEntityBlockPos)

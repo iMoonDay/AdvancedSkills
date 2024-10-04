@@ -1,7 +1,7 @@
 package com.imoonday.entity.render
 
 import com.imoonday.entity.HookEntity
-import com.imoonday.util.toBlockPos
+import com.imoonday.util.*
 import net.minecraft.client.render.LightmapTextureManager
 import net.minecraft.client.render.RenderLayer
 import net.minecraft.client.render.VertexConsumer
@@ -67,7 +67,7 @@ class HookEntityRenderer(context: EntityRendererFactory.Context) : EntityRendere
         val offsetX = leashLengthZ * inverseSqrt
         val offsetZ = leashLengthX * inverseSqrt
         val entityBlockPos = BlockPos.ofFloored(target.getCameraPosVec(tickDelta))
-        val holdingEntityBlockPos = pos.toBlockPos()
+        val holdingEntityBlockPos = Utils.toBlockPos(pos)
         val entityBlockLight = target.world.getLightLevel(LightType.BLOCK, entityBlockPos)
         val holdingEntityBlockLight =
             target.world.getLightLevel(LightType.BLOCK, holdingEntityBlockPos)

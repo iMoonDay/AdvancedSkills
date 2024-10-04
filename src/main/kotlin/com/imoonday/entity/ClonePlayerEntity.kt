@@ -1,8 +1,8 @@
 package com.imoonday.entity
 
 import com.imoonday.init.ModEntities
-import com.imoonday.util.client
 import fi.dy.masa.malilib.util.NBTUtils
+import net.minecraft.client.*
 import net.minecraft.client.render.entity.EntityRendererFactory
 import net.minecraft.client.render.entity.LivingEntityRenderer
 import net.minecraft.client.render.entity.model.EntityModelLayers
@@ -98,7 +98,7 @@ class ClonePlayerEntity(entityType: EntityType<out ClonePlayerEntity>, world: Wo
     ) {
 
         override fun getTexture(entity: ClonePlayerEntity): Identifier =
-            client!!.networkHandler?.getPlayerListEntry(entity.playerUUID)?.skinTexture
+            MinecraftClient.getInstance()!!.networkHandler?.getPlayerListEntry(entity.playerUUID)?.skinTexture
                 ?: DefaultSkinHelper.getTexture(entity.playerUUID)
     }
 

@@ -1,8 +1,8 @@
 package com.imoonday.network
 
+import com.imoonday.*
 import com.imoonday.skill.Skill
 import com.imoonday.util.equip
-import com.imoonday.util.id
 import com.imoonday.util.playSound
 import net.fabricmc.fabric.api.networking.v1.FabricPacket
 import net.fabricmc.fabric.api.networking.v1.PacketType
@@ -17,7 +17,7 @@ class EquipSkillC2SRequest(
 
     companion object {
 
-        val id = id("equip_skill_c2s")
+        val id = AdvancedSkills.id("equip_skill_c2s")
         val pType = PacketType.create(id) {
             EquipSkillC2SRequest(it.readInt(), Skill.fromId(it.readIdentifier()))
         }!!

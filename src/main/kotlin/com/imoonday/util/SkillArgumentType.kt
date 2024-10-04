@@ -1,6 +1,6 @@
 package com.imoonday.util
 
-import com.imoonday.MOD_ID
+import com.imoonday.*
 import com.imoonday.skill.Skill
 import com.mojang.brigadier.StringReader
 import com.mojang.brigadier.arguments.ArgumentType
@@ -34,7 +34,7 @@ class SkillArgumentType : ArgumentType<Skill> {
         }
         val string = reader.string.substring(i, reader.cursor)
         try {
-            val id = if (":" in string) Identifier(string) else id(string)
+            val id = if (":" in string) Identifier(string) else AdvancedSkills.id(string)
             val skill = Skill.fromIdNullable(id) ?: throw UNKNOWN.create()
             if (skill.invalid) throw INVALID.create()
             return skill
@@ -46,10 +46,10 @@ class SkillArgumentType : ArgumentType<Skill> {
 
     companion object {
 
-        val INVALID = SimpleCommandExceptionType(translate("command", "invalid"))
-        val UNKNOWN = SimpleCommandExceptionType(translate("command", "unknown"))
+        val INVALID = SimpleCommandExceptionType(TranslationUtils.translate("command", "invalid", arrayOf<Any>()))
+        val UNKNOWN = SimpleCommandExceptionType(TranslationUtils.translate("command", "unknown", arrayOf<Any>()))
         fun register() = ArgumentTypeRegistry.registerArgumentType(
-            id("skill"),
+            AdvancedSkills.id("skill"),
             SkillArgumentType::class.java,
             ConstantArgumentSerializer.of(SkillArgumentType::skill)
         )

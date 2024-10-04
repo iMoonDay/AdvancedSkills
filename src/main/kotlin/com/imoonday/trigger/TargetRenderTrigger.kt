@@ -1,6 +1,6 @@
 package com.imoonday.trigger
 
-import com.imoonday.util.id
+import com.imoonday.*
 import com.mojang.blaze3d.systems.RenderSystem
 import me.x150.renderer.render.Renderer2d
 import net.minecraft.client.render.VertexConsumerProvider
@@ -43,7 +43,7 @@ interface TargetRenderTrigger : SkillTrigger {
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90f))
         RenderSystem.enableDepthTest()
         RenderSystem.enableBlend()
-        RenderSystem.setShaderTexture(0, id("indicator.png"))
+        RenderSystem.setShaderTexture(0, AdvancedSkills.id("indicator.png"))
         Renderer2d.renderTexture(matrices, 0.0, 0.0, 2.0, 2.0, 0f, 0f, 16.0, 16.0, 16.0, 16.0)
         RenderSystem.disableDepthTest()
         RenderSystem.disableBlend()
@@ -54,6 +54,6 @@ interface TargetRenderTrigger : SkillTrigger {
 
     companion object {
 
-        val modelId = ModelIdentifier(id("indicator"), "inventory")
+        val modelId = ModelIdentifier(AdvancedSkills.id("indicator"), "inventory")
     }
 }

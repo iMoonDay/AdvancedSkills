@@ -29,7 +29,7 @@ class LaserEyeSkill : Skill(
         while (offset <= maxDistance) {
             user.spawnParticles(
                 DustParticleEffect(particleColor, 1f),
-                user.eyePos + user.rotationVector * offset,
+                user.eyePos.add(user.rotationVector.multiply(offset)),
                 1,
                 0.0,
                 0.0,

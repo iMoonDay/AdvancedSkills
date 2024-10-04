@@ -1,8 +1,7 @@
 package com.imoonday.trigger
 
 import com.imoonday.network.UseSkillC2SRequest
-import com.imoonday.util.UseResult
-import com.imoonday.util.translate
+import com.imoonday.util.*
 import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.server.network.ServerPlayerEntity
 
@@ -17,7 +16,13 @@ interface LongPressTrigger : TickTrigger, AutoStopTrigger {
 
     fun onPress(player: ServerPlayerEntity): UseResult {
         player.startUsing()
-        return UseResult.fail(translate("useSkill", "charging", getAsSkill().name.string))
+        return UseResult.fail(
+            TranslationUtils.translate(
+                "useSkill",
+                "charging",
+                arrayOf<Any>(getAsSkill().name.string)
+            )
+        )
     }
 
     fun onRelease(player: ServerPlayerEntity, pressedTime: Int): UseResult

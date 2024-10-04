@@ -1,5 +1,6 @@
 package com.imoonday.screen
 
+import com.imoonday.*
 import com.imoonday.screen.component.CustomScrollContainer
 import com.imoonday.skill.Skill
 import com.imoonday.util.*
@@ -46,11 +47,13 @@ class SkillInventoryScreen(
     private val slotSize = 24
     private val tabTexture = Identifier("textures/gui/container/creative_inventory/tabs.png")
     private val titleComponent = Components.label(
-        translate(
+        TranslationUtils.translate(
             "screen",
             "inventory.title",
-            player.learnedSkills.size,
-            Skill.getValidSkills().size
+            arrayOf<Any>(
+                player.learnedSkills.size,
+                Skill.getValidSkills().size
+            )
         ).formatted(Formatting.BLACK)
     )
     private val rows: Int
@@ -202,11 +205,13 @@ class SkillInventoryScreen(
             equippedSlots[index].updateSkill(skill)
         }
         titleComponent.text(
-            (if (selectedTab == null) translate(
+            (if (selectedTab == null) TranslationUtils.translate(
                 "screen",
                 "inventory.title",
-                player.learnedSkills.size,
-                Skill.getValidSkills().size
+                arrayOf<Any>(
+                    player.learnedSkills.size,
+                    Skill.getValidSkills().size
+                )
             ) else selectedTab!!.type.displayName).copy().formatted(Formatting.BLACK)
         )
     }
@@ -266,7 +271,7 @@ class SkillInventoryScreen(
         var skill: Skill,
     ) : FlowLayout(Sizing.fixed(slotSize), Sizing.fixed(slotSize), Algorithm.VERTICAL) {
 
-        private val slotTexture = com.imoonday.util.id("slot.png")
+        private val slotTexture = AdvancedSkills.id("slot.png")
 
         init {
             padding(Insets.of(1))
@@ -346,7 +351,7 @@ class SkillInventoryScreen(
                     y + edge,
                     x + width - edge,
                     y + height - edge,
-                    Color.WHITE.alpha(0.4).rgb
+                    Utils.alpha(Color.WHITE, 0.4).rgb
                 )
             }
         }

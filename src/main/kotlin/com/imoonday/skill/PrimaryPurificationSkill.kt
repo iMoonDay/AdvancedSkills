@@ -21,14 +21,16 @@ class PrimaryPurificationSkill : Skill(
         .randomOrNull()
         ?.let {
             val duration = it.duration
-            it.setDuration(it.mapDuration { (it - min(it * 0.2, 15 * 20.0)).toInt() })
+            Utils.setDuration(it, it.mapDuration { (it - min(it * 0.2, 15 * 20.0)).toInt() })
             user.send(EntityStatusEffectS2CPacket(user.id, it))
             val amount = (duration - it.duration) / 20.0
             return UseResult.success(
-                translateSkill(
+                TranslationUtils.translateSkill(
                     id.path, "success",
-                    Text.translatable(it.translationKey).string,
-                    amount
+                    arrayOf<Any>(
+                        Text.translatable(it.translationKey).string,
+                        amount
+                    )
                 )
             )
         } ?: UseResult.fail(failedMessage())

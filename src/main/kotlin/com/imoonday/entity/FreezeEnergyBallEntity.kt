@@ -1,9 +1,9 @@
 package com.imoonday.entity
 
+import com.imoonday.*
 import com.imoonday.entity.render.EffectEnergyBallEntityRenderer
 import com.imoonday.init.ModEffects
 import com.imoonday.init.ModEntities
-import com.imoonday.util.id
 import net.minecraft.client.render.entity.EntityRendererFactory
 import net.minecraft.entity.EntityType
 import net.minecraft.entity.LivingEntity
@@ -50,7 +50,7 @@ class FreezeEnergyBallEntity(entityType: EntityType<out FreezeEnergyBallEntity>,
     class Renderer(context: EntityRendererFactory.Context) :
         EffectEnergyBallEntityRenderer<FreezeEnergyBallEntity>(context) {
 
-        override val texture: Identifier = id("textures/entity/freeze_energy_ball.png")
+        override val texture: Identifier = AdvancedSkills.id("textures/entity/freeze_energy_ball.png")
     }
 
     private val particleColor = Vector3f(178 / 255f, 1f, 1f)

@@ -1,12 +1,15 @@
 package com.imoonday.util
 
-import net.minecraft.text.MutableText
-import net.minecraft.text.Text
+import net.minecraft.text.*
 
-fun translate(name: String, key: String?, vararg args: Any): MutableText =
-    Text.translatable("advancedSkills.$name${key?.let { ".$it" } ?: ""}", *args)
+object TranslationUtils {
 
-fun translateSkill(name: String, key: String, vararg args: Any): MutableText = translate("skill", "$name.$key", *args)
+    fun translate(name: String, key: String?, vararg args: Any): MutableText =
+        Text.translatable("advancedSkills.$name${key?.let { ".$it" } ?: ""}", *args)
 
-fun translateActive(active: Boolean, name: String): MutableText =
-    translate("useSkill", if (active) "active" else "inactive", name)
+    fun translateSkill(name: String, key: String, vararg args: Any): MutableText =
+        translate("skill", "$name.$key", *args)
+
+    fun translateActive(active: Boolean, name: String): MutableText =
+        translate("useSkill", if (active) "active" else "inactive", name)
+}

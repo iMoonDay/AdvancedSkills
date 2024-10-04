@@ -1,5 +1,6 @@
 package com.imoonday.util
 
+import com.imoonday.*
 import net.minecraft.client.gui.DrawContext
 import net.minecraft.util.Identifier
 
@@ -20,7 +21,7 @@ enum class Crosshairs(
     BOX(-1, 48f),
     RING(-1, 64f);
 
-    override val texture = id("crosshairs.png")
+    override val texture = AdvancedSkills.id("crosshairs.png")
 }
 
 interface Crosshair {

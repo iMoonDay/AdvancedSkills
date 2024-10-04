@@ -3,9 +3,7 @@ package com.imoonday.skill
 import com.imoonday.trigger.AutoStopTrigger
 import com.imoonday.trigger.FluidMovementTrigger
 import com.imoonday.trigger.WalkOnFluidTrigger
-import com.imoonday.util.SkillType
-import com.imoonday.util.UseResult
-import com.imoonday.util.toBlockPos
+import com.imoonday.util.*
 import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.fluid.Fluid
 import net.minecraft.fluid.FluidState
@@ -37,7 +35,7 @@ class WaterWalkerSkill : Skill(
 
     override fun ignoreFluid(player: PlayerEntity, tag: TagKey<Fluid>): Boolean {
         val isOnWater = player.world.getFluidState(player.blockPos)
-            .isIn(FluidTags.WATER) && player.world.getFluidState(player.eyePos.toBlockPos()).isEmpty
+            .isIn(FluidTags.WATER) && player.world.getFluidState(Utils.toBlockPos(player.eyePos)).isEmpty
         val fluidHeight = player.world.getFluidState(player.blockPos).height - (player.y - player.blockY)
         return player.isUsing() && tag == FluidTags.WATER && (isOnWater && fluidHeight < 0.02)
     }

@@ -1,7 +1,7 @@
 package com.imoonday.entity.render
 
 import com.imoonday.entity.EnchantedSwordEntity
-import com.imoonday.util.client
+import net.minecraft.client.*
 import net.minecraft.client.render.OverlayTexture
 import net.minecraft.client.render.VertexConsumerProvider
 import net.minecraft.client.render.entity.EntityRenderer
@@ -32,7 +32,7 @@ class EnchantedSwordEntityRenderer(context: EntityRendererFactory.Context) :
             RotationAxis.NEGATIVE_X.rotationDegrees((entity.getPitch(0.5f)) + 90f)
         )
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(45f))
-        client!!.itemRenderer.renderItem(
+        MinecraftClient.getInstance()!!.itemRenderer.renderItem(
             sword,
             ModelTransformationMode.GROUND,
             getLight(entity, tickDelta),

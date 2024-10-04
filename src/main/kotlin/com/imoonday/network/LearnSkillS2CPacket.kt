@@ -1,13 +1,13 @@
 package com.imoonday.network
 
+import com.imoonday.*
 import com.imoonday.init.ModSounds
 import com.imoonday.screen.component.SkillToast
 import com.imoonday.skill.Skill
-import com.imoonday.util.client
-import com.imoonday.util.id
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.fabricmc.fabric.api.networking.v1.FabricPacket
 import net.fabricmc.fabric.api.networking.v1.PacketType
+import net.minecraft.client.*
 import net.minecraft.client.sound.PositionedSoundInstance
 import net.minecraft.network.PacketByteBuf
 import net.minecraft.util.Util
@@ -19,7 +19,7 @@ class LearnSkillS2CPacket(
 
     companion object {
 
-        val id = id("learn_skill_s2c")
+        val id = AdvancedSkills.id("learn_skill_s2c")
         val pType = PacketType.create(id) {
             LearnSkillS2CPacket(Skill.fromId(it.readIdentifier()), it.readBoolean())
         }!!
@@ -28,7 +28,7 @@ class LearnSkillS2CPacket(
 
         fun register() {
             ClientPlayNetworking.registerGlobalReceiver(pType) { packet, _, _ ->
-                client?.let {
+                MinecraftClient.getInstance()?.let {
                     val skill = packet.skill
                     if (skill !in learningHistory && packet.toast) {
                         learningHistory.add(skill)

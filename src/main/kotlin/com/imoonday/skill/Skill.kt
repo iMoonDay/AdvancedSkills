@@ -1,40 +1,33 @@
 package com.imoonday.skill
 
-import com.imoonday.LOGGER
-import com.imoonday.config.Config
-import com.imoonday.init.ModGameRules
-import com.imoonday.init.isSilenced
-import com.imoonday.item.SkillItem
-import com.imoonday.network.UseSkillC2SRequest
+import com.imoonday.*
+import com.imoonday.config.*
+import com.imoonday.init.*
+import com.imoonday.item.*
+import com.imoonday.network.*
 import com.imoonday.trigger.*
 import com.imoonday.util.*
-import com.mojang.blaze3d.systems.RenderSystem
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.util.ModelIdentifier
-import net.minecraft.entity.LivingEntity
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.registry.Registries
-import net.minecraft.registry.Registry
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.sound.SoundCategory
-import net.minecraft.sound.SoundEvent
-import net.minecraft.sound.SoundEvents
-import net.minecraft.text.Style
-import net.minecraft.text.Text
-import net.minecraft.util.Formatting
-import net.minecraft.util.Identifier
-import net.minecraft.world.World
-import java.awt.Color
+import com.mojang.blaze3d.systems.*
+import net.minecraft.client.*
+import net.minecraft.client.gui.*
+import net.minecraft.client.util.*
+import net.minecraft.entity.*
+import net.minecraft.entity.player.*
+import net.minecraft.registry.*
+import net.minecraft.server.network.*
+import net.minecraft.sound.*
+import net.minecraft.text.*
+import net.minecraft.util.*
+import net.minecraft.world.*
+import java.awt.*
 import java.util.*
-import kotlin.math.PI
-import kotlin.math.sin
+import kotlin.math.*
 
 abstract class Skill(
     val id: Identifier,
     val name: Text,
     val description: Text,
-    val icon: Identifier = id("unknown.png"),
+    val icon: Identifier = AdvancedSkills.id("unknown.png"),
     val types: List<SkillType> = emptyList(),
     val defaultCooldown: Int = 0,
     rarity: Rarity,
@@ -64,10 +57,10 @@ abstract class Skill(
         rarity: Rarity,
         sound: SoundEvent? = null,
     ) : this(
-        id(id),
-        translateSkill(id, "name"),
-        translateSkill(id, "description"),
-        itemId(id),
+        AdvancedSkills.id(id),
+        TranslationUtils.translateSkill(id, "name", arrayOf<Any>()),
+        TranslationUtils.translateSkill(id, "description", arrayOf<Any>()),
+        Utils.itemId(id),
         types,
         20 * cooldown,
         rarity,
@@ -94,26 +87,34 @@ abstract class Skill(
             }
             addAll(
                 client.textRenderer.textHandler.wrapLines(
-                    translate(
+                    TranslationUtils.translate(
                         "screen",
                         "gallery.info.description",
-                        description.string
+                        arrayOf<Any>(
+                            description.string
+                        )
                     ).formatted(Formatting.GRAY),
                     170,
                     Style.EMPTY
-                ).map { it.string.toText().formatted(Formatting.GRAY) }
+                ).map { Utils.toText(it.string).formatted(Formatting.GRAY) }
             )
-            add(translate(
-                "screen",
+            add(TranslationUtils.translate("screen",
                 "gallery.info.type",
-                types.joinToString(" ") { it.displayName.string }
-            ).formatted(Formatting.GRAY))
+                arrayOf<Any>(types.joinToString(" ") { it.displayName.string }
+                )).formatted(Formatting.GRAY))
             add(
-                translate("screen", "gallery.info.cooldown", "${getCooldown(client.world) / 20.0}s").formatted(
+                TranslationUtils.translate(
+                    "screen",
+                    "gallery.info.cooldown",
+                    arrayOf<Any>("${getCooldown(client.world) / 20.0}s")
+                ).formatted(
                     Formatting.GRAY
                 )
             )
-            add(translate("screen", "gallery.info.rarity", rarity.displayName.string).formatted(Formatting.GRAY))
+            add(
+                TranslationUtils.translate("screen", "gallery.info.rarity", arrayOf<Any>(rarity.displayName.string))
+                    .formatted(Formatting.GRAY)
+            )
         }
     }
 
@@ -140,7 +141,7 @@ abstract class Skill(
 
     override fun hashCode(): Int = id.hashCode()
     protected fun reflectedFailed(player: ServerPlayerEntity) {
-        player.sendMessage(translateSkill("extreme_reflection", "failed"), true)
+        player.sendMessage(TranslationUtils.translateSkill("extreme_reflection", "failed", arrayOf<Any>()), true)
     }
 
     protected fun reflect(
@@ -151,7 +152,7 @@ abstract class Skill(
         player.playSound(SoundEvents.ITEM_SHIELD_BLOCK)
         attacker?.damage(player.damageSources.thorns(player), amount)?.let {
             player.sendMessage(
-                translateSkill("extreme_reflection", if (it) "success" else "failed"),
+                TranslationUtils.translateSkill("extreme_reflection", if (it) "success" else "failed", arrayOf<Any>()),
                 true
             )
         }
@@ -164,12 +165,16 @@ abstract class Skill(
         if (invalid) return
         if ((this !is LongPressTrigger || !player.isUsing()) && keyState == UseSkillC2SRequest.KeyState.RELEASE) return
         if (player.isSilenced) {
-            player.sendMessage(translate("useSkill", "silenced"), true)
+            player.sendMessage(TranslationUtils.translate("useSkill", "silenced", arrayOf<Any>()), true)
             return
         }
         if (player.isCooling(this) && (this !is LongPressTrigger || !player.isUsing())) {
             player.sendMessage(
-                translate("useSkill", "cooling", name.string, "${(player.getCooldown(this) / 20.0)}s"),
+                TranslationUtils.translate(
+                    "useSkill",
+                    "cooling",
+                    arrayOf<Any>(name.string, "${(player.getCooldown(this) / 20.0)}s")
+                ),
                 true
             )
         } else {
@@ -188,7 +193,7 @@ abstract class Skill(
             serverPlayerEntity.sendMessage(result.message ?: this.name, true)
         } else {
             val message =
-                result.message ?: translate("useSkill", "failed", name.string)
+                result.message ?: TranslationUtils.translate("useSkill", "failed", arrayOf<Any>(name.string))
             if (message != Text.empty())
                 serverPlayerEntity.sendMessage(message, true)
         }
@@ -212,9 +217,9 @@ abstract class Skill(
         return this
     }
 
-    fun failedMessage() = translateSkill(id.path, "failed")
+    fun failedMessage() = TranslationUtils.translateSkill(id.path, "failed", arrayOf<Any>())
 
-    fun message(key: String) = translateSkill(id.path, key)
+    fun message(key: String) = TranslationUtils.translateSkill(id.path, key, arrayOf<Any>())
 
     open fun render(
         context: DrawContext,
@@ -234,7 +239,7 @@ abstract class Skill(
         y: Int,
         player: PlayerEntity?,
     ) {
-        context.fill(x, y, x + 16, y + 16, Color.LIGHT_GRAY.alpha(0.5).rgb)
+        context.fill(x, y, x + 16, y + 16, Utils.alpha(Color.LIGHT_GRAY, 0.5).rgb)
         var flashed = false
         if (this is AutoStopTrigger && shouldFlashIcon() && player != null) {
             flashed = true
@@ -251,7 +256,13 @@ abstract class Skill(
             context.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f)
             RenderSystem.disableBlend()
         }
-        if (player?.isSilenced == true) context.fill(x, y, x + 16, y + 16, Color.RED.alpha(0.25).rgb)
+        if (player?.isSilenced == true) context.fill(
+            x,
+            y,
+            x + 16,
+            y + 16,
+            Utils.alpha(Color.RED, 0.25).rgb
+        )
     }
 
     open fun renderProgressBar(
@@ -286,11 +297,11 @@ abstract class Skill(
         val maxCooldown = getCooldown(player.world)
         val progress = (cooldown.toDouble() / maxCooldown).coerceIn(0.0, 1.0)
         val startY = (endY - progress * maxHeight).toInt()
-        context.fill(startX, startY, startX + width, endY, Color.BLACK.alpha(0.25).rgb)
+        context.fill(startX, startY, startX + width, endY, Utils.alpha(Color.BLACK, 0.25).rgb)
         if (cooldown < 20 * 4) {
             val time = if (cooldown <= 20) String.format("%.1f", cooldown / 20.0) else (cooldown / 20).toString()
             context.drawCenteredTextWithShadow(
-                client!!.textRenderer,
+                MinecraftClient.getInstance()!!.textRenderer,
                 time,
                 (startX + width / 2.0).toInt(),
                 (endY - width / 2.0).toInt(),
@@ -316,7 +327,7 @@ abstract class Skill(
         UNIQUE(8, "unique", Formatting.DARK_RED);
 
         val displayName: Text
-            get() = translate("skillRarity", id)
+            get() = TranslationUtils.translate("skillRarity", id, arrayOf<Any>())
 
         companion object {
 
@@ -342,7 +353,7 @@ abstract class Skill(
         fun getSkills() = skills.toList()
         fun getValidSkills() = skills.filterNot { it.invalid }
         fun fromId(id: Identifier?) = skills.find { it.id == id } ?: EMPTY
-        fun fromId(id: String?) = skills.find { it.id == id?.toIdentifier() } ?: EMPTY
+        fun fromId(id: String?) = skills.find { it.id == id?.let { Utils.toIdentifier(it) } } ?: EMPTY
         fun fromIdNullable(id: Identifier?) = skills.find { it.id == id }
         fun fromIdNullable(id: String?) = skills.find { it.id == Identifier.tryParse(id) }
         inline fun <reified T : SkillTrigger> getTriggers(predicate: (T) -> Boolean = { true }): List<T> =

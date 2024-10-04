@@ -1,15 +1,14 @@
 package com.imoonday.skill
 
-import com.imoonday.util.UseResult
-import com.imoonday.util.id
-import com.imoonday.util.translateSkill
+import com.imoonday.*
+import com.imoonday.util.*
 import net.minecraft.client.MinecraftClient
 import net.minecraft.server.network.ServerPlayerEntity
 import net.minecraft.text.Text
 
 class EmptySkill : Skill(
-    id = id("empty"),
-    name = translateSkill("empty", "name"),
+    id = AdvancedSkills.id("empty"),
+    name = TranslationUtils.translateSkill("empty", "name", arrayOf<Any>()),
     description = Text.empty(),
     rarity = Rarity.USELESS,
     invalid = true
