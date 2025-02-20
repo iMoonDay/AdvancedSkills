@@ -1,5 +1,8 @@
 # 技能配置指南
 
+## 技能配置生成器
+[v3 测试版](https://imoonday.github.io/AdvancedSkills/)
+
 ## 配置文件位置
 1. 全局配置文件夹: `./config/advskills_re/skills`
 2. 存档配置文件夹: `./saves/[存档]/serverconfig/advskills_re/skills`

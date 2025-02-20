@@ -46,15 +46,7 @@ class DisguiseSkillRenderer : IPlayerEntityRenderer<DisguiseSkill> {
         matrixStack.translate(offset.x, offset.y, offset.z)
         val world = player.world
         return client?.blockRenderManager
-            ?.renderBlock(
-                world,
-                pos,
-                world.getBlockState(pos),
-                matrixStack,
-                provider,
-                light,
-                OverlayTexture.DEFAULT_UV
-            )
+            ?.renderBlock(world, pos, world.getBlockState(pos), matrixStack, provider, light, OverlayTexture.DEFAULT_UV)
             .also { matrixStack.pop() } ?: false
     }
 

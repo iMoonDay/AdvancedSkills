@@ -269,7 +269,8 @@ object SkillSlotRenderer {
             }
         } else {
             val x1 = if (left) x else x + 7
-            context.drawTexture(slotsTexture, x1, y, 22, 144, 22, 22)
+            context.fill(x1 + 3, y + 3, x1 + 3 + 16, y + 3 + 16, 0x80000000.toInt())
+//            context.drawTexture(slotsTexture, x1, y, 22, 144, 22, 22)
             renderBelowOutline(x1 + 3, y + 3)
             context.drawTexture(slotsTexture, x1, y, 0, 144, 22, 22)
         }

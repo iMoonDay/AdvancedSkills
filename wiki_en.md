@@ -1,5 +1,8 @@
 # Skill Configuration Guide
 
+## Skill Settings Generator
+[v3 Beta (Currently only in Chinese)](https://imoonday.github.io/AdvancedSkills/)
+
 ## Configuration File Location
 1. Global config folder: `./config/advskills_re/skills`
 2. Save-specific config folder: `./saves/[savename]/serverconfig/advskills_re/skills`
