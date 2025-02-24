@@ -4,6 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -13,7 +14,7 @@ import net.minecraft.server.network.*
 import net.minecraft.util.math.*
 
 class MeteorShowerSkill : LongPressSkill(
-    Settings(
+    SkillSettings(
         id = "meteor_shower",
         types = listOf(SkillType.ATTACK, SkillType.DESTRUCTION),
         cooldown = 120,
@@ -28,7 +29,7 @@ class MeteorShowerSkill : LongPressSkill(
         .value(2.0)
         .descArg(ArgFormatter.INT)
         .build()
-    private val chargeTime = paramChargeTime("charge_time", 10).build()
+    private val chargeTime = paramChargeTime("charge_time", 10 * 20).build()
     private val movementPenalty = paramMovementPenalty("movement_penalty", 0.5).build()
     private val impactRange = param("impact_range", 10.0)
         .enhance("range", EnhancementOperation.ADDITION)

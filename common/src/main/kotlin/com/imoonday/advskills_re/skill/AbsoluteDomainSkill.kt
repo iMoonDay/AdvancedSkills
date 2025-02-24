@@ -3,6 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.block.*
@@ -12,7 +13,7 @@ import net.minecraft.particle.*
 import net.minecraft.server.network.*
 
 class AbsoluteDomainSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "absolute_domain",
         types = listOf(SkillType.DESTRUCTION),
         cooldown = 15,
@@ -23,7 +24,7 @@ class AbsoluteDomainSkill : Skill(
     private val minHardness = param("minimum_hardness", 0f).build()
     private val maxHardness = param("maximum_hardness", Blocks.OBSIDIAN.hardness).build()
     private val abovePlayer = param("only_above_player", true).build()
-    private val duration = paramDuration("duration", 3).build()
+    private val duration = paramDuration("duration", 3 * 20).build()
     private val breakRange = param("break_range", 1.0)
         .enhance("range", EnhancementOperation.ADDITION)
         .value(1.0)

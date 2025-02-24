@@ -413,9 +413,6 @@ advskills_re:
       no_item_damage:
         name: Durability Enhancement
         description: 'No Item Durability Cost'
-      movement:
-        name: Speed Enhancement
-        description: '%s Speed Penalty'
     active_defense:
       name: Active Defense
       description: Reduce damage by 20% when long pressed
@@ -425,9 +422,6 @@ advskills_re:
       defense:
         name: Defense Enhancement
         description: '%s Damage Reduction'
-      movement:
-        name: Speed Enhancement
-        description: '%s Speed Penalty'
     self_repair:
       name: Self Repair
       description: Automatically repair your equipment, up to 50%
@@ -569,9 +563,6 @@ advskills_re:
     charged_dash:
       name: Charged Dash
       description: Charge up and pop out, which can be used to glide
-      movement:
-        name: Speed Enhancement
-        description: '%s Speed Penalty'
       force:
         name: Force Enhancement
         description: '%s Dash Force'
@@ -591,9 +582,6 @@ advskills_re:
       name: Meteor Shower
       description: Summon a meteor shower
       failed: Charge interrupted
-      penalty:
-        name: Speed Enhancement
-        description: '%s Speed Penalty'
       count:
         name: Count Enhancement
         description: '%s Meteor Count'
@@ -753,9 +741,6 @@ advskills_re:
       description: Seal the healing effect of the creature
       interrupt: Charge interrupted
       failed: No Target selected
-      movement:
-        name: Speed Enhancement
-        description: '%s Speed Penalty'
       distance:
         name: Distance Enhancement
         description: '%s Detection Distance'
@@ -943,9 +928,6 @@ advskills_re:
       damage:
         name: Damage Enhancement
         description: '%s Blast Damage'
-      penalty:
-        name: Speed Enhancement
-        description: '%s Speed Penalty'
     gliding:
       name: Gliding
       description: Can glide through the air for a while
@@ -1141,6 +1123,9 @@ advskills_re:
     bounce_chance:
       name: Chance Enhancement
       description: '%s Bounce Chance'
+    movement_penalty:
+      name: Speed Enhancement
+      description: '%s Speed Penalty'
   animationDirection:
     up: Up
     down: Down

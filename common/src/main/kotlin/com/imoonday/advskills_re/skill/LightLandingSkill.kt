@@ -3,6 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -11,7 +12,7 @@ import net.minecraft.server.network.*
 import net.minecraft.sound.*
 
 class LightLandingSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "light_landing",
         types = listOf(SkillType.DEFENSE, SkillType.UTILITY, SkillType.ENHANCEMENT),
         cooldown = 30,
@@ -19,7 +20,7 @@ class LightLandingSkill : Skill(
     )
 ), FallTrigger, AutoStopTrigger {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(PARAM_LANDING_SOUND, DEFAULT_LANDING_SOUND)

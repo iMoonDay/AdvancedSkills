@@ -4,6 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -16,7 +17,7 @@ import net.minecraft.util.*
 import net.minecraft.util.hit.*
 
 class BloodSealSkill : LongPressSkill(
-    Settings(
+    SkillSettings(
         id = "blood_seal",
         types = listOf(SkillType.ENHANCEMENT),
         cooldown = 45,
@@ -24,7 +25,7 @@ class BloodSealSkill : LongPressSkill(
     )
 ), AttributeTrigger, UsingRenderTrigger, CrosshairTrigger, TargetRenderTrigger, DangerTrigger {
 
-    private val chargeTime = paramChargeTime("charge_time", 5).build()
+    private val chargeTime = paramChargeTime("charge_time", 5 * 20).build()
     private val movementPenalty = paramMovementPenalty("movement_penalty", 0.25).build()
     private val damage = param("damage", 3f)
         .enhance("damage", EnhancementOperation.MULTIPLY_TOTAL)
@@ -38,7 +39,7 @@ class BloodSealSkill : LongPressSkill(
         .value(1.0)
         .descArg(ArgFormatter.FLOAT)
         .build()
-    private val effectDuration = paramDuration("effect_duration", 7, "duration").build()
+    private val effectDuration = paramDuration("effect_duration", 7 * 20, "duration").build()
 
     override fun getMaxUseTime(player: PlayerEntity): Int = chargeTime.get(player)
 

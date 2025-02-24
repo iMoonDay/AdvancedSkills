@@ -2,6 +2,7 @@ package com.imoonday.advskills_re.util
 
 import com.imoonday.advskills_re.*
 import com.imoonday.advskills_re.skill.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.mojang.logging.*
 import dev.architectury.platform.*
 import net.minecraft.server.*
@@ -13,14 +14,14 @@ import kotlin.io.path.*
 object SettingsManager {
 
     private val LOGGER = LogUtils.getLogger()
-    private const val VERSION = 3
+    private const val VERSION = 4
     private const val BACKUP_SUFFIX = ".bak"
     private val settingsDir = Platform.getConfigFolder().resolve("advskills_re/skills")
-    private val settings: MutableMap<Identifier, Skill.Settings> = mutableMapOf()
+    private val settings: MutableMap<Identifier, SkillSettings> = mutableMapOf()
 
     @JvmStatic
-    fun tryLoad(file: File): Skill.Settings? =
-        if (!file.exists()) null else Skill.Settings.fromJsonWithVersion(file.readText(), VERSION)
+    fun tryLoad(file: File): SkillSettings? =
+        if (!file.exists()) null else SkillSettings.fromJsonWithVersion(file.readText(), VERSION)
 
     @JvmStatic
     fun loadFiles() {
@@ -44,7 +45,7 @@ object SettingsManager {
     }
 
     @JvmStatic
-    fun saveSettings(settings: Skill.Settings) {
+    fun saveSettings(settings: SkillSettings) {
         if (!checkOrCreateDirectory(settingsDir)) return
 
         val id = settings.id
@@ -117,7 +118,7 @@ object SettingsManager {
     }
 
     @JvmStatic
-    fun loadFromServerConfig(server: MinecraftServer): Map<Identifier, Skill.Settings> = buildMap {
+    fun loadFromServerConfig(server: MinecraftServer): Map<Identifier, SkillSettings> = buildMap {
         val serverConfigPath = server.serverConfigPath
         if (serverConfigPath.isDirectory()) {
             val skillsDir = serverConfigPath.resolve("advskills_re/skills")
@@ -157,10 +158,10 @@ object SettingsManager {
     }
 
     @JvmStatic
-    fun getSettings(id: Identifier): Skill.Settings? = settings[id]
+    fun getSettings(id: Identifier): SkillSettings? = settings[id]
 
     @JvmStatic
-    fun getSettings(skill: Skill): Skill.Settings? = getSettings(skill.id)
+    fun getSettings(skill: Skill): SkillSettings? = getSettings(skill.id)
 
     private fun tryBackupFile(file: Path) {
         try {

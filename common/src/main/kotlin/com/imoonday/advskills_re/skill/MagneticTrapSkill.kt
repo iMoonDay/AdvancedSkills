@@ -4,11 +4,12 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.UseResult
 import net.minecraft.server.network.*
 
 class MagneticTrapSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "magnetic_trap",
         types = listOf(SkillType.SUMMON, SkillType.CONTROL),
         cooldown = 8,
@@ -16,7 +17,7 @@ class MagneticTrapSkill : Skill(
     )
 ) {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(

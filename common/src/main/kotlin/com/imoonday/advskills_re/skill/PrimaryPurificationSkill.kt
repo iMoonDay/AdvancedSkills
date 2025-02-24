@@ -4,6 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.effect.*
 import net.minecraft.network.packet.s2c.play.*
@@ -13,7 +14,7 @@ import net.minecraft.text.*
 import kotlin.math.*
 
 class PrimaryPurificationSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "primary_purification",
         types = listOf(SkillType.RESTORATION),
         cooldown = 30,
@@ -21,7 +22,7 @@ class PrimaryPurificationSkill : Skill(
     )
 ) {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(PARAM_PURIFY_SOUND, DEFAULT_PURIFY_SOUND)

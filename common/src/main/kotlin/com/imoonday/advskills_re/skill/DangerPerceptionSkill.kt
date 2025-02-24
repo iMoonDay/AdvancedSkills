@@ -5,6 +5,7 @@ import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -21,7 +22,7 @@ import net.minecraft.potion.*
 import net.minecraft.server.network.*
 
 class DangerPerceptionSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "danger_perception",
         types = listOf(SkillType.PASSIVE),
         cooldown = 12,
@@ -29,7 +30,7 @@ class DangerPerceptionSkill : Skill(
     )
 ), AutoStopTrigger, AttributeTrigger, DamageTrigger, UsingRenderTrigger {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(PARAM_SPEED_SOUND, DEFAULT_SPEED_SOUND)

@@ -3,12 +3,13 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.particle.*
 import net.minecraft.server.network.*
 
 class DoubleJumpSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "double_jump",
         types = listOf(SkillType.MOVEMENT),
         cooldown = 3,
@@ -16,7 +17,7 @@ class DoubleJumpSkill : Skill(
     ).withDisabled(true)
 ) {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings.addParameter(
             name = PARAM_JUMP_FORCE,

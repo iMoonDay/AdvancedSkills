@@ -2,6 +2,7 @@ package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.*
@@ -12,41 +13,29 @@ import net.minecraft.server.network.*
 import net.minecraft.sound.*
 
 class CounterblastSkill : PassiveSkill(
-    Settings(
+    SkillSettings(
         id = "counterblast",
         rarity = SkillRarity.SUPERB
     ), customToggles = true
 ), PostAttackedTrigger, ProgressTrigger, StopTrigger {
 
-    override fun initSettings(settings: Settings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_BASE_TRIGGER_CHANCE, DEFAULT_BASE_TRIGGER_CHANCE)
-            .addParameter(PARAM_BLAST_SOUND, DEFAULT_BLAST_SOUND)
-            .addParameter(
-                name = PARAM_BLAST_RANGE,
-                baseValue = DEFAULT_BLAST_RANGE,
-                enhancementId = ENHANCEMENT_RANGE,
-                value = 1.0,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.FLOAT
-            ).addParameter(
-                name = PARAM_REPEL_FORCE,
-                baseValue = DEFAULT_REPEL_FORCE,
-                enhancementId = ENHANCEMENT_FORCE,
-                value = 0.1,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addEnhancement(
-                id = ENHANCEMENT_TRIGGER_CHANCE,
-                value = 0.04,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            )
-    }
+    private val baseTriggerChance = param("base_trigger_chance", 0.2f).build()
+    private val extraTriggerChance = param("extra_trigger_chance", 0.2f)
+        .enhance("chance", EnhancementOperation.ADDITION)
+        .value(0.04)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
+    private val blastSound = param("blast_sound", SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP).build()
+    private val blastRange = param("blast_range", 5.0)
+        .enhance("range", EnhancementOperation.ADDITION)
+        .value(1.0)
+        .descArg(ArgFormatter.FLOAT)
+        .build()
+    private val repelForce = param("repel_force", 1.0)
+        .enhance("force", EnhancementOperation.ADDITION)
+        .value(0.1)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
 
     override fun postAttacked(source: DamageSource, player: ServerPlayerEntity, attacker: LivingEntity?) {
         super.postAttacked(source, player, attacker)
@@ -59,8 +48,8 @@ class CounterblastSkill : PassiveSkill(
             val probability = getProbability(player, times)
             if (times > 0 && player.random.nextFloat() < probability) {
                 data.remove(NBT_DAMAGED_TIMES)
-                val range = getDoubleParam(PARAM_BLAST_RANGE, player, DEFAULT_BLAST_RANGE)
-                val power = getDoubleParam(PARAM_REPEL_FORCE, player, DEFAULT_REPEL_FORCE)
+                val range = blastRange.get(player)
+                val power = repelForce.get(player)
                 player.world.getOtherEntities(
                     player,
                     player.boundingBox.expand(range)
@@ -69,7 +58,7 @@ class CounterblastSkill : PassiveSkill(
                     it.velocityDirty = true
                     (it as? ServerPlayerEntity)?.updateVelocity()
                 }
-                player.playSoundFromParam(PARAM_BLAST_SOUND, DEFAULT_BLAST_SOUND)
+                blastSound.playSoundFromEntity(null, player)
                 player.spawnParticles(
                     ParticleTypes.CLOUD,
                     false, player.pos, 250,
@@ -85,14 +74,7 @@ class CounterblastSkill : PassiveSkill(
     }
 
     private fun getProbability(player: PlayerEntity, times: Int) =
-        (getFloatParam(
-            PARAM_BASE_TRIGGER_CHANCE,
-            player,
-            DEFAULT_BASE_TRIGGER_CHANCE
-        ) * times + getAdditionalProbability(player)).coerceIn(0f, 1f)
-
-    private fun getAdditionalProbability(player: PlayerEntity) =
-        getFloatParam(ENHANCEMENT_TRIGGER_CHANCE, player, 0f)
+        (baseTriggerChance.get(player) * times + extraTriggerChance.get(player)).coerceIn(0f, 1f)
 
     override fun shouldDisplay(player: PlayerEntity): Boolean = player.getPersistentData().contains(NBT_DAMAGED_TIMES)
 
@@ -101,24 +83,6 @@ class CounterblastSkill : PassiveSkill(
 
     companion object {
 
-        // NBT Keys
         private const val NBT_DAMAGED_TIMES = "DamagedTimes"
-
-        // Default Values
-        private const val DEFAULT_BASE_TRIGGER_CHANCE = 0.2f
-        private const val DEFAULT_BLAST_RANGE = 5.0
-        private const val DEFAULT_REPEL_FORCE = 1.0
-        private val DEFAULT_BLAST_SOUND = SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP
-
-        // Parameter Names
-        private const val PARAM_BASE_TRIGGER_CHANCE = "base_trigger_chance"  // 基础触发概率
-        private const val PARAM_BLAST_SOUND = "blast_sound"  // 爆发音效
-        private const val PARAM_BLAST_RANGE = "blast_range"  // 爆发范围
-        private const val PARAM_REPEL_FORCE = "repel_force"  // 击退力度
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_TRIGGER_CHANCE = "chance"  // 对应触发概率
-        private const val ENHANCEMENT_RANGE = "range"  // 对应爆发范围
-        private const val ENHANCEMENT_FORCE = "force"  // 对应击退力度
     }
 }

@@ -3,6 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.mixin.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -13,7 +14,7 @@ import net.minecraft.stat.*
 import net.minecraft.text.*
 
 class PortableChestSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "portable_chest",
         types = listOf(SkillType.UTILITY),
         cooldown = 5,

@@ -3,6 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -16,7 +17,7 @@ import net.minecraft.util.*
 import kotlin.math.*
 
 class ChargedSweepSkill : LongPressSkill(
-    Settings(
+    SkillSettings(
         id = "charged_sweep",
         types = listOf(SkillType.ATTACK),
         cooldown = 9,
@@ -24,54 +25,31 @@ class ChargedSweepSkill : LongPressSkill(
     )
 ), AttributeTrigger, UsingRenderTrigger, DangerTrigger {
 
-    override fun getMaxUseTime(player: PlayerEntity): Int = getIntParam("charge_time", player, 3 * 20, 0)
+    private val sweepSound = param("sweep_sound", SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP).build()
+    private val damageItem = param("damage_item", true)
+        .enhance("no_item_damage")
+        .build()
+    private val chargeTime = paramChargeTime("charge_time", 3 * 20).build()
+    private val movementPenalty = paramMovementPenalty("movement_penalty", 0.8).build()
+    private val sweepRange = param("sweep_range", 5.0)
+        .enhance("range", EnhancementOperation.ADDITION)
+        .value(1.0)
+        .descArg(ArgFormatter.FLOAT)
+        .build()
+    private val damageBoost = param("damage_boost", 1.0f)
+        .enhance("damage", EnhancementOperation.MULTIPLY_TOTAL)
+        .value(0.2)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .genericText()
+        .build()
 
-    override fun initSettings(settings: Settings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_DAMAGE_ITEM, DEFAULT_DAMAGE_ITEM, ENHANCEMENT_NO_DAMAGE)
-            .addParameter(
-                name = PARAM_CHARGE_TIME,
-                baseValue = DEFAULT_CHARGE_TIME,
-                enhancementId = ENHANCEMENT_CHARGE_TIME,
-                value = -0.16,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT,
-                genericText = true
-            ).addParameter(
-                name = PARAM_MOVEMENT_PENALTY,
-                baseValue = DEFAULT_MOVEMENT_PENALTY,
-                enhancementId = ENHANCEMENT_MOVEMENT,
-                value = -0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_SWEEP_RANGE,
-                baseValue = DEFAULT_SWEEP_RANGE,
-                enhancementId = ENHANCEMENT_RANGE,
-                value = 1.0,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.FLOAT
-            ).addParameter(
-                name = PARAM_DAMAGE_BOOST,
-                baseValue = DEFAULT_DAMAGE_BOOST,
-                enhancementId = ENHANCEMENT_DAMAGE,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT,
-                genericText = true
-            )
-    }
+    override fun getMaxUseTime(player: PlayerEntity): Int = chargeTime.get(player)
 
     override fun getAttributes(player: PlayerEntity): Map<EntityAttribute, EntityAttributeModifier> = mapOf(
         EntityAttributes.GENERIC_MOVEMENT_SPEED to EntityAttributeModifier(
             createUuid("Charged Sweep Charging"),
             "Charged Sweep Charging",
-            -getDoubleParam(PARAM_MOVEMENT_PENALTY, player, DEFAULT_MOVEMENT_PENALTY, 0.0, 1.0),
+            -movementPenalty.get(player),
             EntityAttributeModifier.Operation.MULTIPLY_TOTAL
         )
     )
@@ -87,12 +65,9 @@ class ChargedSweepSkill : LongPressSkill(
     override fun onRelease(player: ServerPlayerEntity, pressedTime: Int): UseResult {
         player.removeAttributes()
         player.stopUsing()
-        val range = getDoubleParam(PARAM_SWEEP_RANGE, player, DEFAULT_SWEEP_RANGE)
+        val range = sweepRange.get(player)
         val baseDamage = player.attributes.getValue(EntityAttributes.GENERIC_ATTACK_DAMAGE).toFloat()
-        val multiplier =
-            pressedTime.toFloat() / getMaxUseTime(player) * 2f * getFloatParam(
-                PARAM_DAMAGE_BOOST, player, DEFAULT_DAMAGE_BOOST
-            )
+        val multiplier = pressedTime.toFloat() / getMaxUseTime(player) * 2f * damageBoost.get(player)
         val stack = player.mainHandStack
         player.world.getOtherEntities(player, player.boundingBox.expand(range)) {
             it is LivingEntity &&
@@ -107,9 +82,9 @@ class ChargedSweepSkill : LongPressSkill(
         }
         player.swingHand(Hand.MAIN_HAND, true)
         player.spawnSweepAttackParticles()
-        player.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP)
+        sweepSound.playSoundFromEntity(null, player)
         player.startCooling(pressedTime * 3)
-        if (getBooleanParam(PARAM_DAMAGE_ITEM, player, DEFAULT_DAMAGE_ITEM)) {
+        if (damageItem.get(player)) {
             stack.damage(1, player) { it.sendEquipmentBreakStatus(EquipmentSlot.MAINHAND) }
         }
         return UseResult.consume()
@@ -122,29 +97,5 @@ class ChargedSweepSkill : LongPressSkill(
         val vector = rotationVector.normalize()
         val product = vectorX * vector.x + vectorZ * vector.z
         return acos(product / magnitude)
-    }
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_CHARGE_TIME = 3 * 20
-        private const val DEFAULT_MOVEMENT_PENALTY = 0.8
-        private const val DEFAULT_SWEEP_RANGE = 5.0
-        private const val DEFAULT_DAMAGE_BOOST = 1.0f
-        private const val DEFAULT_DAMAGE_ITEM = true
-
-        // Parameter Names
-        private const val PARAM_DAMAGE_ITEM = "damage_item"  // 是否消耗物品耐久
-        private const val PARAM_CHARGE_TIME = "charge_time"  // 蓄力时间
-        private const val PARAM_MOVEMENT_PENALTY = "movement_penalty"  // 移动速度惩罚
-        private const val PARAM_SWEEP_RANGE = "sweep_range"  // 横扫范围
-        private const val PARAM_DAMAGE_BOOST = "damage_boost"  // 伤害倍率
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_NO_DAMAGE = "no_item_damage"  // 对应不消耗耐久
-        private const val ENHANCEMENT_CHARGE_TIME = "charge_time"  // 对应蓄力时间
-        private const val ENHANCEMENT_MOVEMENT = "movement"  // 对应移动速度
-        private const val ENHANCEMENT_RANGE = "range"  // 对应横扫范围
-        private const val ENHANCEMENT_DAMAGE = "damage"  // 对应伤害倍率
     }
 }

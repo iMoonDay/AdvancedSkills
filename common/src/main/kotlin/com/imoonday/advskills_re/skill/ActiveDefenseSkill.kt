@@ -4,6 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.UseResult
@@ -15,7 +16,7 @@ import net.minecraft.entity.player.*
 import net.minecraft.server.network.*
 
 class ActiveDefenseSkill : LongPressSkill(
-    Settings(
+    SkillSettings(
         id = "active_defense",
         types = listOf(SkillType.DEFENSE),
         cooldown = 10,
@@ -23,7 +24,7 @@ class ActiveDefenseSkill : LongPressSkill(
     )
 ), DamageTrigger, AttributeTrigger, UsingRenderTrigger {
 
-    private val duration = paramDuration("duration", 5).build()
+    private val duration = paramDuration("duration", 5 * 20).build()
     private val defenseValue = param("defense_value", 0.2f)
         .range(0f, 1f)
         .enhance("defense", EnhancementOperation.ADDITION)

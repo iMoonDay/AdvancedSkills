@@ -413,9 +413,6 @@ advskills_re:
       no_item_damage:
         name: 耐久增幅
         description: '不消耗物品耐久'
-      movement:
-        name: 移速增幅
-        description: '%s 移速惩罚'
     active_defense:
       name: 主动防御
       description: 减少受到的伤害，但移动速度降低
@@ -425,9 +422,6 @@ advskills_re:
       defense:
         name: 减伤增幅
         description: '%s 伤害减免'
-      movement:
-        name: 移速增幅
-        description: '%s 移速惩罚'
     self_repair:
       name: 自我修复
       description: 自动修复身上装备，最高修复至50%
@@ -569,9 +563,6 @@ advskills_re:
     charged_dash:
       name: 蓄力冲刺
       description: 蓄力然后弹出去，可用于滑翔
-      movement:
-        name: 移速增幅
-        description: '%s 移速惩罚'
       force:
         name: 力量增幅
         description: '%s 冲刺力度'
@@ -591,9 +582,6 @@ advskills_re:
       name: 流星雨
       description: 召唤一场陨石雨
       failed: 蓄力中断
-      penalty:
-        name: 减速增幅
-        description: '%s 移速惩罚'
       count:
         name: 数量增幅
         description: '%s 陨石数量'
@@ -753,9 +741,6 @@ advskills_re:
       description: 封印生物的治疗效果
       interrupt: 蓄力中断
       failed: 未选中目标
-      movement:
-        name: 移速增幅
-        description: '%s 移速惩罚'
       distance:
         name: 距离增幅
         description: '%s 判定距离'
@@ -943,9 +928,6 @@ advskills_re:
       damage:
         name: 伤害增幅
         description: '%s 爆破伤害'
-      penalty:
-        name: 移速增幅
-        description: '%s 移速惩罚'
     gliding:
       name: 滑翔
       description: 可以在空中滑翔一段时间
@@ -1141,6 +1123,9 @@ advskills_re:
     bounce_chance:
       name: 概率增幅
       description: '%s 反弹概率'
+    movement_penalty:
+      name: 移速增幅
+      description: '%s 移速惩罚'
   animationDirection:
     up: 上
     down: 下

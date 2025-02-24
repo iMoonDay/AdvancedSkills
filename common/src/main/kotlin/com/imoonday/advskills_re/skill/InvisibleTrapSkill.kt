@@ -6,13 +6,14 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.UseResult
 import net.minecraft.fluid.*
 import net.minecraft.server.network.*
 import net.minecraft.util.math.*
 
 class InvisibleTrapSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "invisible_trap",
         types = listOf(SkillType.ATTACK),
         cooldown = 8,
@@ -20,7 +21,7 @@ class InvisibleTrapSkill : Skill(
     )
 ) {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings.addParameter(
             name = PARAM_TRAP_RANGE,

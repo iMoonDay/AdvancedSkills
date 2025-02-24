@@ -4,6 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.*
@@ -14,7 +15,7 @@ import net.minecraft.item.*
 import net.minecraft.server.network.*
 
 class DisarmSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "disarm",
         types = listOf(SkillType.ENHANCEMENT),
         cooldown = 15,
@@ -22,7 +23,7 @@ class DisarmSkill : Skill(
     )
 ), PostAttackTrigger, PersistentTrigger, DeathTrigger {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(PARAM_DISARM_SOUND, DEFAULT_DISARM_SOUND)

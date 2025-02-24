@@ -5,6 +5,7 @@ import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -12,7 +13,7 @@ import net.minecraft.server.network.*
 import net.minecraft.sound.*
 
 class ArmorShattererSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "armor_shatterer",
         types = listOf(SkillType.ATTACK),
         cooldown = 15,

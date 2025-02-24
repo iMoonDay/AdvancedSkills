@@ -3,6 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.projectile.*
 import net.minecraft.server.network.*
@@ -10,7 +11,7 @@ import net.minecraft.sound.*
 
 //TODO 不要对使用者有碰撞
 class FireballSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "fireball",
         types = listOf(SkillType.DESTRUCTION),
         cooldown = 8,
@@ -18,7 +19,7 @@ class FireballSkill : Skill(
     )
 ) {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(PARAM_SHOOT_SOUND, DEFAULT_SHOOT_SOUND)

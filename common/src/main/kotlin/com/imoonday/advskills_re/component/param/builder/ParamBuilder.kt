@@ -5,6 +5,7 @@ import com.imoonday.advskills_re.component.param.*
 import com.imoonday.advskills_re.component.param.key.*
 import com.imoonday.advskills_re.skill.*
 import com.imoonday.advskills_re.skill.EmptySkill.registerInitializers
+import com.imoonday.advskills_re.skill.settings.*
 
 @Suppress("UNCHECKED_CAST")
 abstract class ParamBuilder<T : Any, K : ParamKey<T>, Self : ParamBuilder<T, K, Self>>(
@@ -12,9 +13,12 @@ abstract class ParamBuilder<T : Any, K : ParamKey<T>, Self : ParamBuilder<T, K, 
     val name: String,
     val defaultValue: T,
     val createKeyFn: Self.() -> K,
-) : Skill.Initializer {
+) : SettingsInitializer {
 
-    fun enhance(id: String, operation: EnhancementOperation): EnhancedParamBuilder<T, K, Self> =
+    fun enhance(
+        id: String,
+        operation: EnhancementOperation = EnhancementOperation.NONE
+    ): EnhancedParamBuilder<T, K, Self> =
         EnhancedParamBuilder(this as Self, EnhancementBuilder(skill, id, operation))
 
     fun enhance(config: EnhancementConfig): EnhancedParamBuilder<T, K, Self> =
@@ -27,7 +31,7 @@ abstract class ParamBuilder<T : Any, K : ParamKey<T>, Self : ParamBuilder<T, K, 
 
     protected abstract fun getSelf(): Self
 
-    override fun init(settings: Skill.Settings) {
+    override fun initSettings(settings: SkillSettings) {
         settings.parameters[name] = param()
     }
 

@@ -3,6 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -17,7 +18,7 @@ import net.minecraft.sound.*
 import net.minecraft.util.math.*
 
 class DeathArchiveSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "death_archive",
         types = listOf(SkillType.DEFENSE, SkillType.RESTORATION),
         cooldown = 300,
@@ -25,7 +26,7 @@ class DeathArchiveSkill : Skill(
     )
 ), UsingProgressTrigger, DeathTrigger, DamageTrigger, TickTrigger, UnequipTrigger, UsingRenderTrigger {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(PARAM_TELEPORT_SOUND, DEFAULT_TELEPORT_SOUND)

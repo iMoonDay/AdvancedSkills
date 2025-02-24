@@ -4,6 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -14,7 +15,7 @@ import net.minecraft.server.network.*
 import net.minecraft.sound.*
 
 class TimeRewindSkill : LongPressSkill(
-    Settings(
+    SkillSettings(
         id = "time_rewind",
         types = listOf(SkillType.RESTORATION, SkillType.MOVEMENT),
         cooldown = 60,
@@ -22,7 +23,7 @@ class TimeRewindSkill : LongPressSkill(
     )
 ), UsingRenderTrigger, DeathTrigger {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(PARAM_REWIND_SOUND, DEFAULT_REWIND_SOUND)

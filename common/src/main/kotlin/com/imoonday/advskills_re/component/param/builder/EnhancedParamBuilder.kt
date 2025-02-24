@@ -3,7 +3,7 @@ package com.imoonday.advskills_re.component.param.builder
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.component.param.*
 import com.imoonday.advskills_re.component.param.key.*
-import com.imoonday.advskills_re.skill.*
+import com.imoonday.advskills_re.skill.settings.*
 
 class EnhancedParamBuilder<T : Any, K : ParamKey<T>, Self : ParamBuilder<T, K, Self>>(
     private val original: Self,
@@ -24,9 +24,9 @@ class EnhancedParamBuilder<T : Any, K : ParamKey<T>, Self : ParamBuilder<T, K, S
 
     override fun getSelf(): Self = original
 
-    override fun init(settings: Skill.Settings) {
-        super.init(settings)
-        builder.init(settings)
+    override fun initSettings(settings: SkillSettings) {
+        super.initSettings(settings)
+        builder.initSettings(settings)
     }
 
     override fun param(): Parameter = Parameter.create(defaultValue, listOf(builder.id))

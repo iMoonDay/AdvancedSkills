@@ -2,6 +2,7 @@ package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -9,12 +10,12 @@ import net.minecraft.nbt.*
 import net.minecraft.server.network.*
 
 abstract class PassiveSkill(
-    settings: Settings,
+    settings: SkillSettings,
     private val toggleable: Boolean = false,
     private val customToggles: Boolean = toggleable
 ) : Skill(settings), EquipTrigger, AttributeTrigger, RespawnTrigger {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings.addTypeToTopIfAbsent(SkillType.PASSIVE)
 

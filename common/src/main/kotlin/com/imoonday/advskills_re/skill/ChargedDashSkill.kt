@@ -3,6 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.attribute.*
@@ -11,7 +12,7 @@ import net.minecraft.particle.*
 import net.minecraft.server.network.*
 
 class ChargedDashSkill : LongPressSkill(
-    Settings(
+    SkillSettings(
         id = "charged_dash",
         types = listOf(SkillType.MOVEMENT),
         cooldown = 15,
@@ -19,44 +20,22 @@ class ChargedDashSkill : LongPressSkill(
     )
 ), AttributeTrigger {
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_CHARGE_TIME, player, DEFAULT_CHARGE_TIME, 0)
+    private val chargeTime = paramChargeTime("charge_time", 3 * 20).build()
+    private val movementPenalty = paramMovementPenalty("movement_penalty", 0.2).build()
+    private val dashForce = param("dash_force", 1.0)
+        .min(0.0)
+        .enhance("force", EnhancementOperation.ADDITION)
+        .value(0.2)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
 
-    override fun initSettings(settings: Settings) {
-        super.initSettings(settings)
-        settings.addParameter(
-            name = PARAM_CHARGE_TIME,
-            baseValue = DEFAULT_CHARGE_TIME,
-            enhancementId = ENHANCEMENT_CHARGE_TIME,
-            value = -0.16,
-            operation = EnhancementOperation.MULTIPLY_TOTAL,
-            maxLevel = 5,
-            descArg = ArgFormatter.INT_PERCENT,
-            genericText = true
-        ).addParameter(
-            name = PARAM_MOVEMENT_PENALTY,
-            baseValue = DEFAULT_MOVEMENT_PENALTY,
-            enhancementId = ENHANCEMENT_MOVEMENT,
-            value = -0.2,
-            operation = EnhancementOperation.MULTIPLY_TOTAL,
-            maxLevel = 5,
-            descArg = ArgFormatter.INT_PERCENT
-        ).addParameter(
-            name = PARAM_DASH_FORCE,
-            baseValue = DEFAULT_DASH_FORCE,
-            enhancementId = ENHANCEMENT_FORCE,
-            value = 0.2,
-            operation = EnhancementOperation.ADDITION,
-            maxLevel = 5,
-            descArg = ArgFormatter.INT_PERCENT
-        )
-    }
+    override fun getMaxUseTime(player: PlayerEntity): Int = chargeTime.get(player)
 
     override fun getAttributes(player: PlayerEntity): Map<EntityAttribute, EntityAttributeModifier> = mapOf(
         EntityAttributes.GENERIC_MOVEMENT_SPEED to EntityAttributeModifier(
             createUuid("Charged Dash Charging"),
             "Charged Dash Charging",
-            -getDoubleParam(PARAM_MOVEMENT_PENALTY, player, DEFAULT_MOVEMENT_PENALTY, 0.0, 1.0),
+            -movementPenalty.get(player),
             EntityAttributeModifier.Operation.MULTIPLY_TOTAL
         )
     )
@@ -70,9 +49,9 @@ class ChargedDashSkill : LongPressSkill(
         player.run {
             stopUsing()
             removeAttributes()
-            val multiplier = getDoubleParam(PARAM_DASH_FORCE, player, DEFAULT_DASH_FORCE)
-            velocity =
-                rotationVector.normalize().multiply(2.0 * pressedTime / getMaxUseTime(player) * multiplier)
+            val multiplier = dashForce.get(player)
+            velocity = rotationVector.normalize()
+                .multiply(2.0 * pressedTime / getMaxUseTime(player) * multiplier)
             updateVelocity()
             spawnParticles(ParticleTypes.CLOUD, false, pos, 10, 0.5, 0.0, 0.5, 0.1)
         }
@@ -81,22 +60,4 @@ class ChargedDashSkill : LongPressSkill(
 
     override fun postUnequipped(player: ServerPlayerEntity, slot: SkillSlot) =
         super<AttributeTrigger>.postUnequipped(player, slot)
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_CHARGE_TIME = 3 * 20
-        private const val DEFAULT_MOVEMENT_PENALTY = 0.2
-        private const val DEFAULT_DASH_FORCE = 1.0
-
-        // Parameter Names
-        private const val PARAM_CHARGE_TIME = "charge_time"  // 蓄力时间
-        private const val PARAM_MOVEMENT_PENALTY = "movement_penalty"  // 移动速度惩罚
-        private const val PARAM_DASH_FORCE = "dash_force"  // 冲刺力度
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_CHARGE_TIME = "charge_time"  // 对应蓄力时间
-        private const val ENHANCEMENT_MOVEMENT = "movement"  // 对应移动速度
-        private const val ENHANCEMENT_FORCE = "force"  // 对应冲刺力度
-    }
 }

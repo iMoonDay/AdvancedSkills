@@ -3,6 +3,7 @@ package com.imoonday.advskills_re.init
 import com.imoonday.advskills_re.init.ModItems.ITEMS
 import com.imoonday.advskills_re.item.*
 import com.imoonday.advskills_re.skill.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import com.mojang.logging.*
@@ -330,7 +331,7 @@ object Skills {
     }
 
     @JvmStatic
-    fun updateSettings(settings: Collection<Skill.Settings>) {
+    fun updateSettings(settings: Collection<SkillSettings>) {
         settings.forEach { skills[it.id]?.updateSettings(it) }
     }
 

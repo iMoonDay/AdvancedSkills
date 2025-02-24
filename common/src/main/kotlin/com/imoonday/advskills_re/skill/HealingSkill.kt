@@ -4,6 +4,7 @@ import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.component.param.builder.*
 import com.imoonday.advskills_re.component.param.key.*
 import com.imoonday.advskills_re.init.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -11,7 +12,7 @@ import net.minecraft.particle.*
 import net.minecraft.server.network.*
 
 abstract class HealingSkill(
-    settings: Settings,
+    settings: SkillSettings,
     healingAmount: Float,
     amountBuilderModifier: EnhancedParamBuilder<Float, FloatParamKey, NumericParamBuilder<Float, FloatParamKey>>.() -> Unit = {},
 ) : Skill(settings), SynchronousCoolingTrigger {

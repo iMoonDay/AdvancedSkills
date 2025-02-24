@@ -3,6 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.network.packet.s2c.play.*
@@ -13,7 +14,7 @@ import net.minecraft.util.math.*
 import kotlin.math.*
 
 class GroundWhackSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "ground_whack",
         types = listOf(SkillType.ATTACK, SkillType.MOVEMENT),
         cooldown = 8,
@@ -21,7 +22,7 @@ class GroundWhackSkill : Skill(
     )
 ), LandingTrigger, PersistentTrigger, FallTrigger, DangerTrigger {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(PARAM_WHACK_SOUND, DEFAULT_WHACK_SOUND)

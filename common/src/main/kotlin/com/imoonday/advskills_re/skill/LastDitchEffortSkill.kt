@@ -4,6 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.*
@@ -13,7 +14,7 @@ import net.minecraft.entity.player.*
 import net.minecraft.server.network.*
 
 class LastDitchEffortSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "last_ditch_effort",
         types = listOf(SkillType.PASSIVE),
         cooldown = 180,
@@ -22,7 +23,7 @@ class LastDitchEffortSkill : Skill(
 ), DamageTrigger, AutoStopTrigger, AttackTrigger,
     AttributeTrigger, AutoTrigger, DeathTrigger {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(PARAM_HEAL_SOUND, DEFAULT_HEAL_SOUND)

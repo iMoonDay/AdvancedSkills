@@ -1,12 +1,13 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.server.network.*
 
 class StaticInvisibilitySkill : PassiveSkill(
-    Settings(
+    SkillSettings(
         id = "static_invisibility",
         rarity = SkillRarity.EPIC
     )

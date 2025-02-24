@@ -3,6 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
@@ -19,7 +20,7 @@ import net.minecraft.util.math.*
 import net.minecraft.world.*
 
 class SpaceBlastSkill : LongPressSkill(
-    Settings(
+    SkillSettings(
         id = "space_blast",
         types = listOf(SkillType.DESTRUCTION, SkillType.ATTACK),
         cooldown = 60,
@@ -27,7 +28,7 @@ class SpaceBlastSkill : LongPressSkill(
     )
 ), AttributeTrigger, WorldRendererTrigger, GlowingTrigger {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(

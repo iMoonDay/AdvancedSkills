@@ -4,13 +4,14 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.UseResult
 import net.minecraft.server.network.*
 import net.minecraft.sound.*
 import kotlin.math.*
 
 class UndeadSummoningSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "undead_summoning",
         types = listOf(SkillType.SUMMON),
         cooldown = 30,
@@ -18,7 +19,7 @@ class UndeadSummoningSkill : Skill(
     )
 ) {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(PARAM_SUMMON_SOUND, DEFAULT_SUMMON_SOUND)

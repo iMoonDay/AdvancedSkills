@@ -3,19 +3,20 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import net.minecraft.entity.player.*
 import net.minecraft.server.network.*
 
 class FoodlessSkill : PassiveSkill(
-    Settings(
+    SkillSettings(
         id = "foodless",
         types = listOf(SkillType.PASSIVE, SkillType.UTILITY),
         rarity = SkillRarity.RARE
     ), customToggles = true
 ), HungerTrigger {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings.addParameter(
             name = PARAM_MIN_HUNGER,

@@ -4,13 +4,14 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.particle.*
 import net.minecraft.server.network.*
 import net.minecraft.util.math.*
 
 class HorizontalDashSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "horizontal_dash",
         types = listOf(SkillType.MOVEMENT),
         cooldown = 1,
@@ -18,7 +19,7 @@ class HorizontalDashSkill : Skill(
     )
 ) {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(PARAM_DASH_SOUND, DEFAULT_DASH_SOUND)

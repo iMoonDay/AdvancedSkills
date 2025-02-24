@@ -10,6 +10,7 @@ import com.imoonday.advskills_re.network.*
 import com.imoonday.advskills_re.network.s2c.*
 import com.imoonday.advskills_re.skill.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.*
 import com.mojang.logging.*
 import me.shedaniel.clothconfig2.api.*
@@ -22,7 +23,7 @@ class ModConfigScreenFactory {
     private var cache: Screen? = null
     private val clientConfig = ClientConfig.get()
     private val globalConfig = GlobalConfig.get()
-    private val modifiedSettings = mutableMapOf<Skill, Skill.Settings>()
+    private val modifiedSettings = mutableMapOf<Skill, SkillSettings>()
 
     fun createScreen(parent: Screen?): Screen? {
         if (!AdvancedSkillsClient.clothConfigLoaded) return parent
@@ -94,7 +95,7 @@ class ModConfigScreenFactory {
         skill: Skill
     ): SubCategoryListEntry? {
         val defaultSettings = Skills.createDefaultSkill(skill.id)?.settings ?: return null
-        val settings = Skill.Settings(SettingsManager.getSettings(skill) ?: return null)
+        val settings = SkillSettings(SettingsManager.getSettings(skill) ?: return null)
         return builder.startSubCategory(skill.name)
             .setExpanded(false)
             .apply {

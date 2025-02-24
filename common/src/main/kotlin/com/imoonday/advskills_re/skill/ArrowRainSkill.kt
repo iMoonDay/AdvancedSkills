@@ -4,6 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.network.packet.s2c.play.*
 import net.minecraft.particle.*
@@ -13,7 +14,7 @@ import net.minecraft.util.hit.*
 import net.minecraft.util.math.*
 
 class ArrowRainSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "arrow_rain",
         types = listOf(SkillType.ATTACK, SkillType.SUMMON),
         cooldown = 15,

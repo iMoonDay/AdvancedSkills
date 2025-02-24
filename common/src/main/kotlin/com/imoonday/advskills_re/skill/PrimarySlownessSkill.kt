@@ -5,11 +5,12 @@ import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.server.network.*
 
 class PrimarySlownessSkill : Skill(
-    Settings(
+    SkillSettings(
         id = "primary_slowness",
         types = listOf(SkillType.CONTROL),
         cooldown = 6,
@@ -17,7 +18,7 @@ class PrimarySlownessSkill : Skill(
     )
 ) {
 
-    override fun initSettings(settings: Settings) {
+    override fun initSettings(settings: SkillSettings) {
         super.initSettings(settings)
         settings
             .addParameter(PARAM_SLOW_SOUND, DEFAULT_SLOW_SOUND)

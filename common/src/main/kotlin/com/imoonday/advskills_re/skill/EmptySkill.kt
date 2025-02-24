@@ -1,12 +1,13 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.server.network.*
 import net.minecraft.text.*
 
 object EmptySkill : Skill(
-    Settings(
+    SkillSettings(
         id = id("empty"),
         name = translateSkill("empty", "name"),
         description = Text.empty(),
@@ -19,5 +20,5 @@ object EmptySkill : Skill(
 
     override fun getItemTooltips(displayName: Boolean, displayId: Boolean): MutableList<Text> = mutableListOf()
 
-    override fun updateSettings(settings: Settings) = Unit
+    override fun updateSettings(settings: SkillSettings) = Unit
 }

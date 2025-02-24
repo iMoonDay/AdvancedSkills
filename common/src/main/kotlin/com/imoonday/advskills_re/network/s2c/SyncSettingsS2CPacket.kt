@@ -2,16 +2,16 @@ package com.imoonday.advskills_re.network.s2c
 
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.network.*
-import com.imoonday.advskills_re.skill.*
+import com.imoonday.advskills_re.skill.settings.*
 import dev.architectury.networking.*
 import net.fabricmc.api.*
 import net.minecraft.network.*
 
 data class SyncSettingsS2CPacket(
-    val settings: List<Skill.Settings>
+    val settings: List<SkillSettings>
 ) : NetworkPacket {
 
-    constructor(buf: PacketByteBuf) : this(buf.readList { Skill.Settings.fromNbt(it.readNbt()!!)!! })
+    constructor(buf: PacketByteBuf) : this(buf.readList { SkillSettings.fromNbt(it.readNbt()!!)!! })
 
     override fun encode(buf: PacketByteBuf) {
         buf.writeCollection(settings) { buf1, settings1 -> buf1.writeNbt(settings1.toNbt()) }
