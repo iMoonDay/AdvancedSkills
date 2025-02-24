@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
@@ -27,17 +28,17 @@ class SuperShadowCloneSkill : Skill(
                 baseValue = DEFAULT_CLONE_COUNT,
                 enhancementId = ENHANCEMENT_COUNT,
                 value = 2.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT
+                descArg = ArgFormatter.INT
             ).addParameter(
                 name = PARAM_STEALTH_DURATION,
                 baseValue = DEFAULT_STEALTH_DURATION,
                 enhancementId = ENHANCEMENT_DURATION,
                 value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_ATTACK_HOSTILES,
                 baseValue = DEFAULT_ATTACK_HOSTILES,

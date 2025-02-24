@@ -2,6 +2,7 @@ package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.block.entity.*
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.util.*
@@ -25,25 +26,25 @@ class FrostTrapSkill : Skill(
             baseValue = DEFAULT_TRAP_RANGE,
             enhancementId = ENHANCEMENT_RANGE,
             value = 1.0,
-            operation = Enhancement.Operation.ADDITION,
+            operation = EnhancementOperation.ADDITION,
             maxLevel = 3,
-            descArg = Enhancement.ArgFormatter.INT
+            descArg = ArgFormatter.INT
         ).addParameter(
             name = PARAM_TRAP_COUNT,
             baseValue = DEFAULT_TRAP_COUNT,
             enhancementId = ENHANCEMENT_COUNT,
             value = 1.0,
-            operation = Enhancement.Operation.ADDITION,
+            operation = EnhancementOperation.ADDITION,
             maxLevel = 5,
-            descArg = Enhancement.ArgFormatter.INT
+            descArg = ArgFormatter.INT
         ).addParameter(
             name = PARAM_FREEZE_DURATION,
             baseValue = DEFAULT_FREEZE_DURATION,
             enhancementId = ENHANCEMENT_DURATION,
             value = 0.2,
-            operation = Enhancement.Operation.MULTIPLY_TOTAL,
+            operation = EnhancementOperation.MULTIPLY_TOTAL,
             maxLevel = 5,
-            descArg = Enhancement.ArgFormatter.INT_PERCENT
+            descArg = ArgFormatter.INT_PERCENT
         )
     }
 

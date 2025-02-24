@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
@@ -29,57 +30,57 @@ class GroundWhackSkill : Skill(
                 baseValue = DEFAULT_FALL_SPEED,
                 enhancementId = ENHANCEMENT_SPEED,
                 value = 0.1,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_WHACK_RANGE,
                 baseValue = DEFAULT_WHACK_RANGE,
                 enhancementId = ENHANCEMENT_RANGE,
                 value = 0.1,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_WHACK_DAMAGE,
                 baseValue = DEFAULT_WHACK_DAMAGE,
                 enhancementId = ENHANCEMENT_DAMAGE,
                 value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_KNOCKBACK_BOOST,
                 baseValue = DEFAULT_KNOCKBACK_BOOST,
                 enhancementId = ENHANCEMENT_KNOCKBACK,
                 value = 0.1,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_FALL_REDUCTION,
                 baseValue = DEFAULT_FALL_REDUCTION,
                 enhancementId = ENHANCEMENT_REDUCTION,
                 value = 0.1,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_IMMUNE_HEIGHT,
                 baseValue = DEFAULT_IMMUNE_HEIGHT,
                 enhancementId = ENHANCEMENT_IMMUNE_HEIGHT,
                 value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.FLOAT
+                descArg = ArgFormatter.FLOAT
             ).addParameter(
                 name = PARAM_EFFECT_HEIGHT,
                 baseValue = DEFAULT_EFFECT_HEIGHT,
                 enhancementId = ENHANCEMENT_EFFECT_HEIGHT,
                 value = 2.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.FLOAT
+                descArg = ArgFormatter.FLOAT
             )
     }
 

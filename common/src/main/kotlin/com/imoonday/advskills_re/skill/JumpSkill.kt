@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
@@ -27,17 +28,17 @@ class JumpSkill : PassiveSkill(
                 baseValue = DEFAULT_JUMP_FORCE,
                 enhancementId = ENHANCEMENT_FORCE,
                 value = 0.35,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 3,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_JUMP_COUNT,
                 baseValue = DEFAULT_JUMP_COUNT,
                 enhancementId = ENHANCEMENT_COUNT,
                 value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 4,
-                descArg = Enhancement.ArgFormatter.INT
+                descArg = ArgFormatter.INT
             )
     }
 

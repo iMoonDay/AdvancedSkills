@@ -753,9 +753,6 @@ advskills_re:
       description: 封印生物的治疗效果
       interrupt: 蓄力中断
       failed: 未选中目标
-      charge_time:
-        name: 蓄力增幅
-        description: '%s 蓄力时间'
       movement:
         name: 移速增幅
         description: '%s 移速惩罚'

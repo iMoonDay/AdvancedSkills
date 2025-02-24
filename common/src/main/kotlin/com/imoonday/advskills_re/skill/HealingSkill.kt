@@ -1,6 +1,8 @@
 package com.imoonday.advskills_re.skill
 
-import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
+import com.imoonday.advskills_re.component.param.builder.*
+import com.imoonday.advskills_re.component.param.key.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
@@ -10,29 +12,20 @@ import net.minecraft.server.network.*
 
 abstract class HealingSkill(
     settings: Settings,
-    private val healingAmount: Float,
+    healingAmount: Float,
+    amountBuilderModifier: EnhancedParamBuilder<Float, FloatParamKey, NumericParamBuilder<Float, FloatParamKey>>.() -> Unit = {},
 ) : Skill(settings), SynchronousCoolingTrigger {
 
-    override fun initSettings(settings: Settings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_HEAL_SOUND, DEFAULT_HEAL_SOUND)
-            .addParameter(
-                name = PARAM_HEAL_AMOUNT,
-                baseValue = healingAmount,
-                enhancementId = ENHANCEMENT_AMOUNT,
-                value = getDefaultEnhancementValue(),
-                operation = getDefaultEnhancementOperation(),
-                maxLevel = getDefaultEnhancementLevel(),
-                descArg = getDefaultEnhancementDescArg(),
-                genericText = true
-            )
-    }
-
-    protected open fun getDefaultEnhancementValue(): Double = 0.2
-    protected open fun getDefaultEnhancementOperation(): Enhancement.Operation = Enhancement.Operation.MULTIPLY_TOTAL
-    protected open fun getDefaultEnhancementLevel(): Int = 5
-    protected open fun getDefaultEnhancementDescArg(): Enhancement.ArgFormatter = Enhancement.ArgFormatter.INT_PERCENT
+    private val healSound = param("heal_sound", ModSounds.HEAL.get()).build()
+    private val healAmount = param("heal_amount", healingAmount)
+        .min(0f)
+        .enhance("heal_amount", EnhancementOperation.MULTIPLY_TOTAL)
+        .value(0.2)
+        .maxLevel(5)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .genericText()
+        .apply(amountBuilderModifier)
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult {
         val healingAmount = getHealingAmount(user)
@@ -42,11 +35,10 @@ abstract class HealingSkill(
             false, user.centerPos, healingAmount.toInt(),
             0.5, 0.5, 0.5, 0.1
         )
-        return UseResult.success(sound = getSoundEventParam(PARAM_HEAL_SOUND, DEFAULT_HEAL_SOUND.get()))
+        return UseResult.success(sound = healSound.getOrNull())
     }
 
-    fun getHealingAmount(player: ServerPlayerEntity): Float =
-        getFloatParam(PARAM_HEAL_AMOUNT, player, healingAmount, 0f)
+    fun getHealingAmount(player: ServerPlayerEntity): Float = healAmount.get(player)
 
     override fun getOtherSkills(player: PlayerEntity): Set<Skill> =
         player.learnedSkills.filter {
@@ -57,17 +49,4 @@ abstract class HealingSkill(
         }.toSet()
 
     open fun cooldownWithOthers(skill: Skill): Boolean = true
-
-    companion object {
-
-        // Default Values
-        private val DEFAULT_HEAL_SOUND = ModSounds.HEAL
-
-        // Parameter Names
-        private const val PARAM_HEAL_AMOUNT = "heal_amount"  // 治疗量
-        private const val PARAM_HEAL_SOUND = "heal_sound"  // 治疗音效
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_AMOUNT = "heal_amount"  // 对应治疗量
-    }
 }

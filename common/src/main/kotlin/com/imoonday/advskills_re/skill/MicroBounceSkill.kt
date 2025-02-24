@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import net.minecraft.entity.*
 import net.minecraft.entity.damage.*
 import net.minecraft.server.network.*
@@ -24,9 +25,9 @@ class MicroBounceSkill : BounceSkill(
             baseValue = DEFAULT_DAMAGE_REDUCTION,
             enhancementId = ENHANCEMENT_REDUCTION,
             value = 0.05,
-            operation = Enhancement.Operation.ADDITION,
+            operation = EnhancementOperation.ADDITION,
             maxLevel = 5,
-            descArg = Enhancement.ArgFormatter.INT_PERCENT
+            descArg = ArgFormatter.INT_PERCENT
         )
     }
 

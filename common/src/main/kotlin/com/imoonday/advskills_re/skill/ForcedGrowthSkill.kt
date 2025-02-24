@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.block.*
@@ -26,25 +27,25 @@ class ForcedGrowthSkill : Skill(
             baseValue = DEFAULT_GROWTH_RANGE,
             enhancementId = ENHANCEMENT_RANGE,
             value = 1.0,
-            operation = Enhancement.Operation.ADDITION,
+            operation = EnhancementOperation.ADDITION,
             maxLevel = 5,
-            descArg = Enhancement.ArgFormatter.FLOAT
+            descArg = ArgFormatter.FLOAT
         ).addParameter(
             name = PARAM_GROWTH_TIMES,
             baseValue = DEFAULT_GROWTH_TIMES,
             enhancementId = ENHANCEMENT_TIMES,
             value = 1.0,
-            operation = Enhancement.Operation.ADDITION,
+            operation = EnhancementOperation.ADDITION,
             maxLevel = 5,
-            descArg = Enhancement.ArgFormatter.INT
+            descArg = ArgFormatter.INT
         ).addParameter(
             name = PARAM_GROWTH_CHANCE,
             baseValue = DEFAULT_GROWTH_CHANCE,
             enhancementId = ENHANCEMENT_CHANCE,
             value = 0.1,
-            operation = Enhancement.Operation.ADDITION,
+            operation = EnhancementOperation.ADDITION,
             maxLevel = 5,
-            descArg = Enhancement.ArgFormatter.INT_PERCENT
+            descArg = ArgFormatter.INT_PERCENT
         )
     }
 

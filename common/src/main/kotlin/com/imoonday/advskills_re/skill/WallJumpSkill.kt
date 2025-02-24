@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.mixin.*
 import com.imoonday.advskills_re.skill.enums.*
@@ -30,9 +31,9 @@ class WallJumpSkill : PassiveSkill(
                 baseValue = DEFAULT_JUMP_FORCE,
                 enhancementId = ENHANCEMENT_FORCE,
                 value = 0.1,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             )
     }
 

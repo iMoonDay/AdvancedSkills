@@ -4,6 +4,8 @@ import com.imoonday.advskills_re.api.*
 import com.imoonday.advskills_re.client.*
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.choice.*
+import com.imoonday.advskills_re.component.enhancement.*
+import com.imoonday.advskills_re.component.param.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.network.*
 import com.imoonday.advskills_re.network.c2s.*

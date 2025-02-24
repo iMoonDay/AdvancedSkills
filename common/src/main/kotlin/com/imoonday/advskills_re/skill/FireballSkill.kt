@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.projectile.*
@@ -26,25 +27,25 @@ class FireballSkill : Skill(
                 baseValue = DEFAULT_FIREBALL_POWER,
                 enhancementId = ENHANCEMENT_POWER,
                 value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT
+                descArg = ArgFormatter.INT
             ).addParameter(
                 name = PARAM_FIREBALL_COUNT,
                 baseValue = DEFAULT_FIREBALL_COUNT,
                 enhancementId = ENHANCEMENT_COUNT,
                 value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT
+                descArg = ArgFormatter.INT
             ).addParameter(
                 name = PARAM_LAUNCH_FORCE,
                 baseValue = DEFAULT_LAUNCH_FORCE,
                 enhancementId = ENHANCEMENT_FORCE,
                 value = 0.1,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             )
     }
 

@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
@@ -31,34 +32,34 @@ class PrimaryConfinementSkill : LongPressSkill(
                 baseValue = DEFAULT_CHARGE_DURATION,
                 enhancementId = ENHANCEMENT_DURATION,
                 value = -0.16,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT,
+                descArg = ArgFormatter.INT_PERCENT,
                 genericText = true
             ).addParameter(
                 name = PARAM_CONFINE_RANGE,
                 baseValue = DEFAULT_CONFINE_RANGE,
                 enhancementId = ENHANCEMENT_RANGE,
                 value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT
+                descArg = ArgFormatter.INT
             ).addParameter(
                 name = PARAM_SUCCESS_CHANCE,
                 baseValue = DEFAULT_SUCCESS_CHANCE,
                 enhancementId = ENHANCEMENT_CHANCE,
                 value = 0.04,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_EFFECT_DURATION,
                 baseValue = DEFAULT_EFFECT_DURATION,
                 enhancementId = ENHANCEMENT_EFFECT,
                 value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             )
     }
 

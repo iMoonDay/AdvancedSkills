@@ -21,7 +21,7 @@ object ModEntities {
     val SILENCE_ENERGY_BALL: RegistrySupplier<EntityType<SilenceEnergyBallEntity>> =
         EntityType.Builder.create(::SilenceEnergyBallEntity, SpawnGroup.MISC)
             .setDimensions(1.0f, 1.0f)
-            .maxTrackingRange(4)
+            .maxTrackingRange(8)
             .trackingTickInterval(10)
             .register("silence_energy_ball")
 
@@ -38,7 +38,7 @@ object ModEntities {
     val FREEZE_ENERGY_BALL: RegistrySupplier<EntityType<FreezeEnergyBallEntity>> =
         EntityType.Builder.create(::FreezeEnergyBallEntity, SpawnGroup.MISC)
             .setDimensions(1.0f, 1.0f)
-            .maxTrackingRange(4)
+            .maxTrackingRange(8)
             .trackingTickInterval(10)
             .register("freeze_energy_ball")
 
@@ -46,7 +46,7 @@ object ModEntities {
     val SLOWNESS_ENERGY_BALL: RegistrySupplier<EntityType<SlownessEnergyBallEntity>> =
         EntityType.Builder.create(::SlownessEnergyBallEntity, SpawnGroup.MISC)
             .setDimensions(1.0f, 1.0f)
-            .maxTrackingRange(4)
+            .maxTrackingRange(8)
             .trackingTickInterval(10)
             .register("slowness_energy_ball")
 
@@ -76,7 +76,7 @@ object ModEntities {
     val METEORITE: RegistrySupplier<EntityType<MeteoriteEntity>> =
         EntityType.Builder.create(::MeteoriteEntity, SpawnGroup.MISC)
             .setDimensions(1f, 1f)
-            .maxTrackingRange(8)
+            .maxTrackingRange(32)
             .trackingTickInterval(1)
             .register("meteorite")
 
@@ -122,7 +122,7 @@ object ModEntities {
     val UNGROUNDED_ARROW: RegistrySupplier<EntityType<UngroundedArrowEntity>> =
         EntityType.Builder.create(::UngroundedArrowEntity, SpawnGroup.MISC)
             .setDimensions(0.5f, 0.5f)
-            .maxTrackingRange(4)
+            .maxTrackingRange(8)
             .trackingTickInterval(20)
             .register("ungrounded_arrow")
 
@@ -130,7 +130,7 @@ object ModEntities {
     val VULNERABLE_ENERGY_BALL: RegistrySupplier<EntityType<VulnerableEnergyBallEntity>> =
         EntityType.Builder.create(::VulnerableEnergyBallEntity, SpawnGroup.MISC)
             .setDimensions(1.0f, 1.0f)
-            .maxTrackingRange(4)
+            .maxTrackingRange(8)
             .trackingTickInterval(10)
             .register("vulnerable_energy_ball")
 

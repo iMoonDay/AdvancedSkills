@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
@@ -23,61 +24,29 @@ class BloodSealSkill : LongPressSkill(
     )
 ), AttributeTrigger, UsingRenderTrigger, CrosshairTrigger, TargetRenderTrigger, DangerTrigger {
 
-    override fun initSettings(settings: Settings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(
-                name = PARAM_CHARGE_TIME,
-                baseValue = DEFAULT_CHARGE_TIME,
-                enhancementId = ENHANCEMENT_CHARGE_TIME,
-                value = -0.16,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_MOVEMENT_PENALTY,
-                baseValue = DEFAULT_MOVEMENT_PENALTY,
-                enhancementId = ENHANCEMENT_MOVEMENT,
-                value = -0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_DAMAGE,
-                baseValue = DEFAULT_DAMAGE,
-                enhancementId = ENHANCEMENT_DAMAGE,
-                value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT,
-                genericText = true
-            ).addParameter(
-                name = PARAM_DISTANCE,
-                baseValue = DEFAULT_DISTANCE,
-                enhancementId = ENHANCEMENT_DISTANCE,
-                value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.FLOAT
-            ).addParameter(
-                name = PARAM_EFFECT_DURATION,
-                baseValue = DEFAULT_EFFECT_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
-            )
-    }
+    private val chargeTime = paramChargeTime("charge_time", 5).build()
+    private val movementPenalty = paramMovementPenalty("movement_penalty", 0.25).build()
+    private val damage = param("damage", 3f)
+        .enhance("damage", EnhancementOperation.MULTIPLY_TOTAL)
+        .value(0.2)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .genericText()
+        .build()
+    private val attackDistance = param("attack_range", 5.0)
+        .min(0.0)
+        .enhance("distance", EnhancementOperation.ADDITION)
+        .value(1.0)
+        .descArg(ArgFormatter.FLOAT)
+        .build()
+    private val effectDuration = paramDuration("effect_duration", 7, "duration").build()
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_CHARGE_TIME, player, DEFAULT_CHARGE_TIME, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = chargeTime.get(player)
 
     override fun getAttributes(player: PlayerEntity): Map<EntityAttribute, EntityAttributeModifier> = mapOf(
         EntityAttributes.GENERIC_MOVEMENT_SPEED to EntityAttributeModifier(
             createUuid("Blood Seal Charging"),
             "Blood Seal Charging",
-            -getDoubleParam(PARAM_MOVEMENT_PENALTY, player, DEFAULT_MOVEMENT_PENALTY, 0.0, 1.0),
+            -movementPenalty.get(player),
             EntityAttributeModifier.Operation.MULTIPLY_TOTAL
         )
     )
@@ -100,12 +69,12 @@ class BloodSealSkill : LongPressSkill(
             ?.let {
                 it.entity.damage(
                     player.damageSources.playerAttack(player),
-                    getFloatParam(PARAM_DAMAGE, player, DEFAULT_DAMAGE)
+                    damage.get(player)
                 )
                 (it.entity as? LivingEntity)?.addStatusEffect(
                     StatusEffectInstance(
                         ModEffects.SERIOUS_INJURY.get(),
-                        getIntParam(PARAM_EFFECT_DURATION, player, DEFAULT_EFFECT_DURATION, 0),
+                        effectDuration.get(player)
                     )
                 )
                 return UseResult.success()
@@ -113,8 +82,7 @@ class BloodSealSkill : LongPressSkill(
         return UseResult.fail(failedMessage)
     }
 
-    private fun PlayerEntity.getRaycastDistance() =
-        getDoubleParam(PARAM_DISTANCE, this, DEFAULT_DISTANCE, 0.0)
+    private fun PlayerEntity.getRaycastDistance() = attackDistance.get(this)
 
     override fun onUnequipped(player: ServerPlayerEntity, slot: SkillSlot): Boolean {
         if (player.isUsing()) player.startCooling(10)
@@ -139,28 +107,4 @@ class BloodSealSkill : LongPressSkill(
 
     override fun shouldRenderPostLiving(living: LivingEntity, player: PlayerEntity): Boolean =
         super<TargetRenderTrigger>.shouldRenderPostLiving(living, player)
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_CHARGE_TIME = 5 * 20
-        private const val DEFAULT_MOVEMENT_PENALTY = 0.25
-        private const val DEFAULT_DAMAGE = 3f
-        private const val DEFAULT_DISTANCE = 5.0
-        private const val DEFAULT_EFFECT_DURATION = 7 * 20
-
-        // Parameter Names
-        private const val PARAM_CHARGE_TIME = "charge_time"  // 蓄力时间
-        private const val PARAM_MOVEMENT_PENALTY = "movement_penalty"  // 移动速度惩罚
-        private const val PARAM_DAMAGE = "damage"  // 伤害值
-        private const val PARAM_DISTANCE = "attack_range"  // 攻击范围
-        private const val PARAM_EFFECT_DURATION = "effect_duration"  // 效果持续时间
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_CHARGE_TIME = "charge_time"  // 对应蓄力时间
-        private const val ENHANCEMENT_MOVEMENT = "movement"  // 对应移动速度
-        private const val ENHANCEMENT_DAMAGE = "damage"  // 对应伤害值
-        private const val ENHANCEMENT_DISTANCE = "distance"  // 对应攻击范围
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应效果持续时间
-    }
 }

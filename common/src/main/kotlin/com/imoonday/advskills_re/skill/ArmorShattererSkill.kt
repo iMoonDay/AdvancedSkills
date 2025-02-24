@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
@@ -19,27 +20,19 @@ class ArmorShattererSkill : Skill(
     )
 ), SpecialStateRenderTrigger {
 
-    override fun initSettings(settings: Settings) {
-        super.initSettings(settings)
-        settings
-            .addEnhancement(ENHANCEMENT_SELF_IMMUNE)
-            .addParameter(PARAM_LAUNCH_SOUND, DEFAULT_LAUNCH_SOUND)
-            .addParameter(
-                name = PARAM_PROJECTILE_COUNT,
-                baseValue = DEFAULT_PROJECTILE_COUNT,
-                enhancementId = ENHANCEMENT_COUNT,
-                value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT
-            )
-    }
+    private val selfImmune = enhancement("immune_effect").build()
+    private val launchSound = param("launch_sound", ModSounds.FIRE.get()).build()
+    private val projectileCount = param("projectile_count", 1)
+        .enhance("count", EnhancementOperation.ADDITION)
+        .value(1.0)
+        .descArg(ArgFormatter.INT)
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult {
         user.run {
-            val count = getIntParam(PARAM_PROJECTILE_COUNT, user, DEFAULT_PROJECTILE_COUNT)
-            val ignoreSelf = hasEnhancement(ENHANCEMENT_SELF_IMMUNE)
-            val sound = getSoundEventParam(PARAM_LAUNCH_SOUND, DEFAULT_LAUNCH_SOUND.get())
+            val count = projectileCount.get(this)
+            val ignoreSelf = hasEnhancement(selfImmune)
+            val sound = launchSound.getOrNull()
             user.executeAndAddTask(5, count) { spawnEnergyBall(ignoreSelf, sound) }
         }
         return UseResult.success()
@@ -68,19 +61,4 @@ class ArmorShattererSkill : Skill(
     }
 
     override fun isInSpecialState(player: PlayerEntity): Boolean = player.isVulnerable
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_PROJECTILE_COUNT = 1
-        private val DEFAULT_LAUNCH_SOUND = ModSounds.FIRE
-
-        // Parameter Names
-        private const val PARAM_LAUNCH_SOUND = "launch_sound"  // 发射音效
-        private const val PARAM_PROJECTILE_COUNT = "projectile_count"  // 发射数量
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_SELF_IMMUNE = "immune_effect"  // 自身免疫
-        private const val ENHANCEMENT_COUNT = "count"  // 对应发射数量
-    }
 }

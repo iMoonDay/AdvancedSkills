@@ -1,0 +1,18 @@
+package com.imoonday.advskills_re.component.enhancement
+
+import net.minecraft.text.*
+
+class MultiplyBaseEnhancement(
+    override val id: String,
+    override val name: Text,
+    override val description: String,
+    override val valuePerLvl: Double,
+    override val maxLevel: Int,
+    override val weight: Weight,
+    override val descArg: ArgFormatter? = null
+) : LeveledEnhancement() {
+
+    override val operation: EnhancementOperation = EnhancementOperation.MULTIPLY_BASE
+
+    override fun getEnhancedValue(level: Int, baseValue: Double): Double = baseValue * (1.0 + getValue(level))
+}

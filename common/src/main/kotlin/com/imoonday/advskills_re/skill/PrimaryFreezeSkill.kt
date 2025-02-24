@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
@@ -27,17 +28,17 @@ class PrimaryFreezeSkill : Skill(
                 baseValue = DEFAULT_FREEZE_RANGE,
                 enhancementId = ENHANCEMENT_RANGE,
                 value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT
+                descArg = ArgFormatter.INT
             ).addParameter(
                 name = PARAM_BALL_COUNT,
                 baseValue = DEFAULT_BALL_COUNT,
                 enhancementId = ENHANCEMENT_COUNT,
                 value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT
+                descArg = ArgFormatter.INT
             ).addParameter(
                 name = PARAM_SELF_IMMUNE,
                 baseValue = DEFAULT_SELF_IMMUNE,

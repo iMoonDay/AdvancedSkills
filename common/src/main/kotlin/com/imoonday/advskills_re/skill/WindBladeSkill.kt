@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
@@ -30,17 +31,17 @@ class WindBladeSkill : Skill(
                 baseValue = DEFAULT_TORNADO_SPEED,
                 enhancementId = ENHANCEMENT_SPEED,
                 value = 0.05,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_TORNADO_COUNT,
                 baseValue = DEFAULT_TORNADO_COUNT,
                 enhancementId = ENHANCEMENT_COUNT,
                 value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT
+                descArg = ArgFormatter.INT
             )
     }
 

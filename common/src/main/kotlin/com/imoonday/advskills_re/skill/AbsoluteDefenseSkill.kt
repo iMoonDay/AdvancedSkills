@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
@@ -21,36 +22,23 @@ class AbsoluteDefenseSkill : Skill(
     )
 ), DamageTrigger, AutoStopTrigger, UsingRenderTrigger {
 
-    override fun initSettings(settings: Settings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_BLOCK_SOUND, DEFAULT_BLOCK_SOUND)
-            .addParameter(PARAM_BREAK_SOUND, DEFAULT_BREAK_SOUND)
-            .addParameter(
-                name = PARAM_DURATION,
-                baseValue = DEFAULT_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_DEFENSE_COUNT,
-                baseValue = DEFAULT_DEFENSE_COUNT,
-                enhancementId = ENHANCEMENT_COUNT,
-                value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
-                maxLevel = 4,
-                descArg = Enhancement.ArgFormatter.INT
-            )
-    }
+    private val blockSound = param("block_sound", SoundEvents.ITEM_SHIELD_BLOCK).build()
+    private val breakSound = param("break_sound", SoundEvents.ITEM_SHIELD_BREAK).build()
+    private val duration = paramDuration("duration", 30).build()
+    private val count = enhancement("count", EnhancementOperation.ADDITION)
+        .value(1.0)
+        .maxLevel(4)
+        .descArg(ArgFormatter.INT)
+        .build()
+    private val defenseCount = param("defense_count", 1)
+        .enhance(count)
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult = UseResult.startUsing(user, this, NbtCompound().apply {
-        putInt(NBT_REMAINING_COUNT, getIntParam(PARAM_DEFENSE_COUNT, user, DEFAULT_DEFENSE_COUNT))
+        putInt(NBT_REMAINING_COUNT, defenseCount.get(user))
     })
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_DURATION, player, DEFAULT_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = duration.get(player)
 
     override fun onStop(player: ServerPlayerEntity) {
         super.onStop(player)
@@ -70,14 +58,14 @@ class AbsoluteDefenseSkill : Skill(
         data.putInt(NBT_REMAINING_COUNT, newRemaining)
 
         if (newRemaining <= 0) {
-            if (player.hasEnhancement(ENHANCEMENT_COUNT)) {
-                player.playSoundFromParam(PARAM_BREAK_SOUND, DEFAULT_BREAK_SOUND)
+            if (player.hasEnhancement(count)) {
+                breakSound.playSoundFromEntity(null, player)
             } else {
-                player.playSoundFromParam(PARAM_BLOCK_SOUND, DEFAULT_BLOCK_SOUND)
+                blockSound.playSoundFromEntity(null, player)
             }
             player.stopAndCooldown()
         } else {
-            player.playSoundFromParam(PARAM_BLOCK_SOUND, DEFAULT_BLOCK_SOUND)
+            blockSound.playSoundFromEntity(null, player)
         }
 
         return true
@@ -85,23 +73,6 @@ class AbsoluteDefenseSkill : Skill(
 
     companion object {
 
-        // Default Values
-        private const val DEFAULT_DURATION = 30 * 20
-        private const val DEFAULT_DEFENSE_COUNT = 1
-        private val DEFAULT_BLOCK_SOUND = SoundEvents.ITEM_SHIELD_BLOCK
-        private val DEFAULT_BREAK_SOUND = SoundEvents.ITEM_SHIELD_BREAK
-
-        // NBT Keys
         private const val NBT_REMAINING_COUNT = "RemainingCount"
-
-        // Parameter Names
-        private const val PARAM_BLOCK_SOUND = "block_sound"
-        private const val PARAM_BREAK_SOUND = "break_sound"
-        private const val PARAM_DURATION = "duration"
-        private const val PARAM_DEFENSE_COUNT = "defense_count"
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"
-        private const val ENHANCEMENT_COUNT = "count"
     }
 }

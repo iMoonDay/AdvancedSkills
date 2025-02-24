@@ -1,6 +1,6 @@
 package com.imoonday.advskills_re.skill
 
-import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
@@ -12,55 +12,40 @@ import net.minecraft.sound.*
 
 abstract class BounceSkill(
     settings: Settings,
-    private val duration: Int,
-    private val damageBoost: Float = 1.0f,
-    private val baseChance: Float? = null
+    duration: Int,
+    damageBoost: Float = 1.0f,
+    baseChance: Float? = null
 ) : Skill(settings), DamageTrigger, BounceTrigger, UsingRenderTrigger {
+
+    private val bounceSound = param("bounce_sound", SoundEvents.ITEM_SHIELD_BLOCK).build()
+    private val bounceDuration = paramDuration("bounce_duration", duration, "bounce_duration")
+        .genericText()
+        .build()
+    private val bounceBoost = param("bounce_boost", damageBoost)
+        .min(0.0f)
+        .enhance("bounce_boost", EnhancementOperation.MULTIPLY_TOTAL)
+        .value(0.1)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .genericText()
+        .build()
+    private val bounceChance = baseChance?.let {
+        param("bounce_chance", it)
+            .range(0.0f, 1.0f)
+            .enhance("bounce_chance", EnhancementOperation.ADDITION)
+            .value(0.05)
+            .descArg(ArgFormatter.INT_PERCENT)
+            .genericText()
+            .build()
+    }
 
     override fun initSettings(settings: Settings) {
         super.initSettings(settings)
         settings.addTypeToTopIfAbsent(SkillType.DEFENSE)
-
-        settings
-            .addParameter(PARAM_BOUNCE_SOUND, DEFAULT_BOUNCE_SOUND)
-            .addParameter(
-                name = PARAM_BOUNCE_DURATION,
-                baseValue = duration,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT,
-                genericText = true
-            ).addParameter(
-                name = PARAM_BOUNCE_BOOST,
-                baseValue = damageBoost,
-                enhancementId = ENHANCEMENT_BOOST,
-                value = 0.1,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT,
-                genericText = true
-            )
-
-        baseChance?.let {
-            settings.addParameter(
-                name = PARAM_BOUNCE_CHANCE,
-                baseValue = it,
-                enhancementId = ENHANCEMENT_CHANCE,
-                value = 0.05,
-                operation = Enhancement.Operation.ADDITION,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT,
-                genericText = true
-            )
-        }
     }
 
     override fun use(user: ServerPlayerEntity): UseResult = startBouncing(user)
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_BOUNCE_DURATION, player, duration, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = bounceDuration.get(player)
 
     protected fun bounceFailed(player: ServerPlayerEntity) =
         player.sendMessage(translate("bounce.failed"), true)
@@ -70,8 +55,8 @@ abstract class BounceSkill(
         attacker: LivingEntity?,
         amount: Float,
     ) {
-        player.playSoundFromParam(PARAM_BOUNCE_SOUND, DEFAULT_BOUNCE_SOUND)
-        val damage = amount * getFloatParam(PARAM_BOUNCE_BOOST, player, damageBoost, 0f)
+        bounceSound.playSoundFromEntity(null, player)
+        val damage = amount * bounceBoost.get(player)
         attacker?.damage(player.damageSources.thorns(player), damage)?.let {
             player.sendMessage(
                 translate("bounce.${if (it) "success" else "failed"}"),
@@ -84,7 +69,7 @@ abstract class BounceSkill(
         attacker: LivingEntity?,
         amount: Float,
     ): Boolean {
-        val chance = getFloatParam(PARAM_BOUNCE_CHANCE, this, baseChance, 0f, 1f)
+        val chance = bounceChance?.get(this) ?: return false
         return if (random.nextFloat() < chance) {
             bounce(this, attacker, amount)
             true
@@ -92,22 +77,5 @@ abstract class BounceSkill(
             bounceFailed(this)
             false
         }
-    }
-
-    companion object {
-
-        // Default Values
-        private val DEFAULT_BOUNCE_SOUND = SoundEvents.ITEM_SHIELD_BLOCK
-
-        // Parameter Names
-        private const val PARAM_BOUNCE_SOUND = "bounce_sound"  // 反弹音效
-        private const val PARAM_BOUNCE_DURATION = "bounce_duration"  // 反弹持续时间
-        private const val PARAM_BOUNCE_BOOST = "bounce_boost"  // 反弹伤害倍率
-        private const val PARAM_BOUNCE_CHANCE = "bounce_chance"  // 反弹成功概率
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "bounce_duration"  // 对应持续时间
-        private const val ENHANCEMENT_BOOST = "bounce_boost"  // 对应伤害倍率
-        private const val ENHANCEMENT_CHANCE = "bounce_chance"  // 对应成功概率
     }
 }

@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
@@ -19,40 +20,25 @@ class AbsoluteDomainSkill : Skill(
     )
 ), AutoStopTrigger {
 
-    override fun initSettings(settings: Settings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_MIN_HARDNESS, DEFAULT_MIN_HARDNESS)
-            .addParameter(PARAM_MAX_HARDNESS, DEFAULT_MAX_HARDNESS)
-            .addParameter(PARAM_ABOVE_PLAYER, DEFAULT_ABOVE_PLAYER_Y)
-            .addParameter(
-                name = PARAM_DURATION,
-                baseValue = DEFAULT_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_RANGE,
-                baseValue = DEFAULT_RANGE,
-                enhancementId = ENHANCEMENT_RANGE,
-                value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
-                maxLevel = 3,
-                descArg = Enhancement.ArgFormatter.FLOAT
-            )
-    }
+    private val minHardness = param("minimum_hardness", 0f).build()
+    private val maxHardness = param("maximum_hardness", Blocks.OBSIDIAN.hardness).build()
+    private val abovePlayer = param("only_above_player", true).build()
+    private val duration = paramDuration("duration", 3).build()
+    private val breakRange = param("break_range", 1.0)
+        .enhance("range", EnhancementOperation.ADDITION)
+        .value(1.0)
+        .maxLevel(3)
+        .descArg(ArgFormatter.FLOAT)
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult = UseResult.startUsing(user, this, NbtCompound().apply {
-        putDouble(NBT_RANGE, getDoubleParam(PARAM_RANGE, user, DEFAULT_RANGE))
-        putFloat(NBT_MIN_HARDNESS, getFloatParam(PARAM_MIN_HARDNESS, user, DEFAULT_MIN_HARDNESS))
-        putFloat(NBT_MAX_HARDNESS, getFloatParam(PARAM_MAX_HARDNESS, user, DEFAULT_MAX_HARDNESS))
-        putBoolean(NBT_ABOVE_PLAYER_Y, getBooleanParam(PARAM_ABOVE_PLAYER, user, DEFAULT_ABOVE_PLAYER_Y))
+        putDouble(NBT_RANGE, breakRange.get(user))
+        putFloat(NBT_MIN_HARDNESS, minHardness.get(user))
+        putFloat(NBT_MAX_HARDNESS, maxHardness.get(user))
+        putBoolean(NBT_ABOVE_PLAYER_Y, abovePlayer.get(user))
     })
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_DURATION, player, DEFAULT_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = duration.get(player)
 
     override fun serverTick(player: ServerPlayerEntity, usedTime: Int) {
         super.serverTick(player, usedTime)
@@ -83,28 +69,9 @@ class AbsoluteDomainSkill : Skill(
 
     companion object {
 
-        // Default Values
-        private const val DEFAULT_DURATION = 3 * 20
-        private const val DEFAULT_RANGE = 1.0
-        private const val DEFAULT_MIN_HARDNESS = 0f
-        private val DEFAULT_MAX_HARDNESS = Blocks.OBSIDIAN.hardness
-        private const val DEFAULT_ABOVE_PLAYER_Y = true
-
-        // NBT Keys
         private const val NBT_RANGE = "Range"
         private const val NBT_MIN_HARDNESS = "MinHardness"
         private const val NBT_MAX_HARDNESS = "MaxHardness"
         private const val NBT_ABOVE_PLAYER_Y = "AbovePlayerY"
-
-        // Parameter Names
-        private const val PARAM_MIN_HARDNESS = "minimum_hardness"  // 最小硬度
-        private const val PARAM_MAX_HARDNESS = "maximum_hardness"  // 最大硬度
-        private const val PARAM_ABOVE_PLAYER = "only_above_player"  // 仅破坏玩家上方方块
-        private const val PARAM_DURATION = "duration"  // 持续时间
-        private const val PARAM_RANGE = "break_range"  // 破坏范围
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应持续时间
-        private const val ENHANCEMENT_RANGE = "range"  // 对应破坏范围
     }
 }

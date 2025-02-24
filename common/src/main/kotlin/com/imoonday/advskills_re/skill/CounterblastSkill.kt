@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.*
@@ -27,23 +28,23 @@ class CounterblastSkill : PassiveSkill(
                 baseValue = DEFAULT_BLAST_RANGE,
                 enhancementId = ENHANCEMENT_RANGE,
                 value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.FLOAT
+                descArg = ArgFormatter.FLOAT
             ).addParameter(
                 name = PARAM_REPEL_FORCE,
                 baseValue = DEFAULT_REPEL_FORCE,
                 enhancementId = ENHANCEMENT_FORCE,
                 value = 0.1,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addEnhancement(
                 id = ENHANCEMENT_TRIGGER_CHANCE,
                 value = 0.04,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             )
     }
 

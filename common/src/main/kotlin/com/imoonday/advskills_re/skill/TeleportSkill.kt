@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.particle.*
@@ -26,9 +27,9 @@ class TeleportSkill : Skill(
                 baseValue = DEFAULT_TELEPORT_RANGE,
                 enhancementId = ENHANCEMENT_RANGE,
                 value = 0.5,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.FLOAT
+                descArg = ArgFormatter.FLOAT
             )
     }
 

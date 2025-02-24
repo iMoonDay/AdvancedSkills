@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.trigger.*
 import net.minecraft.entity.player.*
 import net.minecraft.item.*
@@ -20,9 +21,9 @@ class FasterEatingSkill : PassiveSkill(
             baseValue = DEFAULT_SPEED_BOOST,
             enhancementId = ENHANCEMENT_SPEED,
             value = 0.05,
-            operation = Enhancement.Operation.ADDITION,
+            operation = EnhancementOperation.ADDITION,
             maxLevel = 5,
-            descArg = Enhancement.ArgFormatter.INT_PERCENT
+            descArg = ArgFormatter.INT_PERCENT
         )
     }
 

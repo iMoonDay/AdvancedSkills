@@ -54,11 +54,11 @@ object ClientTriggerHandler {
     @JvmStatic
     fun sendPlayerData(player: PlayerEntity) =
         player.forEachTrigger<SendPlayerDataTrigger>(
-            { it.getSendTime().shouldSendOnTick(player, it.getAsSkill()) }
+            { it.getSendTime().shouldSendOnTick(player, it.asSkill()) }
         ) {
             Channels.SEND_PLAYER_DATA_C2S.sendToServer(
                 SendPlayerDataC2SPacket(
-                    it.getAsSkill(),
+                    it.asSkill(),
                     it.write(player, NbtCompound())
                 )
             )

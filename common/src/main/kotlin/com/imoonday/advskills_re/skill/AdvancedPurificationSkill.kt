@@ -20,20 +20,8 @@ class AdvancedPurificationSkill : Skill(
     )
 ) {
 
-    override fun initSettings(settings: Settings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_SUCCESS_SOUND, DEFAULT_SUCCESS_SOUND)
-            .addParameter(
-                name = PARAM_MAX_DURATION,
-                baseValue = DEFAULT_MAX_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
-            )
-    }
+    private val successSound = param("success_sound", ModSounds.PURIFY.get()).build()
+    private val maxDuration = paramDuration("max_removable_duration", 30, "duration").build()
 
     override fun use(user: ServerPlayerEntity): UseResult = user.statusEffects
         .filter { it.effectType.category == StatusEffectCategory.HARMFUL && it.duration < getTimeUpLimit(user) }
@@ -69,22 +57,7 @@ class AdvancedPurificationSkill : Skill(
         }
     ?: UseResult.fail(failedMessage)
 
-    private fun getSuccessSound() = getSoundEventParam(PARAM_SUCCESS_SOUND, DEFAULT_SUCCESS_SOUND.get())
+    private fun getSuccessSound() = successSound.getOrNull()
 
-    private fun getTimeUpLimit(player: PlayerEntity) =
-        getIntParam(PARAM_MAX_DURATION, player, DEFAULT_MAX_DURATION, 0)
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_MAX_DURATION = 30 * 20
-        private val DEFAULT_SUCCESS_SOUND = ModSounds.PURIFY
-
-        // Parameter Names
-        private const val PARAM_SUCCESS_SOUND = "success_sound"  // 成功音效
-        private const val PARAM_MAX_DURATION = "max_removable_duration"  // 最大可净化持续时间
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应最大净化时间
-    }
+    private fun getTimeUpLimit(player: PlayerEntity) = maxDuration.get(player)
 }

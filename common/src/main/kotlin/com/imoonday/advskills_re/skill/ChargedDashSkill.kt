@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
@@ -28,26 +29,26 @@ class ChargedDashSkill : LongPressSkill(
             baseValue = DEFAULT_CHARGE_TIME,
             enhancementId = ENHANCEMENT_CHARGE_TIME,
             value = -0.16,
-            operation = Enhancement.Operation.MULTIPLY_TOTAL,
+            operation = EnhancementOperation.MULTIPLY_TOTAL,
             maxLevel = 5,
-            descArg = Enhancement.ArgFormatter.INT_PERCENT,
+            descArg = ArgFormatter.INT_PERCENT,
             genericText = true
         ).addParameter(
             name = PARAM_MOVEMENT_PENALTY,
             baseValue = DEFAULT_MOVEMENT_PENALTY,
             enhancementId = ENHANCEMENT_MOVEMENT,
             value = -0.2,
-            operation = Enhancement.Operation.MULTIPLY_TOTAL,
+            operation = EnhancementOperation.MULTIPLY_TOTAL,
             maxLevel = 5,
-            descArg = Enhancement.ArgFormatter.INT_PERCENT
+            descArg = ArgFormatter.INT_PERCENT
         ).addParameter(
             name = PARAM_DASH_FORCE,
             baseValue = DEFAULT_DASH_FORCE,
             enhancementId = ENHANCEMENT_FORCE,
             value = 0.2,
-            operation = Enhancement.Operation.ADDITION,
+            operation = EnhancementOperation.ADDITION,
             maxLevel = 5,
-            descArg = Enhancement.ArgFormatter.INT_PERCENT
+            descArg = ArgFormatter.INT_PERCENT
         )
     }
 

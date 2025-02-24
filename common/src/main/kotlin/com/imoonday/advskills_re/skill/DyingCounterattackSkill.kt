@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.UseResult
@@ -29,25 +30,25 @@ class DyingCounterattackSkill : Skill(
                 baseValue = DEFAULT_HEAL_RATIO,
                 enhancementId = ENHANCEMENT_HEAL,
                 value = 0.1,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 4,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_DAMAGE_PENALTY,
                 baseValue = DEFAULT_DAMAGE_PENALTY,
                 enhancementId = ENHANCEMENT_PENALTY,
                 value = -0.1,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_WITHER_INTERVAL,
                 baseValue = DEFAULT_WITHER_INTERVAL,
                 enhancementId = ENHANCEMENT_INTERVAL,
                 value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             )
     }
 

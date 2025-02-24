@@ -753,9 +753,6 @@ advskills_re:
       description: Seal the healing effect of the creature
       interrupt: Charge interrupted
       failed: No Target selected
-      charge_time:
-        name: Charge Enhancement
-        description: '%s Charge Time'
       movement:
         name: Speed Enhancement
         description: '%s Speed Penalty'

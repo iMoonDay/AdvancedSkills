@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
@@ -30,34 +31,34 @@ class SwordSoulGuardingSkill : Skill(
                 baseValue = DEFAULT_GUARD_DURATION,
                 enhancementId = ENHANCEMENT_DURATION,
                 value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT,
+                descArg = ArgFormatter.INT_PERCENT,
                 genericText = true
             ).addParameter(
                 name = PARAM_TRIGGER_CHANCE,
                 baseValue = DEFAULT_TRIGGER_CHANCE,
                 enhancementId = ENHANCEMENT_CHANCE,
                 value = 0.1,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_SWORD_COUNT,
                 baseValue = DEFAULT_SWORD_COUNT,
                 enhancementId = ENHANCEMENT_COUNT,
                 value = 1.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT
+                descArg = ArgFormatter.INT
             ).addParameter(
                 name = PARAM_SPAWN_INTERVAL,
                 baseValue = DEFAULT_SPAWN_INTERVAL,
                 enhancementId = ENHANCEMENT_INTERVAL,
                 value = -2.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT
+                descArg = ArgFormatter.INT
             )
     }
 

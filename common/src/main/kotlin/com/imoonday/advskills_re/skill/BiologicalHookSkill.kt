@@ -17,37 +17,14 @@ class BiologicalHookSkill : Skill(
     )
 ) {
 
-    override fun initSettings(settings: Settings) {
-        super.initSettings(settings)
-        settings.addParameter(
-            name = PARAM_DURATION,
-            baseValue = DEFAULT_DURATION,
-            enhancementId = ENHANCEMENT_DURATION,
-            value = 0.2,
-            operation = Enhancement.Operation.MULTIPLY_TOTAL,
-            maxLevel = 5,
-            descArg = Enhancement.ArgFormatter.INT_PERCENT
-        )
-    }
+    private val duration = paramDuration("hook_duration", 5, "duration").build()
 
     override fun use(user: ServerPlayerEntity): UseResult {
         user.world.spawnEntity(HookEntity(user.world, user).apply {
             velocity = user.rotationVector
             setPosition(user.eyePos + user.rotationVector * 0.5)
-            life = getIntParam(PARAM_DURATION, user, DEFAULT_DURATION)
+            life = duration.get(user)
         })
         return UseResult.success()
-    }
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_DURATION = 5 * 20
-
-        // Parameter Names
-        private const val PARAM_DURATION = "hook_duration"  // 钩子持续时间
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应持续时间
     }
 }

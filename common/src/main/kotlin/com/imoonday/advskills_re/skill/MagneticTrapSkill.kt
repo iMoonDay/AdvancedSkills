@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.util.UseResult
@@ -23,17 +24,17 @@ class MagneticTrapSkill : Skill(
                 baseValue = DEFAULT_ATTRACT_RANGE,
                 enhancementId = ENHANCEMENT_RANGE,
                 value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_TRAP_DURATION,
                 baseValue = DEFAULT_TRAP_DURATION,
                 enhancementId = ENHANCEMENT_DURATION,
                 value = 20 * 60.0,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT
+                descArg = ArgFormatter.INT
             )
     }
 

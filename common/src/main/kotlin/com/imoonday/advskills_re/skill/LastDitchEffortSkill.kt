@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
@@ -31,42 +32,42 @@ class LastDitchEffortSkill : Skill(
                 baseValue = DEFAULT_EFFECT_DURATION,
                 enhancementId = ENHANCEMENT_DURATION,
                 value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_SPEED_BOOST,
                 baseValue = DEFAULT_SPEED_BOOST,
                 enhancementId = ENHANCEMENT_SPEED,
                 value = 0.06,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_DAMAGE_BOOST,
                 baseValue = DEFAULT_DAMAGE_BOOST,
                 enhancementId = ENHANCEMENT_DAMAGE,
                 value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT,
+                descArg = ArgFormatter.INT_PERCENT,
                 genericText = true
             ).addParameter(
                 name = PARAM_DAMAGE_REDUCTION,
                 baseValue = DEFAULT_DAMAGE_REDUCTION,
                 enhancementId = ENHANCEMENT_REDUCTION,
                 value = -0.2,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_HEAL_BOOST,
                 baseValue = DEFAULT_HEAL_BOOST,
                 enhancementId = ENHANCEMENT_HEAL_BOOST,
                 value = 0.1,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             )
     }
 

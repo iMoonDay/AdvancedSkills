@@ -16,13 +16,13 @@ interface LongPressTrigger : TickTrigger, AutoStopTrigger {
         return getChargingResult()
     }
 
-    fun getChargingResult() = UseResult.fail(translate("useSkill.charging", getAsSkill().name))
+    fun getChargingResult() = UseResult.fail(translate("useSkill.charging", asSkill().name))
 
     fun onRelease(player: ServerPlayerEntity, pressedTime: Int): UseResult
 
     override fun onStop(player: ServerPlayerEntity) {
         val result = onRelease(player, getMaxUseTime(player))
-        getAsSkill().handleResult(player, result)
+        asSkill().handleResult(player, result)
         super.onStop(player)
     }
 

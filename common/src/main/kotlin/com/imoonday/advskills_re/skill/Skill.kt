@@ -2,7 +2,11 @@ package com.imoonday.advskills_re.skill
 
 import com.google.gson.*
 import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.component.Enhancement.Operation.*
+import com.imoonday.advskills_re.component.enhancement.*
+import com.imoonday.advskills_re.component.enhancement.EnhancementOperation.*
+import com.imoonday.advskills_re.component.param.*
+import com.imoonday.advskills_re.component.param.builder.*
+import com.imoonday.advskills_re.component.param.key.*
 import com.imoonday.advskills_re.config.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.item.*
@@ -34,6 +38,7 @@ abstract class Skill(val settings: Settings) : SkillTrigger {
         get() = settings.disabled
             || SkillConfig.get().isInBlackList(id)
             || GlobalConfig.get().skillConfig.isInBlackList(id)
+    private val initializers: MutableList<Initializer> = mutableListOf()
     private val parameters: Map<String, Parameter> get() = settings.parameters
     private val enhancements: List<Enhancement> get() = settings.enhancements
     val availableEnhancements: List<Enhancement> get() = enhancements.filter { it.maxLevel > 0 }
@@ -63,21 +68,23 @@ abstract class Skill(val settings: Settings) : SkillTrigger {
 
     open fun initSettings(settings: Settings) {
         if (settings.cooldown > 0) {
-            settings.addEnhancement(
-                id = "cooldown",
-                value = -0.16,
-                operation = MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT,
-                genericText = true
-            )
+            enhancement("cooldown", MULTIPLY_TOTAL)
+                .value(-0.16)
+                .descArg(ArgFormatter.INT_PERCENT)
+                .genericText()
+                .build()
         }
+        initializers.forEach { it.init(settings) }
     }
 
     open fun updateSettings(settings: Settings) {
         if (settings.id == this.settings.id) {
             this.settings.copyFrom(settings)
         }
+    }
+
+    fun registerInitializers(vararg initializers: Initializer) {
+        this.initializers.addAll(initializers)
     }
 
     fun createUuid(content: String): UUID = UUID.nameUUIDFromBytes("$id-$content".toByteArray())
@@ -105,11 +112,11 @@ abstract class Skill(val settings: Settings) : SkillTrigger {
         baseValue: Number,
         enhancementId: String,
         value: Number,
-        operation: Enhancement.Operation,
+        operation: EnhancementOperation,
         maxLevel: Int,
-        descArg: (value: Double) -> Any = Enhancement.ArgFormatter.FLOAT
+        descArg: (value: Double) -> Any = ArgFormatter.FLOAT
     ) {
-        val formatter = descArg as? Enhancement.ArgFormatter
+        val formatter = descArg as? ArgFormatter
         this.settings.addParameter(
             name, baseValue, enhancementId, value.toDouble(), operation, maxLevel, formatter, false
         )
@@ -121,11 +128,11 @@ abstract class Skill(val settings: Settings) : SkillTrigger {
     protected fun addEnhancement(
         id: String,
         value: Number,
-        operation: Enhancement.Operation,
+        operation: EnhancementOperation,
         maxLevel: Int,
-        descArg: (value: Double) -> Any = Enhancement.ArgFormatter.FLOAT
+        descArg: (value: Double) -> Any = ArgFormatter.FLOAT
     ) {
-        val formatter = descArg as? Enhancement.ArgFormatter
+        val formatter = descArg as? ArgFormatter
         this.settings.addEnhancement(
             id, value.toDouble(), operation, maxLevel, formatter, false
         )
@@ -200,7 +207,7 @@ abstract class Skill(val settings: Settings) : SkillTrigger {
         }
     }
 
-    override fun getAsSkill(): Skill = this
+    override fun asSkill(): Skill = this
 
     fun message(key: String, vararg args: Any) = translateSkill(id.path, key, *args)
 
@@ -241,6 +248,123 @@ abstract class Skill(val settings: Settings) : SkillTrigger {
             if (text.endsWith(".0")) text.substring(0, text.length - 2) else text
         )
     }
+
+    protected fun param(
+        name: String,
+        defaultValue: Int
+    ): NumericParamBuilder<Int, IntParamKey> =
+        NumericParamBuilder(this, name, defaultValue) { IntParamKey(this@Skill, name, defaultValue, min, max) }
+
+    protected fun param(
+        name: String,
+        defaultValue: Float
+    ): NumericParamBuilder<Float, FloatParamKey> =
+        NumericParamBuilder(this, name, defaultValue) {
+            FloatParamKey(
+                this@Skill, name, defaultValue, min, max
+            )
+        }
+
+    protected fun param(
+        name: String,
+        defaultValue: Double
+    ): NumericParamBuilder<Double, DoubleParamKey> =
+        NumericParamBuilder(this, name, defaultValue) {
+            DoubleParamKey(
+                this@Skill, name, defaultValue, min, max
+            )
+        }
+
+    protected fun param(
+        name: String,
+        defaultValue: Boolean
+    ): GenericParamBuilder<Boolean, BooleanParamKey> =
+        GenericParamBuilder(this, name, defaultValue) { BooleanParamKey(this@Skill, name, defaultValue) }
+
+    protected fun param(
+        name: String,
+        defaultValue: String
+    ): GenericParamBuilder<String, StringParamKey> =
+        GenericParamBuilder(this, name, defaultValue) { StringParamKey(this@Skill, name, defaultValue) }
+
+    protected fun param(
+        name: String,
+        defaultValue: SoundEvent
+    ): GenericParamBuilder<Optional<SoundEvent>, SoundEventParamKey> =
+        GenericParamBuilder(this, name, Optional.ofNullable(defaultValue)) {
+            SoundEventParamKey(this@Skill, name, defaultValue)
+        }
+
+    @JvmName("paramIntList")
+    protected fun param(
+        name: String,
+        defaultValue: List<Int>
+    ): ListParamBuilder<List<Int>, IntListParamKey> =
+        ListParamBuilder(this, name, defaultValue) { IntListParamKey(this@Skill, name, defaultValue) }
+
+    @JvmName("paramFloatList")
+    protected fun param(
+        name: String,
+        defaultValue: List<Float>
+    ): ListParamBuilder<List<Float>, FloatListParamKey> =
+        ListParamBuilder(this, name, defaultValue) { FloatListParamKey(this@Skill, name, defaultValue) }
+
+    @JvmName("paramDoubleList")
+    protected fun param(
+        name: String,
+        defaultValue: List<Double>
+    ): ListParamBuilder<List<Double>, DoubleListParamKey> =
+        ListParamBuilder(this, name, defaultValue) { DoubleListParamKey(this@Skill, name, defaultValue) }
+
+    @JvmName("paramBooleanList")
+    protected fun param(
+        name: String,
+        defaultValue: List<Boolean>
+    ): ListParamBuilder<List<Boolean>, BooleanListParamKey> =
+        ListParamBuilder(this, name, defaultValue) { BooleanListParamKey(this@Skill, name, defaultValue) }
+
+    @JvmName("paramStringList")
+    protected fun param(
+        name: String,
+        defaultValue: List<String>
+    ): ListParamBuilder<List<String>, StringListParamKey> =
+        ListParamBuilder(this, name, defaultValue) { StringListParamKey(this@Skill, name, defaultValue) }
+
+    protected fun paramDuration(
+        name: String,
+        defaultTime: Int,
+        enhancementId: String = name
+    ): EnhancedParamBuilder<Int, IntParamKey, NumericParamBuilder<Int, IntParamKey>> = param(name, defaultTime * 20)
+        .min(0)
+        .enhance(enhancementId, MULTIPLY_TOTAL)
+        .value(0.2)
+        .descArg(ArgFormatter.INT_PERCENT)
+
+    protected fun paramChargeTime(
+        name: String,
+        defaultTime: Int,
+        enhancementId: String = name
+    ): EnhancedParamBuilder<Int, IntParamKey, NumericParamBuilder<Int, IntParamKey>> = param(name, defaultTime * 20)
+        .min(0)
+        .enhance(enhancementId, MULTIPLY_TOTAL)
+        .value(-0.16)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .genericText()
+
+    protected fun paramMovementPenalty(
+        name: String,
+        defaultValue: Double,
+        enhancementId: String = "penalty"
+    ) = param(name, defaultValue)
+        .range(0.0, 1.0)
+        .enhance(enhancementId, MULTIPLY_TOTAL)
+        .value(-0.2)
+        .descArg(ArgFormatter.INT_PERCENT)
+
+    protected fun enhancement(id: String, operation: EnhancementOperation = NONE): EnhancementBuilder =
+        EnhancementBuilder(this, id, operation)
+
+    protected fun PlayerEntity.hasEnhancement(config: EnhancementConfig): Boolean = hasEnhancement(config.id)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -383,9 +507,9 @@ abstract class Skill(val settings: Settings) : SkillTrigger {
             baseValue: Number,
             enhancementId: String,
             value: Double,
-            operation: Enhancement.Operation,
+            operation: EnhancementOperation,
             maxLevel: Int,
-            descArg: Enhancement.ArgFormatter?,
+            descArg: ArgFormatter?,
             genericText: Boolean = false
         ): Settings {
             parameters[name] = Parameter.create(baseValue, listOf(enhancementId))
@@ -405,41 +529,41 @@ abstract class Skill(val settings: Settings) : SkillTrigger {
         fun addEnhancement(
             id: String,
             value: Double,
-            operation: Enhancement.Operation,
+            operation: EnhancementOperation,
             maxLevel: Int,
-            descArg: Enhancement.ArgFormatter?,
+            descArg: ArgFormatter?,
             genericText: Boolean = false
         ): Settings {
             val name = createName(genericText, id)
             val descriptionKey = createDescriptionKey(genericText, id)
             val enhancement = when (operation) {
-                ADDITION -> Enhancement.Increment(
+                ADDITION -> IncrementEnhancement(
                     id = id,
                     name = name,
                     description = descriptionKey,
                     valuePerLvl = value,
                     maxLevel = maxLevel,
-                    weight = Enhancement.Weight.Incremental(maxLevel * 2, -2),
+                    weight = Weight.Incremental(maxLevel * 2, -2),
                     descArg = descArg
                 )
 
-                MULTIPLY_BASE -> Enhancement.MultiplyBase(
+                MULTIPLY_BASE -> MultiplyBaseEnhancement(
                     id = id,
                     name = name,
                     description = descriptionKey,
                     valuePerLvl = value,
                     maxLevel = maxLevel,
-                    weight = Enhancement.Weight.Incremental(maxLevel * 2, -2),
+                    weight = Weight.Incremental(maxLevel * 2, -2),
                     descArg = descArg
                 )
 
-                MULTIPLY_TOTAL -> Enhancement.MultiplyTotal(
+                MULTIPLY_TOTAL -> MultiplyTotalEnhancement(
                     id = id,
                     name = name,
                     description = descriptionKey,
                     valuePerLvl = value,
                     maxLevel = maxLevel,
-                    weight = Enhancement.Weight.Incremental(maxLevel * 2, -2),
+                    weight = Weight.Incremental(maxLevel * 2, -2),
                     descArg = descArg
                 )
 
@@ -451,11 +575,11 @@ abstract class Skill(val settings: Settings) : SkillTrigger {
 
         fun addEnhancement(id: String, genericText: Boolean = false): Settings {
             val enhancement =
-                Enhancement.LevelLess(
+                LevelLessEnhancement(
                     id = id,
                     name = createName(genericText, id),
                     description = createDescriptionKey(genericText, id),
-                    weight = Enhancement.Weight.Fixed(5)
+                    weight = Weight.Fixed(5)
                 )
             enhancements += enhancement
             return this
@@ -525,17 +649,17 @@ abstract class Skill(val settings: Settings) : SkillTrigger {
                 .registerTypeAdapter(Identifier::class.java, Identifier.Serializer())
                 .registerTypeAdapter(SoundEvent::class.java, Serializers.SOUND_EVENT)
                 .registerTypeHierarchyAdapter(Text::class.java, Serializers.TextSerializer)
-                .registerTypeHierarchyAdapter(Enhancement::class.java, Enhancement.Serializer)
-                .registerTypeHierarchyAdapter(Parameter::class.java, Parameter.Serializer)
+                .registerTypeHierarchyAdapter(Enhancement::class.java, EnhancementSerializer)
+                .registerTypeHierarchyAdapter(Parameter::class.java, ParameterSerializer)
                 .registerTypeAdapter(SkillRarity::class.java, SkillRarity.SerializerById)
-                .registerTypeHierarchyAdapter(Enhancement.Weight::class.java, Enhancement.Weight.Serializer)
+                .registerTypeHierarchyAdapter(Weight::class.java, WeightSerializer)
                 .registerTypeAdapter(
-                    Parameter.SoundEventParameter.soundType,
+                    SoundEventParameter.soundType,
                     Serializers.OptionalSerializer(SoundEvent::class.java)
                 )
                 .registerTypeHierarchyAdapter(
-                    Parameter.ListParameter.PrimitiveType::class.java,
-                    Parameter.ListParameter.PrimitiveType.Serializer
+                    ListParameter.PrimitiveType::class.java,
+                    ListParameter.PrimitiveType.Serializer
                 )
                 .create()
 
@@ -596,5 +720,10 @@ abstract class Skill(val settings: Settings) : SkillTrigger {
                 }
             }
         }
+    }
+
+    interface Initializer {
+
+        fun init(settings: Settings)
     }
 }

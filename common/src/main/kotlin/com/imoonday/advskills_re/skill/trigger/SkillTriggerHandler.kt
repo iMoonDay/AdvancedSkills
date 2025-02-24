@@ -54,15 +54,15 @@ object SkillTriggerHandler {
 
     @JvmStatic
     fun serverTick(player: ServerPlayerEntity) = player.run {
-        forEachTrigger<AutoStartTrigger>({ !isUsing(it.getAsSkill()) }) { onStart(this, it.getAsSkill()) }
+        forEachTrigger<AutoStartTrigger>({ !isUsing(it.asSkill()) }) { onStart(this, it.asSkill()) }
         forEachTrigger<AutoTrigger> { it.tick(this) }
-        forEachTrigger<TickTrigger> { it.serverTick(this, getUsedTime(it.getAsSkill())) }
+        forEachTrigger<TickTrigger> { it.serverTick(this, getUsedTime(it.asSkill())) }
     }
 
     @JvmStatic
     fun playerTick(player: PlayerEntity) {
         if (player is ServerPlayerEntity) serverTick(player)
-        else player.forEachTrigger<TickTrigger> { it.clientTick(player, player.getUsedTime(it.getAsSkill())) }
+        else player.forEachTrigger<TickTrigger> { it.clientTick(player, player.getUsedTime(it.asSkill())) }
     }
 
     @JvmStatic

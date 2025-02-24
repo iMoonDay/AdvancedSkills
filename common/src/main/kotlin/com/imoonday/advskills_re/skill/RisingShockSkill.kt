@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
@@ -30,25 +31,25 @@ class RisingShockSkill : Skill(
                 baseValue = DEFAULT_RISE_DURATION,
                 enhancementId = ENHANCEMENT_DURATION,
                 value = 0.2,
-                operation = Enhancement.Operation.MULTIPLY_TOTAL,
+                operation = EnhancementOperation.MULTIPLY_TOTAL,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             ).addParameter(
                 name = PARAM_AFFECT_RANGE,
                 baseValue = DEFAULT_AFFECT_RANGE,
                 enhancementId = ENHANCEMENT_RANGE,
                 value = 0.8,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.FLOAT
+                descArg = ArgFormatter.FLOAT
             ).addParameter(
                 name = PARAM_RISE_SPEED,
                 baseValue = DEFAULT_RISE_SPEED,
                 enhancementId = ENHANCEMENT_SPEED,
                 value = 0.01,
-                operation = Enhancement.Operation.ADDITION,
+                operation = EnhancementOperation.ADDITION,
                 maxLevel = 5,
-                descArg = Enhancement.ArgFormatter.INT_PERCENT
+                descArg = ArgFormatter.INT_PERCENT
             )
     }
 
