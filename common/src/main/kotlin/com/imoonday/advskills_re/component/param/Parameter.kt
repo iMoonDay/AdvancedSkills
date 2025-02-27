@@ -5,6 +5,7 @@ import net.minecraft.nbt.*
 import net.minecraft.sound.*
 import net.minecraft.util.*
 import java.lang.reflect.*
+import java.util.*
 import java.util.function.*
 
 sealed class Parameter {
@@ -34,6 +35,17 @@ sealed class Parameter {
         @JvmStatic
         fun create(baseValue: Any, enhancements: List<String> = emptyList()): Parameter = when (baseValue) {
             is Supplier<*> -> create(baseValue.get(), enhancements)
+            is Optional<*> -> {
+                val value = baseValue.orElse(null)
+                if (value is SoundEvent) {
+                    SoundEventParameter(value, enhancements)
+                } else if (value != null) {
+                    create(value, enhancements)
+                } else {
+                    create("", enhancements)
+                }
+            }
+
             is Number -> when (baseValue) {
                 is Int, is Long, is Short, is Byte -> IntParameter(baseValue.toInt(), enhancements)
                 is Float -> FloatParameter(baseValue, enhancements)

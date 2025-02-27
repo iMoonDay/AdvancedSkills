@@ -4,8 +4,8 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.network.*
 import com.imoonday.advskills_re.network.s2c.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -20,7 +20,7 @@ import java.awt.*
 import java.util.function.*
 
 class OrePerceptionSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "ore_perception",
         types = listOf(SkillType.UTILITY),
         cooldown = 30,
@@ -28,40 +28,28 @@ class OrePerceptionSkill : Skill(
     )
 ), AutoStopTrigger, WorldRendererTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_ORE_BLOCKS, emptyList<String>())
-            .addParameter(PARAM_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)
-            .addParameter(
-                name = PARAM_DETECT_RANGE,
-                baseValue = DEFAULT_DETECT_RANGE,
-                enhancementId = ENHANCEMENT_RANGE,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_DETECT_DURATION,
-                baseValue = DEFAULT_DETECT_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            )
-    }
+    private val oreBlocks = param("ore_blocks", emptyList<String>()).build()
+    private val updateInterval = param("update_interval", 5)
+        .min(1)
+        .build()
+    private val range = param("detect_range", 15.0)
+        .min(0.0)
+        .enhance("range")
+        .value(0.2)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
+    private val duration = paramDuration("detect_duration", 10 * 20, "duration").build()
 
     override fun use(user: ServerPlayerEntity): UseResult = UseResult.toggleUsing(user, this) {
         updateOres(user)
     }
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_DETECT_DURATION, player, DEFAULT_DETECT_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = duration.get(player)
 
     override fun serverTick(player: ServerPlayerEntity, usedTime: Int) {
         super.serverTick(player, usedTime)
-        val interval = getIntParam(PARAM_UPDATE_INTERVAL, player, DEFAULT_UPDATE_INTERVAL, 1)
+        val interval = updateInterval.get(player)
         if (player.isUsing() && usedTime % interval == 0) {
             player.server.execute {
                 updateOres(player)
@@ -71,8 +59,8 @@ class OrePerceptionSkill : Skill(
 
     private fun updateOres(player: ServerPlayerEntity) {
         val world = player.world
-        val range = getDoubleParam(PARAM_DETECT_RANGE, player, DEFAULT_DETECT_RANGE)
-        val oreBlocks = getListParam(PARAM_ORE_BLOCKS).getStringList()
+        val range = range.get(player)
+        val oreBlocks = oreBlocks.get()
         player.boundingBox.expand(range).blockPosSet
             .filter { pos -> world.isChunkLoaded(pos) }
             .filter { pos ->
@@ -135,23 +123,5 @@ class OrePerceptionSkill : Skill(
                 return ((block as? Colorful) ?: colorfulBlocks[block])?.getColor(world, pos, state)
             }
         }
-    }
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_UPDATE_INTERVAL = 5
-        private const val DEFAULT_DETECT_RANGE = 15.0
-        private const val DEFAULT_DETECT_DURATION = 10 * 20
-
-        // Parameter Names
-        private const val PARAM_UPDATE_INTERVAL = "update_interval"  // 更新间隔
-        private const val PARAM_DETECT_RANGE = "detect_range"  // 探测范围
-        private const val PARAM_DETECT_DURATION = "detect_duration"  // 探测持续时间
-        private const val PARAM_ORE_BLOCKS = "ore_blocks"  // 矿石方块列表
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_RANGE = "range"  // 对应探测范围
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应持续时间
     }
 }

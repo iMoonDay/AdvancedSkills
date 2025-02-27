@@ -4,8 +4,7 @@ import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.component.param.*
 import com.imoonday.advskills_re.component.param.key.*
 import com.imoonday.advskills_re.skill.*
-import com.imoonday.advskills_re.skill.EmptySkill.registerInitializers
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 
 @Suppress("UNCHECKED_CAST")
 abstract class ParamBuilder<T : Any, K : ParamKey<T>, Self : ParamBuilder<T, K, Self>>(
@@ -13,26 +12,23 @@ abstract class ParamBuilder<T : Any, K : ParamKey<T>, Self : ParamBuilder<T, K, 
     val name: String,
     val defaultValue: T,
     val createKeyFn: Self.() -> K,
-) : SettingsInitializer {
+) : ConfigInitializer {
 
-    fun enhance(
-        id: String,
-        operation: EnhancementOperation = EnhancementOperation.NONE
-    ): EnhancedParamBuilder<T, K, Self> =
-        EnhancedParamBuilder(this as Self, EnhancementBuilder(skill, id, operation))
+    fun enhance(id: String = name): EnhancedParamBuilder<T, K, Self> =
+        EnhancedParamBuilder(this as Self, EnhancementBuilder(skill, id))
 
-    fun enhance(config: EnhancementConfig): EnhancedParamBuilder<T, K, Self> =
-        enhance(config.id, config.operation).config(config)
+    infix fun enhance(config: EnhancementConfig): EnhancedParamBuilder<T, K, Self> =
+        enhance(config.id).config(config)
 
     fun build(): K {
-        registerInitializers(this)
+        skill.registerInitializers(this)
         return createKeyFn(getSelf())
     }
 
     protected abstract fun getSelf(): Self
 
-    override fun initSettings(settings: SkillSettings) {
-        settings.parameters[name] = param()
+    override fun initConfig(config: SkillConfig) {
+        config.parameters[name] = param()
     }
 
     protected open fun param() = Parameter.create(defaultValue, emptyList())

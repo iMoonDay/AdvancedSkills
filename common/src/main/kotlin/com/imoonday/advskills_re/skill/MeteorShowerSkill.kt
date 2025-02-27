@@ -3,8 +3,8 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -14,7 +14,7 @@ import net.minecraft.server.network.*
 import net.minecraft.util.math.*
 
 class MeteorShowerSkill : LongPressSkill(
-    SkillSettings(
+    SkillConfig(
         id = "meteor_shower",
         types = listOf(SkillType.ATTACK, SkillType.DESTRUCTION),
         cooldown = 120,
@@ -25,25 +25,29 @@ class MeteorShowerSkill : LongPressSkill(
     private val minMeteorCount = param("min_meteor_count", 5).build()
     private val maxMeteorCount = param("max_meteor_count", 10).build()
     private val bonusMeteorCount = param("bonus_meteor_count", 0)
-        .enhance("count", EnhancementOperation.ADDITION)
+        .enhance("count")
         .value(2.0)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.INT)
         .build()
     private val chargeTime = paramChargeTime("charge_time", 10 * 20).build()
     private val movementPenalty = paramMovementPenalty("movement_penalty", 0.5).build()
     private val impactRange = param("impact_range", 10.0)
-        .enhance("range", EnhancementOperation.ADDITION)
+        .enhance("range")
         .value(2.0)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.FLOAT)
         .build()
     private val meteorSize = param("meteor_size", 1.0f)
-        .enhance("size", EnhancementOperation.MULTIPLY_TOTAL)
+        .enhance("size")
         .value(0.2)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
         .descArg(ArgFormatter.INT_PERCENT)
         .build()
     private val fallSpeed = param("fall_speed", 1.0)
-        .enhance("speed", EnhancementOperation.MULTIPLY_TOTAL)
+        .enhance("speed")
         .value(0.2)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
         .descArg(ArgFormatter.INT_PERCENT)
         .build()
 

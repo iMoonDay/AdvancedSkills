@@ -1,9 +1,8 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -18,7 +17,7 @@ import net.minecraft.sound.*
 import net.minecraft.util.math.*
 
 class DeathArchiveSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "death_archive",
         types = listOf(SkillType.DEFENSE, SkillType.RESTORATION),
         cooldown = 300,
@@ -26,20 +25,8 @@ class DeathArchiveSkill : Skill(
     )
 ), UsingProgressTrigger, DeathTrigger, DamageTrigger, TickTrigger, UnequipTrigger, UsingRenderTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_TELEPORT_SOUND, DEFAULT_TELEPORT_SOUND)
-            .addParameter(
-                name = PARAM_INVULNERABLE_DURATION,
-                baseValue = DEFAULT_INVULNERABLE_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            )
-    }
+    private val teleportSound = param("teleport_sound", SoundEvents.ENTITY_ENDERMAN_TELEPORT).build()
+    private val invulnerableDuration = paramDuration("invulnerable_duration", 5 * 20, "duration").build()
 
     override fun use(user: ServerPlayerEntity): UseResult {
         if (user.isUsing() && user.isInInvulnerableState()) {
@@ -61,12 +48,13 @@ class DeathArchiveSkill : Skill(
                 NbtUtils.readGlobalPosFromTag(player.getActiveData()).ifPresent { globalPos ->
                     player.server.getWorld(globalPos.dimension)?.let { world ->
                         val pos = Vec3d.ofBottomCenter(globalPos.pos)
-                        player.playSoundFromParam(PARAM_TELEPORT_SOUND, DEFAULT_TELEPORT_SOUND)
+                        teleportSound.playSoundToClient(player)
+                        teleportSound.playSoundAt(world, player.blockPos, player)
                         player.teleport(world, pos.x, pos.y, pos.z, emptySet(), player.yaw, player.pitch)
                         while (!world.isSpaceEmpty(player) && player.y < world.topY) {
                             player.teleport(player.x, player.y + 1.0, player.z)
                         }
-                        player.playSoundFromParam(PARAM_TELEPORT_SOUND, DEFAULT_TELEPORT_SOUND)
+                        teleportSound.playSoundAt(world, player.blockPos, player)
                     }
                 }
                 player.getActiveData().putBoolean(NBT_INVULNERABLE_STATE, true)
@@ -85,8 +73,7 @@ class DeathArchiveSkill : Skill(
         }
     }
 
-    private fun getMaxInvulnerableTime(player: PlayerEntity) =
-        getIntParam(PARAM_INVULNERABLE_DURATION, player, DEFAULT_INVULNERABLE_DURATION)
+    private fun getMaxInvulnerableTime(player: PlayerEntity) = invulnerableDuration.get(player)
 
     override fun ignoreDamage(
         amount: Float,
@@ -121,18 +108,6 @@ class DeathArchiveSkill : Skill(
 
     companion object {
 
-        // NBT Keys
         private const val NBT_INVULNERABLE_STATE = "Invulnerable"
-
-        // Default Values
-        private const val DEFAULT_INVULNERABLE_DURATION = 5 * 20
-        private val DEFAULT_TELEPORT_SOUND = SoundEvents.ENTITY_ENDERMAN_TELEPORT
-
-        // Parameter Names
-        private const val PARAM_TELEPORT_SOUND = "teleport_sound"  // 传送音效
-        private const val PARAM_INVULNERABLE_DURATION = "invulnerable_duration"  // 无敌时长
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应无敌时长
     }
 }

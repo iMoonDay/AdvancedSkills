@@ -78,8 +78,8 @@ data class ChoiceData(
         except: MutableSet<Choosable>
     ): Choosable = SkillGenerator.generateSingle(
         player = player,
-        exceptSkill = { createSkillFilter(except, it, player) },
-        exceptEnhancement = { skill, enhancement -> createEnhancementFilter(except, skill, enhancement, player) },
+        exceptSkill = { createSkillFilter(except, it) },
+        exceptEnhancement = { skill, enhancement -> createEnhancementFilter(except, skill, enhancement) },
     ).also {
         if (!it.isEmpty()) {
             except.add(it)
@@ -87,21 +87,15 @@ data class ChoiceData(
     }
 
     private fun createEnhancementFilter(
-        except: MutableSet<Choosable>,
+        generated: MutableSet<Choosable>,
         skill: Skill,
-        enhancement: Enhancement,
-        player: PlayerEntity
-    ) = !skill.settings.drawable
-        || except.any { !it.compatibleWith(EnhancementChoice(skill, enhancement.id)) }
-        || player.isMaxEnhancement(skill, enhancement.id)
+        enhancement: Enhancement
+    ) = generated.any { !it.compatibleWith(EnhancementChoice(skill, enhancement.id)) }
 
     private fun createSkillFilter(
-        except: MutableSet<Choosable>,
-        skill: Skill,
-        player: PlayerEntity
-    ) = player.hasLearned(skill)
-        || !skill.settings.drawable
-        || except.any { !it.compatibleWith(SkillChoice(skill)) }
+        generated: MutableSet<Choosable>,
+        skill: Skill
+    ) = generated.any { !it.compatibleWith(SkillChoice(skill)) }
 
     fun toNbt(): NbtCompound = NbtCompound().apply {
         put("choice", choice.toNbt())
@@ -114,12 +108,8 @@ data class ChoiceData(
         private val invalidCheck: (PlayerEntity, Choosable) -> Boolean = { player, choosable ->
             val skill = choosable.skill
             when (choosable) {
-                is SkillChoice -> skill.disabled || player.hasLearned(skill) || !skill.settings.drawable
-                is EnhancementChoice -> skill.disabled
-                    || !player.hasLearned(skill)
-                    || !skill.settings.drawable
-                    || player.isMaxEnhancement(skill, choosable.enhancementId)
-
+                is SkillChoice -> !player.canLearn(skill)
+                is EnhancementChoice -> !player.canEnhance(skill, choosable.enhancementId)
                 else -> true
             }
         }

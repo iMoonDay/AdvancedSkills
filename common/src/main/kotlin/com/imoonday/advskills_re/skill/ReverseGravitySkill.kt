@@ -1,9 +1,8 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.component.enhancement.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.*
 import com.imoonday.advskills_re.util.*
@@ -13,40 +12,23 @@ import net.minecraft.server.network.*
 import net.minecraft.util.math.*
 
 class ReverseGravitySkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "reverse_gravity",
         types = listOf(SkillType.MOVEMENT),
         cooldown = 30,
         rarity = SkillRarity.EPIC
     )
-), AutoStopTrigger,
-    InvertMouseTrigger,
-    FlipUpsideDownTrigger,
-    EyeHeightTrigger,
-    StopTrigger,
-    ClientUseTrigger,
-    InvertInputTrigger,
-    CameraUpdateMovementTrigger,
+), AutoStopTrigger, InvertMouseTrigger, FlipUpsideDownTrigger, EyeHeightTrigger,
+    StopTrigger, ClientUseTrigger, InvertInputTrigger, CameraUpdateMovementTrigger,
     SaveMovingTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings.addParameter(
-            name = PARAM_REVERSE_DURATION,
-            baseValue = DEFAULT_REVERSE_DURATION,
-            enhancementId = ENHANCEMENT_DURATION,
-            value = 0.2,
-            operation = EnhancementOperation.MULTIPLY_TOTAL,
-            maxLevel = 5,
-            descArg = ArgFormatter.INT_PERCENT,
-            genericText = true
-        )
-    }
+    private val duration = paramDuration("reverse_duration", 15 * 20, "duration")
+        .genericText()
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult = UseResult.toggleUsing(user, this)
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_REVERSE_DURATION, player, DEFAULT_REVERSE_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = duration.get(player)
 
     override fun onStop(player: ServerPlayerEntity) {
         super<AutoStopTrigger>.onStop(player)
@@ -106,16 +88,6 @@ class ReverseGravitySkill : Skill(
 
     companion object {
 
-        // NBT Keys
         private const val NBT_FIRST_TICK = "First"  // 首次触发标记
-
-        // Default Values
-        private const val DEFAULT_REVERSE_DURATION = 15 * 20
-
-        // Parameter Names
-        private const val PARAM_REVERSE_DURATION = "reverse_duration"  // 反重力持续时间
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应持续时间
     }
 }

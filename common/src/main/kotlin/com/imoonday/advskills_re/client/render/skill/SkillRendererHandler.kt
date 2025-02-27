@@ -20,7 +20,6 @@ object SkillRendererHandler {
     private val crosshairRenderers: MutableMap<Skill, ICrosshairRenderer<Skill>> = mutableMapOf()
     private val entityRenderers: MutableMap<Skill, IEntityRenderer<Skill>> = mutableMapOf()
     private val playerEntityRenderers: MutableMap<Skill, IPlayerEntityRenderer<Skill>> = mutableMapOf()
-    private val featureRenderers: MutableMap<Skill, IFeatureRenderer<Skill>> = mutableMapOf()
     private val livingFeatureRenderers: MutableMap<Skill, ILivingFeatureRenderer<Skill>> = mutableMapOf()
     private val playerFeatureRenderers: MutableMap<Skill, IPlayerFeatureRenderer<Skill>> = mutableMapOf()
     private val worldRenderers: MutableMap<Skill, IWorldRenderer<Skill>> = mutableMapOf()
@@ -36,7 +35,6 @@ object SkillRendererHandler {
         if (renderer is ICrosshairRenderer) crosshairRenderers[this] = renderer as ICrosshairRenderer<Skill>
         if (renderer is IEntityRenderer) entityRenderers[this] = renderer as IEntityRenderer<Skill>
         if (renderer is IPlayerEntityRenderer) playerEntityRenderers[this] = renderer as IPlayerEntityRenderer<Skill>
-        if (renderer is IFeatureRenderer) featureRenderers[this] = renderer as IFeatureRenderer<Skill>
         if (renderer is ILivingFeatureRenderer) livingFeatureRenderers[this] =
             renderer as ILivingFeatureRenderer<Skill>
         if (renderer is IPlayerFeatureRenderer) playerFeatureRenderers[this] =
@@ -94,11 +92,6 @@ object SkillRendererHandler {
     }
 
     @JvmStatic
-    fun forEachFeatureRenderer(
-        action: (Skill, IFeatureRenderer<Skill>) -> Unit
-    ) = featureRenderers.forEach { action(it.key, it.value) }
-
-    @JvmStatic
     fun forEachLivingFeatureRenderer(
         action: (Skill, ILivingFeatureRenderer<Skill>) -> Unit
     ) = livingFeatureRenderers.forEach { action(it.key, it.value) }
@@ -131,36 +124,38 @@ object SkillRendererHandler {
     }
 
     fun register() {
-        Skills.CHARGED_SWEEP.registerSkillAboveHeadRenderer()
-        Skills.DOPING.registerSkillAboveHeadRenderer()
-        Skills.ITEM_ATTRACTION.registerSkillAboveHeadRenderer()
-        Skills.METEOR_SHOWER.registerSkillAboveHeadRenderer()
-        Skills.TAUNT.registerSkillAboveHeadRenderer()
-        Skills.TIME_REWIND.registerSkillAboveHeadRenderer()
-        Skills.WATER_WALKER.registerSkillAboveHeadRenderer()
-        Skills.WIND_BLADE.registerSkillAboveHeadRenderer()
-        Skills.RETURN.registerSkillAboveHeadRenderer()
-        Skills.LAVA_WALKER.registerSkillAboveHeadRenderer()
+        with(Skills) {
+            CHARGED_SWEEP.registerSkillAboveHeadRenderer()
+            DOPING.registerSkillAboveHeadRenderer()
+            ITEM_ATTRACTION.registerSkillAboveHeadRenderer()
+            METEOR_SHOWER.registerSkillAboveHeadRenderer()
+            TAUNT.registerSkillAboveHeadRenderer()
+            TIME_REWIND.registerSkillAboveHeadRenderer()
+            WATER_WALKER.registerSkillAboveHeadRenderer()
+            WIND_BLADE.registerSkillAboveHeadRenderer()
+            RETURN.registerSkillAboveHeadRenderer()
+            LAVA_WALKER.registerSkillAboveHeadRenderer()
 
-        Skills.ABSOLUTE_DEFENSE.registerSkillAroundRenderer()
-        Skills.ACTIVE_DEFENSE.registerSkillAroundRenderer()
-        Skills.DAMAGE_ABSORPTION.registerSkillAroundRenderer()
-        Skills.MICRO_BOUNCE.registerSkillAroundRenderer(shieldModel)
-        Skills.RAPID_BOUNCE.registerSkillAroundRenderer(shieldModel)
-        Skills.EXTREME_BOUNCE.registerSkillAroundRenderer(shieldModel)
-        Skills.PERFECT_BOUNCE.registerSkillAroundRenderer(shieldModel)
-        Skills.NEGATIVE_RESISTANCE.registerSkillAroundRenderer()
-        Skills.DEATH_ARCHIVE.registerSkillAroundRenderer(shieldModel)
+            ABSOLUTE_DEFENSE.registerSkillAroundRenderer()
+            ACTIVE_DEFENSE.registerSkillAroundRenderer()
+            DAMAGE_ABSORPTION.registerSkillAroundRenderer()
+            MICRO_BOUNCE.registerSkillAroundRenderer(shieldModel)
+            RAPID_BOUNCE.registerSkillAroundRenderer(shieldModel)
+            EXTREME_BOUNCE.registerSkillAroundRenderer(shieldModel)
+            PERFECT_BOUNCE.registerSkillAroundRenderer(shieldModel)
+            NEGATIVE_RESISTANCE.registerSkillAroundRenderer()
+            DEATH_ARCHIVE.registerSkillAroundRenderer(shieldModel)
 
-        Skills.PRIMARY_FREEZE.registerRenderer(PrimaryFreezeSkillRenderer())
-        Skills.DISGUISE.registerRenderer(DisguiseSkillRenderer())
-        Skills.BLOOD_SEAL.registerRenderer(BloodSealSkillRenderer())
-        Skills.GRAPPLING_HOOK.registerRenderer(GrapplingHookSkillRenderer())
-        Skills.PRIMARY_CONFINEMENT.registerRenderer(PrimaryConfinementSkillRenderer())
-        Skills.ORE_PERCEPTION.registerRenderer(OrePerceptionSkillRenderer())
-        Skills.INSIGHTFUL_EYE.registerRenderer(InsightfulEyeSkillRenderer())
-        Skills.SWORD_SOUL_GUARDING.registerRenderer(SwordSoulGuardingSkillRenderer())
-        Skills.SPACE_BLAST.registerRenderer(SpaceBlastSkillRenderer())
+            PRIMARY_FREEZE.registerRenderer(PrimaryFreezeSkillRenderer())
+            DISGUISE.registerRenderer(DisguiseSkillRenderer())
+            BLOOD_SEAL.registerRenderer(BloodSealSkillRenderer())
+            GRAPPLING_HOOK.registerRenderer(GrapplingHookSkillRenderer())
+            PRIMARY_CONFINEMENT.registerRenderer(PrimaryConfinementSkillRenderer())
+            ORE_PERCEPTION.registerRenderer(OrePerceptionSkillRenderer())
+            INSIGHTFUL_EYE.registerRenderer(InsightfulEyeSkillRenderer())
+            SWORD_SOUL_GUARDING.registerRenderer(SwordSoulGuardingSkillRenderer())
+            SPACE_BLAST.registerRenderer(SpaceBlastSkillRenderer())
+        }
     }
 
     private fun <T> T.registerSkillAboveHeadRenderer(model: ModelIdentifier? = null) where T : Skill, T : FeatureRendererTrigger =

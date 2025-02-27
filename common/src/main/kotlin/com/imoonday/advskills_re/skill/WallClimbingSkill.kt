@@ -1,19 +1,17 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
 import net.minecraft.nbt.*
 import net.minecraft.server.network.*
 
-//TODO 待修复
 class WallClimbingSkill : PassiveSkill(
-    SkillSettings(
+    SkillConfig(
         id = "wall_climbing",
         types = listOf(SkillType.MOVEMENT),
         cooldown = 15,
@@ -21,23 +19,11 @@ class WallClimbingSkill : PassiveSkill(
     )
 ), ClimbingTrigger, AutoStopTrigger, AutoTrigger, SendPlayerDataTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings.addParameter(
-            name = PARAM_CLIMB_DURATION,
-            baseValue = DEFAULT_CLIMB_DURATION,
-            enhancementId = ENHANCEMENT_DURATION,
-            value = 0.2,
-            operation = EnhancementOperation.MULTIPLY_TOTAL,
-            maxLevel = 5,
-            descArg = ArgFormatter.INT_PERCENT
-        )
-    }
+    private val climbDuration = paramDuration("climb_duration", 15 * 20, "duration").build()
 
     override fun isClimbing(player: PlayerEntity): Boolean = player.isUsing() && player.shouldClimb()
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_CLIMB_DURATION, player, DEFAULT_CLIMB_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = climbDuration.get(player)
 
     override fun onStop(player: ServerPlayerEntity) {
         super.onStop(player)
@@ -88,16 +74,6 @@ class WallClimbingSkill : PassiveSkill(
 
     companion object {
 
-        // Default Values
-        private const val DEFAULT_CLIMB_DURATION = 15 * 20
-
-        // Parameter Names
-        private const val PARAM_CLIMB_DURATION = "climb_duration"  // 攀爬持续时间
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应持续时间
-
-        // NBT Keys
-        private const val NBT_HORIZONTAL_COLLISION = "HorizontalCollision"  // 水平碰撞
+        private const val NBT_HORIZONTAL_COLLISION = "HorizontalCollision"
     }
 }

@@ -27,7 +27,7 @@ object SkillGenerator {
         exceptSkill: (Skill) -> Boolean = { false },
         exceptEnhancement: (Skill, Enhancement) -> Boolean = { _, _ -> false }
     ): DrawPool<Skill, Pair<Skill, Enhancement>> {
-        val learnedSkills = player.learnedSkills.filter { it.settings.drawable }
+        val learnedSkills = player.learnedSkills
 
         return DrawPool(
             primaryItems = Skills.getLearnableSkills(learnedSkills),
@@ -36,11 +36,11 @@ object SkillGenerator {
             getSecondaryWeight = { getEnhancementWeight(it, player) },
             primaryRatio = 8.0,
             secondaryRatio = 2.0,
-            primarySkipCondition = { shouldSkip(it, player) || exceptSkill(it) },
+            primarySkipCondition = { !player.canLearn(it) || exceptSkill(it) },
             secondarySkipCondition = {
                 val skill = it.first
                 val enhancement = it.second
-                shouldSkip(skill, enhancement, player) || exceptEnhancement(skill, enhancement)
+                !player.canEnhance(skill, enhancement.id) || exceptEnhancement(skill, enhancement)
             }
         )
     }
@@ -53,15 +53,6 @@ object SkillGenerator {
         val level = player.getEnhancementLvl(skill, enhancement.id)
         return enhancement.weight.getWeight(level + 1)
     }
-
-    private fun shouldSkip(skill: Skill, player: PlayerEntity): Boolean =
-        player.hasLearned(skill) || !skill.settings.drawable || skill.weight <= 0
-
-    private fun shouldSkip(skill: Skill, enhancement: Enhancement, player: PlayerEntity): Boolean =
-        !skill.settings.drawable
-            || (player.getEnhancement(skill, enhancement.id)?.let { it.first.weight.getWeight(it.second.maxLevel + 1) }
-            ?: enhancement.weight.getWeight(1)) <= 0
-            || player.isMaxEnhancement(skill, enhancement.id)
 
     private fun createChoice(item: Any): Choosable {
         when (item) {

@@ -3,7 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.block.*
@@ -13,7 +13,7 @@ import net.minecraft.particle.*
 import net.minecraft.server.network.*
 
 class AbsoluteDomainSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "absolute_domain",
         types = listOf(SkillType.DESTRUCTION),
         cooldown = 15,
@@ -26,8 +26,9 @@ class AbsoluteDomainSkill : Skill(
     private val abovePlayer = param("only_above_player", true).build()
     private val duration = paramDuration("duration", 3 * 20).build()
     private val breakRange = param("break_range", 1.0)
-        .enhance("range", EnhancementOperation.ADDITION)
+        .enhance("range")
         .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
         .maxLevel(3)
         .descArg(ArgFormatter.FLOAT)
         .build()

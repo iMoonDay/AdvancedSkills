@@ -66,7 +66,7 @@ object PlayerUtils {
 val PlayerEntity.data: PlayerDataComponent
     get() = (this as PlayerDataContainer).dataComponent
 val PlayerEntity.skillContainer: SkillContainer
-    get() = data.container
+    get() = data.container.also { it.correct(this) }
 val PlayerEntity.learnedSkills: Set<Skill>
     get() = skillContainer.getAllSkills()
 
@@ -558,6 +558,21 @@ fun PlayerEntity.getEnhancementLvl(skill: Skill, id: String): Int =
 
 fun PlayerEntity.isMaxEnhancement(skill: Skill, id: String): Boolean =
     getEnhancement(skill, id)?.let { it.second.maxLevel >= it.first.maxLevel } ?: false
+
+fun PlayerEntity.canLearn(skill: Skill): Boolean =
+    !skill.disabled && !skill.isEmpty
+        && !hasLearned(skill)
+        && skill.drawable && skill.weight > 0
+        && skill.config.conditions.test(this)
+
+fun PlayerEntity.canEnhance(skill: Skill, id: String): Boolean {
+    val enhancement = skill.getEnhancement(id) ?: return false
+    return !skill.disabled && !skill.isEmpty && hasLearned(skill)
+        && !isMaxEnhancement(skill, id)
+        && (getEnhancement(skill, id)?.second?.let { enhancement.weight.getWeight(it.maxLevel + 1) }
+        ?: enhancement.weight.getWeight(1)) > 0
+        && enhancement.conditions.test(this)
+}
 
 fun PlayerEntity.addEnhancement(skill: Skill, id: String): Boolean =
     modifySkillData(skill) {

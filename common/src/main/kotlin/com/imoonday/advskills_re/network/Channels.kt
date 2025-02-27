@@ -51,7 +51,7 @@ object Channels {
     val SYNC_RARITIES_S2C: NetworkChannel = registerChannel("sync_rarities_s2c")
 
     @JvmStatic
-    val SYNC_SETTINGS_S2C: NetworkChannel = registerChannel("sync_settings_s2c")
+    val SYNC_SKILL_CONFIGS_S2C: NetworkChannel = registerChannel("sync_skill_configs_s2c")
 
     @JvmStatic
     val MODIFY_ENHANCEMENT_C2S: NetworkChannel = registerChannel("modify_enhancement_c2s")
@@ -71,7 +71,7 @@ object Channels {
         ENHANCE_SKILL_S2C.register(::EnhanceSkillS2CPacket)
         UPDATE_JUMPING_C2S.register(::UpdateJumpingC2SPacket)
         SYNC_RARITIES_S2C.register(::SyncRaritiesS2CPacket)
-        SYNC_SETTINGS_S2C.register(::SyncSettingsS2CPacket)
+        SYNC_SKILL_CONFIGS_S2C.register(::SyncSkillConfigsS2CPacket)
         MODIFY_ENHANCEMENT_C2S.register(::ModifyEnhancementC2SRequest)
     }
 

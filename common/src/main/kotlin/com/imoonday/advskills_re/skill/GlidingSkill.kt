@@ -1,10 +1,9 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.mixin.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -13,25 +12,14 @@ import net.minecraft.server.network.*
 import net.minecraft.util.math.*
 
 class GlidingSkill : PassiveSkill(
-    SkillSettings(
+    SkillConfig(
         id = "gliding",
         types = listOf(SkillType.MOVEMENT),
         rarity = SkillRarity.RARE
     )
 ), TickTrigger, JumpStateTrigger, ProgressTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings.addParameter(
-            name = PARAM_GLIDE_DURATION,
-            baseValue = DEFAULT_GLIDE_DURATION,
-            enhancementId = ENHANCEMENT_DURATION,
-            value = 0.2,
-            operation = EnhancementOperation.MULTIPLY_TOTAL,
-            maxLevel = 5,
-            descArg = ArgFormatter.INT_PERCENT
-        )
-    }
+    private val glideDuration = paramDuration("glide_duration", 5 * 20, "duration").build()
 
     override fun tick(player: PlayerEntity, usedTime: Int) {
         if (!player.isUsing()) {
@@ -91,7 +79,7 @@ class GlidingSkill : PassiveSkill(
     private fun PlayerEntity.canResetGliding(): Boolean =
         isOnGround || abilities.flying || isTouchingWater || isClimbing
 
-    fun PlayerEntity.getTotalGlidingTime() = getIntParam(PARAM_GLIDE_DURATION, this, DEFAULT_GLIDE_DURATION)
+    fun PlayerEntity.getTotalGlidingTime() = glideDuration.get(this)
 
     override fun shouldDisplay(player: PlayerEntity): Boolean =
         player.isUsing() || player.getPersistentData().getInt(NBT_REMAINING_TIME) < player.getTotalGlidingTime()
@@ -105,14 +93,5 @@ class GlidingSkill : PassiveSkill(
 
         // NBT Keys
         private const val NBT_REMAINING_TIME = "RemainingTime"  // 剩余时间
-
-        // Default Values
-        private const val DEFAULT_GLIDE_DURATION = 5 * 20
-
-        // Parameter Names
-        private const val PARAM_GLIDE_DURATION = "glide_duration"  // 滑翔时长
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应滑翔时长
     }
 }

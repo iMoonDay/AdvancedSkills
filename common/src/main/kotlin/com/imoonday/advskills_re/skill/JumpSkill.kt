@@ -3,7 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -12,7 +12,7 @@ import net.minecraft.particle.*
 import net.minecraft.server.network.*
 
 class JumpSkill : PassiveSkill(
-    SkillSettings(
+    SkillConfig(
         id = "jump",
         types = listOf(SkillType.MOVEMENT),
         cooldown = 2,
@@ -21,30 +21,23 @@ class JumpSkill : PassiveSkill(
     toggleable = true
 ), TickTrigger, UsingProgressTrigger, JumpStateTrigger, StopTrigger, FallFlyingTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(
-                name = PARAM_JUMP_FORCE,
-                baseValue = DEFAULT_JUMP_FORCE,
-                enhancementId = ENHANCEMENT_FORCE,
-                value = 0.35,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 3,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_JUMP_COUNT,
-                baseValue = DEFAULT_JUMP_COUNT,
-                enhancementId = ENHANCEMENT_COUNT,
-                value = 1.0,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 4,
-                descArg = ArgFormatter.INT
-            )
-    }
+    private val jumpForce = param("jump_force", 1.0)
+        .enhance("force")
+        .value(0.35)
+        .operation(EnhancementOperation.ADDITION)
+        .maxLevel(3)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
+    private val jumpCount = param("jump_count", 1)
+        .enhance("count")
+        .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
+        .maxLevel(4)
+        .descArg(ArgFormatter.INT)
+        .build()
 
     override fun writeStartUsingData(user: ServerPlayerEntity): NbtCompound? {
-        val jumpCount = getIntParam(PARAM_JUMP_COUNT, user, DEFAULT_JUMP_COUNT)
+        val jumpCount = jumpCount.get(user)
         if (jumpCount > 0) {
             return NbtCompound().apply { putInt(NBT_REMAINING_COUNT, jumpCount) }
         }
@@ -68,7 +61,7 @@ class JumpSkill : PassiveSkill(
             stopFallFlying()
             fallDistance = 0.0f
             jump()
-            val force = getDoubleParam(PARAM_JUMP_FORCE, player, DEFAULT_JUMP_FORCE)
+            val force = jumpForce.get(this)
             velocity = velocity.multiply(1.0, force, 1.0)
             for (i in 0 until 10) {
                 world.addParticle(
@@ -92,7 +85,7 @@ class JumpSkill : PassiveSkill(
 
         val available = isAvailable(player)
         if (player.isOnGround || !available) {
-            val jumpCount = getIntParam(PARAM_JUMP_COUNT, player, DEFAULT_JUMP_COUNT)
+            val jumpCount = jumpCount.get(player)
             if (jumpCount > 0) {
                 val remainingCount = player.getRemainingCount()
                 if (available && remainingCount != jumpCount) {
@@ -116,13 +109,11 @@ class JumpSkill : PassiveSkill(
         isAvailable(player) && !player.isCooling()
 
     override fun isInUsingState(player: PlayerEntity): Boolean =
-        shouldDisplay(player) && player.getRemainingCount() < getIntParam(PARAM_JUMP_COUNT, player, DEFAULT_JUMP_COUNT)
+        shouldDisplay(player) && player.getRemainingCount() < jumpCount.get(player)
 
     override fun getProgress(player: PlayerEntity): Double {
         val remainingCount = player.getRemainingCount()
-        return (remainingCount.toDouble() / getIntParam(
-            PARAM_JUMP_COUNT, player, DEFAULT_JUMP_COUNT
-        ).toDouble()).coerceIn(0.0, 1.0)
+        return (remainingCount.toDouble() / jumpCount.get(player).toDouble()).coerceIn(0.0, 1.0)
     }
 
     override fun canBeEmpty(player: PlayerEntity): Boolean = true
@@ -133,19 +124,6 @@ class JumpSkill : PassiveSkill(
 
     companion object {
 
-        // Default Values
-        private const val DEFAULT_JUMP_FORCE = 1.0
-        private const val DEFAULT_JUMP_COUNT = 1
-
-        // NBT Keys
         private const val NBT_REMAINING_COUNT = "RemainingCount"
-
-        // Parameter Names
-        private const val PARAM_JUMP_FORCE = "jump_force"  // 跳跃力度
-        private const val PARAM_JUMP_COUNT = "jump_count"  // 跳跃次数
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_FORCE = "force"  // 对应跳跃力度
-        private const val ENHANCEMENT_COUNT = "count"  // 对应跳跃次数
     }
 }

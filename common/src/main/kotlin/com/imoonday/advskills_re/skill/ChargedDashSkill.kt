@@ -3,7 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.attribute.*
@@ -12,7 +12,7 @@ import net.minecraft.particle.*
 import net.minecraft.server.network.*
 
 class ChargedDashSkill : LongPressSkill(
-    SkillSettings(
+    SkillConfig(
         id = "charged_dash",
         types = listOf(SkillType.MOVEMENT),
         cooldown = 15,
@@ -24,8 +24,9 @@ class ChargedDashSkill : LongPressSkill(
     private val movementPenalty = paramMovementPenalty("movement_penalty", 0.2).build()
     private val dashForce = param("dash_force", 1.0)
         .min(0.0)
-        .enhance("force", EnhancementOperation.ADDITION)
+        .enhance("force")
         .value(0.2)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.INT_PERCENT)
         .build()
 

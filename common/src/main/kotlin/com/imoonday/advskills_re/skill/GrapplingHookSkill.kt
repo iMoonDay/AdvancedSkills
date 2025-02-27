@@ -3,7 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -13,7 +13,7 @@ import net.minecraft.util.hit.*
 import kotlin.math.*
 
 class GrapplingHookSkill : LongPressSkill(
-    SkillSettings(
+    SkillConfig(
         id = "grappling_hook",
         types = listOf(SkillType.MOVEMENT),
         cooldown = 15,
@@ -21,34 +21,22 @@ class GrapplingHookSkill : LongPressSkill(
     )
 ), UsingRenderTrigger, WorldRendererTrigger, CrosshairTrigger, SaveMovingTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings.addParameter(
-            name = PARAM_HOOK_DURATION,
-            baseValue = DEFAULT_HOOK_DURATION,
-            enhancementId = ENHANCEMENT_DURATION,
-            value = 0.2,
-            operation = EnhancementOperation.MULTIPLY_TOTAL,
-            maxLevel = 5,
-            descArg = ArgFormatter.INT_PERCENT,
-            genericText = true
-        ).addParameter(
-            name = PARAM_HOOK_RANGE,
-            baseValue = DEFAULT_HOOK_RANGE,
-            enhancementId = ENHANCEMENT_RANGE,
-            value = 4.0,
-            operation = EnhancementOperation.ADDITION,
-            maxLevel = 5,
-            descArg = ArgFormatter.FLOAT
-        ).addParameter(
-            name = PARAM_GRAB_ANYTHING,
-            baseValue = DEFAULT_GRAB_ANYTHING,
-            enhancementId = ENHANCEMENT_GRAB_ANYTHING
-        )
-    }
+    private val hookDuration = paramDuration("hook_duration", 3 * 20, "duration")
+        .genericText()
+        .build()
+    private val hookRange = param("hook_range", 30.0)
+        .min(0.0)
+        .enhance("range")
+        .value(4.0)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.FLOAT)
+        .build()
+    private val grabAnything = param("grab_anything", false)
+        .enhance()
+        .build()
 
     override fun onPress(player: ServerPlayerEntity): UseResult {
-        val grabAnything = getBooleanParam(PARAM_GRAB_ANYTHING, player, DEFAULT_GRAB_ANYTHING)
+        val grabAnything = grabAnything.get(player)
         val raycast = if (grabAnything) player.raycastLivingEntity(getMaxDistance(player))
             ?: player.raycastBlock(getMaxDistance(player)) else player.raycastBlock(getMaxDistance(player))
         return if (grabAnything || raycast.type != HitResult.Type.MISS) {
@@ -92,33 +80,14 @@ class GrapplingHookSkill : LongPressSkill(
 
     fun getGrabbedPos(player: PlayerEntity) = NbtUtils.readVec3d(player.getActiveData())
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_HOOK_DURATION, player, DEFAULT_HOOK_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = hookDuration.get(player)
 
     override fun getCrosshair(player: PlayerEntity): Crosshair =
         if (player.isReady()
-            && (getBooleanParam(PARAM_GRAB_ANYTHING, player, DEFAULT_GRAB_ANYTHING)
+            && (grabAnything.get(player)
                 || player.raycastBlock(getMaxDistance(player)).type != HitResult.Type.MISS)
-        ) Crosshairs.RING else Crosshairs.NONE
+        ) Crosshairs.RING
+        else Crosshairs.NONE
 
-    private fun getMaxDistance(player: PlayerEntity) =
-        getDoubleParam(PARAM_HOOK_RANGE, player, DEFAULT_HOOK_RANGE)
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_HOOK_DURATION = 3 * 20
-        private const val DEFAULT_HOOK_RANGE = 30.0
-        private const val DEFAULT_GRAB_ANYTHING = false
-
-        // Parameter Names
-        private const val PARAM_HOOK_DURATION = "hook_duration"  // 钩爪持续时间
-        private const val PARAM_HOOK_RANGE = "hook_range"  // 钩爪范围
-        private const val PARAM_GRAB_ANYTHING = "grab_anything"  // 是否可以抓取任何东西
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应持续时间
-        private const val ENHANCEMENT_RANGE = "range"  // 对应钩爪范围
-        private const val ENHANCEMENT_GRAB_ANYTHING = "grab_anything"  // 对应是否可以抓取任何东西
-    }
+    private fun getMaxDistance(player: PlayerEntity) = hookRange.get(player)
 }

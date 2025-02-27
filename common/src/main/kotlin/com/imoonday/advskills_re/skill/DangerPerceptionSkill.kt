@@ -5,7 +5,7 @@ import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -22,7 +22,7 @@ import net.minecraft.potion.*
 import net.minecraft.server.network.*
 
 class DangerPerceptionSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "danger_perception",
         types = listOf(SkillType.PASSIVE),
         cooldown = 12,
@@ -30,36 +30,21 @@ class DangerPerceptionSkill : Skill(
     )
 ), AutoStopTrigger, AttributeTrigger, DamageTrigger, UsingRenderTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_SPEED_SOUND, DEFAULT_SPEED_SOUND)
-            .addParameter(
-                name = PARAM_DURATION,
-                baseValue = DEFAULT_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_SPEED_BOOST,
-                baseValue = DEFAULT_SPEED_BOOST,
-                enhancementId = ENHANCEMENT_SPEED,
-                value = 0.06,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_DETECT_RANGE,
-                baseValue = DEFAULT_DETECT_RANGE,
-                enhancementId = ENHANCEMENT_RANGE,
-                value = 0.4,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.FLOAT
-            )
-    }
+    private val speedUpSound = param("speed_up_sound", ModSounds.DASH.get()).build()
+    private val duration = paramDuration("duration", 2 * 20).build()
+    private val speedBoost = param("speed_boost", 0.3)
+        .min(0.0)
+        .enhance("speed")
+        .value(0.06)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
+    private val detectRange = param("detect_range", 3.0)
+        .enhance("range")
+        .value(0.4)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.FLOAT)
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult = UseResult.passive(name)
 
@@ -67,7 +52,7 @@ class DangerPerceptionSkill : Skill(
         EntityAttributes.GENERIC_MOVEMENT_SPEED to EntityAttributeModifier(
             createUuid("Danger Perception"),
             "Danger Perception",
-            getDoubleParam(PARAM_SPEED_BOOST, player, DEFAULT_SPEED_BOOST, 0.0),
+            speedBoost.get(player),
             EntityAttributeModifier.Operation.MULTIPLY_TOTAL
         )
     )
@@ -77,11 +62,11 @@ class DangerPerceptionSkill : Skill(
         super<AutoStopTrigger>.postUnequipped(player, slot)
     }
 
-    override fun getMaxUseTime(player: PlayerEntity): Int = getIntParam(PARAM_DURATION, player, DEFAULT_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = duration.get(player)
 
     override fun serverTick(player: ServerPlayerEntity, usedTime: Int) {
         if (!player.isCreative && !player.isSpectator && !player.abilities.invulnerable && (player.isUsing() || !player.isCooling())) {
-            val range = getDoubleParam(PARAM_DETECT_RANGE, player, DEFAULT_DETECT_RANGE)
+            val range = detectRange.get(player)
             val hasDanger = player.world
                 .getOtherEntities(player, player.boundingBox.expand(range)) { dangerTest(player, it) }
                 .isNotEmpty()
@@ -124,7 +109,7 @@ class DangerPerceptionSkill : Skill(
     }
 
     private fun start(player: ServerPlayerEntity) {
-        player.playSoundFromParam(PARAM_SPEED_SOUND, DEFAULT_SPEED_SOUND.get())
+        speedUpSound.playSoundFromEntity(player)
         player.startUsing()
         player.addAttributes()
         player.spawnParticles(
@@ -136,10 +121,12 @@ class DangerPerceptionSkill : Skill(
 
     object DangerTestEvents {
 
+        @JvmStatic
         fun addDangerCondition(condition: (ServerPlayerEntity, Entity) -> Boolean) {
             dangerList.add(condition)
         }
 
+        @JvmStatic
         fun addSafetyCondition(condition: (ServerPlayerEntity, Entity) -> Boolean) {
             safetyList.add(condition)
         }
@@ -149,23 +136,6 @@ class DangerPerceptionSkill : Skill(
 
         private val dangerList: MutableList<(ServerPlayerEntity, Entity) -> Boolean> = mutableListOf()
         private val safetyList: MutableList<(ServerPlayerEntity, Entity) -> Boolean> = mutableListOf()
-
-        // Default Values
-        private const val DEFAULT_DURATION = 2 * 20
-        private const val DEFAULT_SPEED_BOOST = 0.3
-        private const val DEFAULT_DETECT_RANGE = 3.0
-        private val DEFAULT_SPEED_SOUND = ModSounds.DASH
-
-        // Parameter Names
-        private const val PARAM_SPEED_SOUND = "speed_up_sound"  // 加速音效
-        private const val PARAM_DURATION = "duration"  // 持续时间
-        private const val PARAM_SPEED_BOOST = "speed_boost"  // 速度提升
-        private const val PARAM_DETECT_RANGE = "detect_range"  // 检测范围
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应持续时间
-        private const val ENHANCEMENT_SPEED = "speed"  // 对应速度提升
-        private const val ENHANCEMENT_RANGE = "range"  // 对应检测范围
 
         init {
             DangerTestEvents.addDangerCondition { player, entity ->

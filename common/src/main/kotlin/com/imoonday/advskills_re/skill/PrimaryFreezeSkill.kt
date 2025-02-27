@@ -4,15 +4,15 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.init.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
 import net.minecraft.server.network.*
 
 class PrimaryFreezeSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "primary_freeze",
         types = listOf(SkillType.CONTROL),
         cooldown = 8,
@@ -20,37 +20,29 @@ class PrimaryFreezeSkill : Skill(
     )
 ), SpecialStateRenderTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_FREEZE_SOUND, DEFAULT_FREEZE_SOUND)
-            .addParameter(
-                name = PARAM_FREEZE_RANGE,
-                baseValue = DEFAULT_FREEZE_RANGE,
-                enhancementId = ENHANCEMENT_RANGE,
-                value = 1.0,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT
-            ).addParameter(
-                name = PARAM_BALL_COUNT,
-                baseValue = DEFAULT_BALL_COUNT,
-                enhancementId = ENHANCEMENT_COUNT,
-                value = 1.0,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT
-            ).addParameter(
-                name = PARAM_SELF_IMMUNE,
-                baseValue = DEFAULT_SELF_IMMUNE,
-                enhancementId = ENHANCEMENT_IMMUNE
-            )
-    }
+    private val freezeSound = param("freeze_sound", ModSounds.FIRE.get()).build()
+    private val freezeRange = param("freeze_range", 0)
+        .min(0)
+        .enhance("range")
+        .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.INT)
+        .build()
+    private val count = param("launch_count", 1)
+        .min(0)
+        .enhance("count")
+        .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.INT)
+        .build()
+    private val selfImmune = param("self_immune", false)
+        .enhance()
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult {
-        val range = getIntParam(PARAM_FREEZE_RANGE, user, DEFAULT_FREEZE_RANGE)
-        val count = getIntParam(PARAM_BALL_COUNT, user, DEFAULT_BALL_COUNT)
-        val immune = getBooleanParam(PARAM_SELF_IMMUNE, user, DEFAULT_SELF_IMMUNE)
+        val range = freezeRange.get(user)
+        val count = count.get(user)
+        val immune = selfImmune.get(user)
         user.executeAndAddTask(5, count) { user.spawnEnergyBall(range, immune) }
         return UseResult.success()
     }
@@ -73,30 +65,10 @@ class PrimaryFreezeSkill : Skill(
             }
         ).also {
             if (it) {
-                playSoundFromParam(PARAM_FREEZE_SOUND, DEFAULT_FREEZE_SOUND.get())
+                freezeSound.playSoundAt(world, blockPos)
             }
         }
     }
 
     override fun isInSpecialState(player: PlayerEntity): Boolean = player.isForceFrozen
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_FREEZE_RANGE = 0
-        private const val DEFAULT_BALL_COUNT = 1
-        private const val DEFAULT_SELF_IMMUNE = false
-        private val DEFAULT_FREEZE_SOUND = ModSounds.FIRE
-
-        // Parameter Names
-        private const val PARAM_FREEZE_SOUND = "freeze_sound"  // 冰冻音效
-        private const val PARAM_FREEZE_RANGE = "freeze_range"  // 冰冻范围
-        private const val PARAM_BALL_COUNT = "ball_count"  // 能量球数量
-        private const val PARAM_SELF_IMMUNE = "self_immune"  // 自身免疫
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_RANGE = "range"  // 对应范围
-        private const val ENHANCEMENT_COUNT = "count"  // 对应数量
-        private const val ENHANCEMENT_IMMUNE = "self_immune"  // 对应自身免疫
-    }
 }

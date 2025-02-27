@@ -4,7 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -14,7 +14,7 @@ import net.minecraft.server.network.*
 import kotlin.math.*
 
 class DopingSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "doping",
         types = listOf(SkillType.ENHANCEMENT),
         cooldown = 3,
@@ -22,48 +22,32 @@ class DopingSkill : Skill(
     )
 ), AttributeTrigger, AutoStopTrigger, UsingRenderTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(
-                name = PARAM_DOPING_DURATION,
-                baseValue = DEFAULT_DOPING_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_SPEED_BOOST,
-                baseValue = DEFAULT_SPEED_BOOST,
-                enhancementId = ENHANCEMENT_SPEED,
-                value = 0.05,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_HEALTH_COST,
-                baseValue = DEFAULT_HEALTH_COST,
-                enhancementId = ENHANCEMENT_COST,
-                value = -0.16,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            )
-    }
+    private val dopingDuration = paramDuration("doping_duration", 10 * 20, "duration").build()
+    private val speedBoost = param("speed_boost", 0.5)
+        .enhance("speed")
+        .value(0.05)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
+    private val healthCost = param("health_cost", 5f)
+        .enhance("cost")
+        .value(-0.16)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
 
     override fun getAttributes(player: PlayerEntity): Map<EntityAttribute, EntityAttributeModifier> = mapOf(
         EntityAttributes.GENERIC_MOVEMENT_SPEED to EntityAttributeModifier(
             createUuid("Doping"),
             "Doping",
-            getDoubleParam(PARAM_SPEED_BOOST, player, DEFAULT_SPEED_BOOST, 0.0),
+            speedBoost.get(player),
             EntityAttributeModifier.Operation.MULTIPLY_TOTAL
         )
     )
 
     override fun use(user: ServerPlayerEntity): UseResult = UseResult.startUsing(user, this) {
         user.addAttributes()
-        val cost = getFloatParam(PARAM_HEALTH_COST, user, DEFAULT_HEALTH_COST)
+        val cost = healthCost.get(user)
         user.health = max(user.health - cost, 1f)
         user.playSound(ModSounds.DASH.get())
     }
@@ -75,8 +59,7 @@ class DopingSkill : Skill(
         }
     }
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_DOPING_DURATION, player, DEFAULT_DOPING_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = dopingDuration.get(player)
 
     override fun onStop(player: ServerPlayerEntity) {
         player.removeAttributes()
@@ -87,23 +70,5 @@ class DopingSkill : Skill(
     override fun postUnequipped(player: ServerPlayerEntity, slot: SkillSlot) {
         super<AttributeTrigger>.postUnequipped(player, slot)
         super<AutoStopTrigger>.postUnequipped(player, slot)
-    }
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_DOPING_DURATION = 10 * 20
-        private const val DEFAULT_SPEED_BOOST = 0.5
-        private const val DEFAULT_HEALTH_COST = 5f
-
-        // Parameter Names
-        private const val PARAM_DOPING_DURATION = "doping_duration"  // 兴奋时长
-        private const val PARAM_SPEED_BOOST = "speed_boost"  // 速度提升
-        private const val PARAM_HEALTH_COST = "health_cost"  // 生命消耗
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应兴奋时长
-        private const val ENHANCEMENT_SPEED = "speed"  // 对应速度提升
-        private const val ENHANCEMENT_COST = "cost"  // 对应生命消耗
     }
 }

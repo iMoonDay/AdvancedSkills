@@ -1,8 +1,8 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.enhancement.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -12,36 +12,38 @@ import net.minecraft.server.network.*
 import net.minecraft.sound.*
 
 abstract class BounceSkill(
-    settings: SkillSettings,
+    config: SkillConfig,
     duration: Int,
     damageBoost: Float = 1.0f,
     baseChance: Float? = null
-) : Skill(settings), DamageTrigger, BounceTrigger, UsingRenderTrigger {
+) : Skill(config), DamageTrigger, BounceTrigger, UsingRenderTrigger {
 
-    private val bounceSound = param("bounce_sound", SoundEvents.ITEM_SHIELD_BLOCK).build()
-    private val bounceDuration = paramDuration("bounce_duration", duration, "bounce_duration")
+    protected val bounceSound = param("bounce_sound", SoundEvents.ITEM_SHIELD_BLOCK).build()
+    protected val bounceDuration = paramDuration("bounce_duration", duration, "bounce_duration")
         .genericText()
         .build()
-    private val bounceBoost = param("bounce_boost", damageBoost)
+    protected val bounceBoost = param("bounce_boost", damageBoost)
         .min(0.0f)
-        .enhance("bounce_boost", EnhancementOperation.MULTIPLY_TOTAL)
+        .enhance("bounce_boost")
         .value(0.1)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
         .descArg(ArgFormatter.INT_PERCENT)
         .genericText()
         .build()
-    private val bounceChance = baseChance?.let {
+    protected val bounceChance = baseChance?.let {
         param("bounce_chance", it)
             .range(0.0f, 1.0f)
-            .enhance("bounce_chance", EnhancementOperation.ADDITION)
+            .enhance("bounce_chance")
             .value(0.05)
+            .operation(EnhancementOperation.ADDITION)
             .descArg(ArgFormatter.INT_PERCENT)
             .genericText()
             .build()
     }
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings.addTypeToTopIfAbsent(SkillType.DEFENSE)
+    override fun initConfig(config: SkillConfig) {
+        super.initConfig(config)
+        config.addTypeToTopIfAbsent(SkillType.DEFENSE)
     }
 
     override fun use(user: ServerPlayerEntity): UseResult = startBouncing(user)
@@ -56,7 +58,7 @@ abstract class BounceSkill(
         attacker: LivingEntity?,
         amount: Float,
     ) {
-        bounceSound.playSoundFromEntity(null, player)
+        bounceSound.playSoundFromEntity(player)
         val damage = amount * bounceBoost.get(player)
         attacker?.damage(player.damageSources.thorns(player), damage)?.let {
             player.sendMessage(

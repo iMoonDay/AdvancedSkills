@@ -1,13 +1,13 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import net.minecraft.entity.*
 import net.minecraft.entity.damage.*
 import net.minecraft.server.network.*
 
 class ExtremeBounceSkill : BounceSkill(
-    SkillSettings(
+    SkillConfig(
         id = "extreme_bounce",
         cooldown = 3,
         rarity = SkillRarity.RARE

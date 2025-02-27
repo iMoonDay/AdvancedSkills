@@ -3,8 +3,8 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.network.packet.s2c.play.*
 import net.minecraft.particle.*
@@ -14,7 +14,7 @@ import net.minecraft.util.hit.*
 import net.minecraft.util.math.*
 
 class ArrowRainSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "arrow_rain",
         types = listOf(SkillType.ATTACK, SkillType.SUMMON),
         cooldown = 15,
@@ -22,30 +22,34 @@ class ArrowRainSkill : Skill(
     )
 ) {
 
-    private val burning = enhancement("burning").build()
+    private val burning = param("burning", false).enhance().build()
     private val maxDistance = param("maximum_distance", 256.0).build()
     private val minArrows = param("minimum_arrows", 50).build()
     private val maxArrows = param("maximum_arrows", 100).build()
     private val waveInterval = param("wave_interval", 2).build()
     private val launchSound = param("launch_sound", SoundEvents.ENTITY_ARROW_SHOOT).build()
     private val arrowDamage = param("arrow_damage", 2.0)
-        .enhance("damage", EnhancementOperation.MULTIPLY_TOTAL)
+        .enhance("damage")
         .value(0.2)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
         .descArg(ArgFormatter.INT_PERCENT)
         .build()
     private val waveCount = param("wave_count", 5)
-        .enhance("count", EnhancementOperation.ADDITION)
+        .enhance("count")
         .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.INT)
         .build()
     private val summonRange = param("summon_range", 20.0)
-        .enhance("range", EnhancementOperation.ADDITION)
+        .enhance("range")
         .value(2.0)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.FLOAT)
         .build()
     private val extraArrows = param("extra_arrows", 0)
-        .enhance("amount", EnhancementOperation.ADDITION)
+        .enhance("amount")
         .value(10.0)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.INT)
         .build()
 
@@ -61,7 +65,7 @@ class ArrowRainSkill : Skill(
         val maxAmount = maxArrows.get(user)
         val interval = waveInterval.get(user)
         val sound = launchSound.getOrNull()
-        val isBurning = user.hasEnhancement(burning)
+        val isBurning = burning.get(user)
         user.executeAndAddTask(interval, waveCount) {
             spawnArrows(user, center, damage, range, minAmount, maxAmount, extraArrows, sound, isBurning)
         }

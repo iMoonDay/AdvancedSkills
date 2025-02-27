@@ -138,14 +138,58 @@ class SkillRarity {
         private val LOGGER = LogUtils.getLogger()
         private val predefinedRarities = mutableMapOf<String, SkillRarity>()
 
+        /**
+         * 0/8
+         */
+        @JvmStatic
         val UNKNOWN = SkillRarity(0, "unknown", "N", Formatting.GRAY, 0)
+
+        /**
+         * 1/8
+         */
+        @JvmStatic
         val COMMON = create { SkillRarity(1, "common", "I", Formatting.WHITE, 8) }
+
+        /**
+         * 2/8
+         */
+        @JvmStatic
         val UNCOMMON = create { SkillRarity(2, "uncommon", "II", Formatting.GREEN, 7) }
+
+        /**
+         * 3/8
+         */
+        @JvmStatic
         val RARE = create { SkillRarity(3, "rare", "III", Formatting.AQUA, 6) }
+
+        /**
+         * 4/8
+         */
+        @JvmStatic
         val SUPERB = create { SkillRarity(4, "superb", "IV", Formatting.GOLD, 5) }
+
+        /**
+         * 5/8
+         */
+        @JvmStatic
         val EPIC = create { SkillRarity(5, "epic", "V", Formatting.RED, 4) }
+
+        /**
+         * 6/8
+         */
+        @JvmStatic
         val LEGENDARY = create { SkillRarity(6, "legendary", "VI", Formatting.LIGHT_PURPLE, 3) }
+
+        /**
+         * 7/8
+         */
+        @JvmStatic
         val MYTHIC = create { SkillRarity(7, "mythic", "VII", Formatting.DARK_PURPLE, 2) }
+
+        /**
+         * 8/8
+         */
+        @JvmStatic
         val UNIQUE = create { SkillRarity(8, "unique", "VIII", Formatting.DARK_RED, 1) }
 
         private val _rarities = listOf(

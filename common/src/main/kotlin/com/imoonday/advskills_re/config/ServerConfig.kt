@@ -12,7 +12,7 @@ import org.slf4j.*
 import java.io.*
 
 @Serializable
-class SkillConfig {
+class ServerConfig {
 
     var skillCooldownMultiplier: Double? = null
     var skillXpMultiplier: Double? = null
@@ -108,13 +108,13 @@ class SkillConfig {
             encodeDefaults = true
         }
         private var file: File? = null
-        private var instance = SkillConfig()
+        private var instance = ServerConfig()
 
         @JvmStatic
-        fun get(): SkillConfig = instance
+        fun get(): ServerConfig = instance
 
         @JvmStatic
-        fun fromJson(json: String): SkillConfig = JSON.decodeFromString(serializer(), json)
+        fun fromJson(json: String): ServerConfig = JSON.decodeFromString(serializer(), json)
 
         @JvmStatic
         fun init(server: MinecraftServer) {

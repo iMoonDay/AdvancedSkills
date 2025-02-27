@@ -1,5 +1,6 @@
 package com.imoonday.advskills_re.component.enhancement
 
+import com.imoonday.advskills_re.component.condition.*
 import net.minecraft.text.*
 
 class MultiplyBaseEnhancement(
@@ -9,7 +10,8 @@ class MultiplyBaseEnhancement(
     override val valuePerLvl: Double,
     override val maxLevel: Int,
     override val weight: Weight,
-    override val descArg: ArgFormatter? = null
+    override val descArg: ArgFormatter? = null,
+    override val conditions: ConditionGroup = ConditionGroup()
 ) : LeveledEnhancement() {
 
     override val operation: EnhancementOperation = EnhancementOperation.MULTIPLY_BASE

@@ -23,6 +23,7 @@ import net.minecraft.server.network.*
 
 object EventHandler {
 
+    @JvmStatic
     fun register() {
         SkillChangeEvents.EQUIPPED.register { player, slot, skill ->
             SkillTriggerHandler.onEquipped(player, slot, skill).toEventResult()
@@ -76,7 +77,7 @@ object EventHandler {
             syncServerConfigs(player)
         }
         DataPackReloadEvents.START.register { server, _ ->
-            SkillConfig.get().load()
+            ServerConfig.get().load()
             GlobalConfig.get().load()
             reloadSkillConfigs(server)
             syncServerConfigs(server.playerManager.playerList)
@@ -85,17 +86,17 @@ object EventHandler {
             reloadSkillConfigs(it)
         }
         LifecycleEvent.SERVER_STARTED.register {
-            SkillConfig.init(it)
+            ServerConfig.init(it)
         }
         LifecycleEvent.SERVER_STOPPING.register {
-            SkillConfig.get().save()
+            ServerConfig.get().save()
         }
         LifecycleEvent.SERVER_STOPPED.register {
-            SkillConfig.get().reset()
-            SkillConfig.resetFile()
+            ServerConfig.get().reset()
+            ServerConfig.resetFile()
         }
         LifecycleEvent.SETUP.register {
-            Skills.initDefaultSettings()
+            Skills.initDefaultConfigs()
         }
     }
 
@@ -107,28 +108,28 @@ object EventHandler {
     private fun syncServerConfigs(player: ServerPlayerEntity) {
         Channels.SYNC_CONFIG_S2C.sendToPlayer(
             player, SyncConfigS2CPacket(
-                SkillConfig.get().writeToNbt(GlobalConfig.get().toNbt()),
+                ServerConfig.get().writeToNbt(GlobalConfig.get().toNbt()),
                 SyncConfigS2CPacket.ConfigType.BOTH
             )
         )
         Channels.SYNC_RARITIES_S2C.sendToPlayer(player, SyncRaritiesS2CPacket(SkillRarity.rarities))
-        Channels.SYNC_SETTINGS_S2C.sendToPlayer(
+        Channels.SYNC_SKILL_CONFIGS_S2C.sendToPlayer(
             player,
-            SyncSettingsS2CPacket(Skills.getSkills().map { it.settings })
+            SyncSkillConfigsS2CPacket(Skills.getSkills().map { it.config })
         )
     }
 
     private fun syncServerConfigs(players: Iterable<ServerPlayerEntity>) {
         Channels.SYNC_CONFIG_S2C.sendToPlayers(
             players, SyncConfigS2CPacket(
-                SkillConfig.get().writeToNbt(GlobalConfig.get().toNbt()),
+                ServerConfig.get().writeToNbt(GlobalConfig.get().toNbt()),
                 SyncConfigS2CPacket.ConfigType.BOTH
             )
         )
         Channels.SYNC_RARITIES_S2C.sendToPlayers(players, SyncRaritiesS2CPacket(SkillRarity.rarities))
-        Channels.SYNC_SETTINGS_S2C.sendToPlayers(
+        Channels.SYNC_SKILL_CONFIGS_S2C.sendToPlayers(
             players,
-            SyncSettingsS2CPacket(Skills.getSkills().map { it.settings })
+            SyncSkillConfigsS2CPacket(Skills.getSkills().map { it.config })
         )
     }
 

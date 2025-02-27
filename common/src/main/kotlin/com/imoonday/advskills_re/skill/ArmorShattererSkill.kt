@@ -4,8 +4,8 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.init.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -13,7 +13,7 @@ import net.minecraft.server.network.*
 import net.minecraft.sound.*
 
 class ArmorShattererSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "armor_shatterer",
         types = listOf(SkillType.ATTACK),
         cooldown = 15,
@@ -21,18 +21,21 @@ class ArmorShattererSkill : Skill(
     )
 ), SpecialStateRenderTrigger {
 
-    private val selfImmune = enhancement("immune_effect").build()
+    private val selfImmune = param("self_immune", false)
+        .enhance()
+        .build()
     private val launchSound = param("launch_sound", ModSounds.FIRE.get()).build()
     private val projectileCount = param("projectile_count", 1)
-        .enhance("count", EnhancementOperation.ADDITION)
+        .enhance("count")
         .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.INT)
         .build()
 
     override fun use(user: ServerPlayerEntity): UseResult {
         user.run {
             val count = projectileCount.get(this)
-            val ignoreSelf = hasEnhancement(selfImmune)
+            val ignoreSelf = selfImmune.get(this)
             val sound = launchSound.getOrNull()
             user.executeAndAddTask(5, count) { spawnEnergyBall(ignoreSelf, sound) }
         }

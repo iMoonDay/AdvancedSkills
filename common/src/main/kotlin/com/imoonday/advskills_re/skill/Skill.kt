@@ -10,8 +10,8 @@ import com.imoonday.advskills_re.config.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.item.*
 import com.imoonday.advskills_re.network.c2s.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -22,35 +22,35 @@ import net.minecraft.text.*
 import net.minecraft.util.*
 import java.util.*
 
-abstract class Skill(val settings: SkillSettings) : SkillTrigger, SettingsInitializer {
+abstract class Skill(val config: SkillConfig) : SkillTrigger, ConfigInitializer {
 
-    val id: Identifier get() = settings.id
-    val name: Text get() = settings.name
-    val description: Text get() = settings.description
-    val icon: Identifier get() = settings.icon
-    val types: Set<SkillType> get() = settings.types
-    val defaultCooldown: Int get() = settings.cooldown
-    val rarity: SkillRarity get() = settings.rarity
-    val weight: Int get() = settings.weight
+    val id: Identifier get() = config.id
+    val name: Text get() = config.name
+    val description: Text get() = config.description
+    val icon: Identifier get() = config.icon
+    val types: Set<SkillType> get() = config.types
+    val defaultCooldown: Int get() = config.cooldown
+    val rarity: SkillRarity get() = config.rarity
+    val weight: Int get() = config.weight
+    val drawable: Boolean get() = config.drawable
     val disabled: Boolean
-        get() = settings.disabled
-            || SkillConfig.get().isInBlackList(id)
-            || GlobalConfig.get().skillConfig.isInBlackList(id)
-    private val initializers: MutableList<SettingsInitializer> = mutableListOf()
-    private val parameters: Map<String, Parameter> get() = settings.parameters
-    private val enhancements: List<Enhancement> get() = settings.enhancements
+        get() = config.disabled
+            || ServerConfig.get().isInBlackList(id)
+            || GlobalConfig.get().serverConfig.isInBlackList(id)
+    private val initializers: MutableList<ConfigInitializer> = mutableListOf()
+    private val parameters: Map<String, Parameter> get() = config.parameters
+    private val enhancements: List<Enhancement> get() = config.enhancements
     val availableEnhancements: List<Enhancement> get() = enhancements.filter { it.maxLevel > 0 }
     val item: SkillItem? get() = Registries.ITEM[id] as? SkillItem
     val cooldown: Int
         get() {
             val cooldown = defaultCooldown
-            val multiplier = SkillConfig.get().skillCooldownMultiplier
-                ?: GlobalConfig.get().skillConfig.skillCooldownMultiplier
+            val multiplier = ServerConfig.get().skillCooldownMultiplier
+                ?: GlobalConfig.get().serverConfig.skillCooldownMultiplier
                 ?: return cooldown
             return (cooldown * multiplier).toInt()
         }
-    val formattedName: MutableText
-        get() = rarity.format(name)
+    val formattedName: MutableText get() = rarity.format(name)
     val hoverableName: MutableText
         get() = item?.run {
             formattedName.styled {
@@ -61,27 +61,27 @@ abstract class Skill(val settings: SkillSettings) : SkillTrigger, SettingsInitia
     val defaultCooldownText: MutableText get() = getCooldownText(defaultCooldown)
     private val enhancementDescArgs: MutableMap<String, ((value: Double) -> Any)?> = mutableMapOf()
     val failedMessage get() = translateSkill(id.path, "failed")
-    val isEmpty: Boolean get() = this === Skills.EMPTY || this == EmptySkill
+    val isEmpty: Boolean get() = this === Skills.EMPTY || this is EmptySkill
     open val alias: String? = null
 
-    override fun initSettings(settings: SkillSettings) {
-        if (settings.cooldown > 0) {
+    override fun initConfig(config: SkillConfig) {
+        if (config.cooldown > 0) {
             enhancement("cooldown", MULTIPLY_TOTAL)
                 .value(-0.16)
                 .descArg(ArgFormatter.INT_PERCENT)
                 .genericText()
-                .build()
+                .initConfig(config)
         }
-        initializers.forEach { it.initSettings(settings) }
+        initializers.forEach { it.initConfig(config) }
     }
 
-    open fun updateSettings(settings: SkillSettings) {
-        if (settings.id == this.settings.id) {
-            this.settings.copyFrom(settings)
+    open fun updateConfig(config: SkillConfig) {
+        if (config.id == this.config.id) {
+            this.config.copyFrom(config)
         }
     }
 
-    fun registerInitializers(vararg initializers: SettingsInitializer) {
+    fun registerInitializers(vararg initializers: ConfigInitializer) {
         this.initializers.addAll(initializers)
     }
 
@@ -105,40 +105,6 @@ abstract class Skill(val settings: SkillSettings) : SkillTrigger, SettingsInitia
             }
         }
 
-    protected fun addParameter(
-        name: String,
-        baseValue: Number,
-        enhancementId: String,
-        value: Number,
-        operation: EnhancementOperation,
-        maxLevel: Int,
-        descArg: (value: Double) -> Any = ArgFormatter.FLOAT
-    ) {
-        val formatter = descArg as? ArgFormatter
-        this.settings.addParameter(
-            name, baseValue, enhancementId, value.toDouble(), operation, maxLevel, formatter, false
-        )
-        if (formatter == null) {
-            this.addEnhancementDescArg(enhancementId, descArg)
-        }
-    }
-
-    protected fun addEnhancement(
-        id: String,
-        value: Number,
-        operation: EnhancementOperation,
-        maxLevel: Int,
-        descArg: (value: Double) -> Any = ArgFormatter.FLOAT
-    ) {
-        val formatter = descArg as? ArgFormatter
-        this.settings.addEnhancement(
-            id, value.toDouble(), operation, maxLevel, formatter, false
-        )
-        if (formatter == null) {
-            this.addEnhancementDescArg(id, descArg)
-        }
-    }
-
     fun addEnhancementDescArg(id: String, arg: (value: Double) -> Any) {
         this.enhancementDescArgs[id] = arg
     }
@@ -150,19 +116,6 @@ abstract class Skill(val settings: SkillSettings) : SkillTrigger, SettingsInitia
     fun hasEnhancement(id: String): Boolean = enhancements.any { it.id == id }
 
     abstract fun use(user: ServerPlayerEntity): UseResult
-
-    open fun PlayerEntity.playSoundFromParam(name: String, default: SoundEvent?, exceptSelf: Boolean = false) {
-        getSoundEventParam(name, default)?.let {
-            world.playSound(
-                if (exceptSelf) this else null,
-                blockPos,
-                it,
-                SoundCategory.PLAYERS,
-                random.nextFloat() * 0.2f + 0.9f,
-                random.nextFloat() * 0.2f + 0.9f
-            )
-        }
-    }
 
     fun tryUse(player: ServerPlayerEntity, keyState: UseSkillC2SRequest.KeyState) {
         if (disabled) return
@@ -231,9 +184,8 @@ abstract class Skill(val settings: SkillSettings) : SkillTrigger, SettingsInitia
             val arg = (enhancement.descArg ?: enhancementDescArgs[enhancement.id])?.invoke(enhancement.getValue(level))
             (if (arg != null) Text.translatable(enhancement.description, arg)
             else Text.translatable(enhancement.description)).formatted(Formatting.BLUE).run {
-                if (!it.value.activated) {
-                    formatted(Formatting.STRIKETHROUGH)
-                } else this
+                if (!it.value.activated) formatted(Formatting.STRIKETHROUGH)
+                else this
             }
         }
 
@@ -332,20 +284,22 @@ abstract class Skill(val settings: SkillSettings) : SkillTrigger, SettingsInitia
         name: String,
         defaultTime: Int,
         enhancementId: String = name
-    ): EnhancedParamBuilder<Int, IntParamKey, NumericParamBuilder<Int, IntParamKey>> = param(name, defaultTime * 20)
+    ): EnhancedParamBuilder<Int, IntParamKey, NumericParamBuilder<Int, IntParamKey>> = param(name, defaultTime)
         .min(0)
-        .enhance(enhancementId, MULTIPLY_TOTAL)
+        .enhance(enhancementId)
         .value(0.2)
+        .operation(MULTIPLY_TOTAL)
         .descArg(ArgFormatter.INT_PERCENT)
 
     protected fun paramChargeTime(
         name: String,
         defaultTime: Int,
         enhancementId: String = name
-    ): EnhancedParamBuilder<Int, IntParamKey, NumericParamBuilder<Int, IntParamKey>> = param(name, defaultTime * 20)
+    ): EnhancedParamBuilder<Int, IntParamKey, NumericParamBuilder<Int, IntParamKey>> = param(name, defaultTime)
         .min(0)
-        .enhance(enhancementId, MULTIPLY_TOTAL)
+        .enhance(enhancementId)
         .value(-0.16)
+        .operation(MULTIPLY_TOTAL)
         .descArg(ArgFormatter.INT_PERCENT)
         .genericText()
 
@@ -355,8 +309,9 @@ abstract class Skill(val settings: SkillSettings) : SkillTrigger, SettingsInitia
         enhancementId: String = "movement_penalty"
     ) = param(name, defaultValue)
         .range(0.0, 1.0)
-        .enhance(enhancementId, MULTIPLY_TOTAL)
+        .enhance(enhancementId)
         .value(-0.2)
+        .operation(MULTIPLY_TOTAL)
         .descArg(ArgFormatter.INT_PERCENT)
         .genericText()
 

@@ -1,13 +1,13 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.server.network.*
 
 class StaticInvisibilitySkill : PassiveSkill(
-    SkillSettings(
+    SkillConfig(
         id = "static_invisibility",
         rarity = SkillRarity.EPIC
     )
@@ -42,7 +42,6 @@ class StaticInvisibilitySkill : PassiveSkill(
 
     companion object {
 
-        // NBT Keys
-        private const val NBT_LAST_POSITION = "LastPosition"  // 上一次位置
+        private const val NBT_LAST_POSITION = "LastPosition"
     }
 }

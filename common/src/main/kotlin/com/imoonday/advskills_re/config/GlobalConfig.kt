@@ -23,7 +23,7 @@ class GlobalConfig {
     var endCityTreasureChestGenerationChance: Float = 0.25f
     var spawnBonusChestGenerationChance: Float = 1f
     var initialDrawTimes: Int = 5
-    val skillConfig: SkillConfig = SkillConfig().apply {
+    val serverConfig: ServerConfig = ServerConfig().apply {
         this.skillCooldownMultiplier = 1.0
         this.skillXpMultiplier = 1.0
         this.skillBlackList += "$MOD_ID:example ($MOD_ID can ignore)"
@@ -91,11 +91,11 @@ class GlobalConfig {
         putFloat("endCityTreasureChestGenerationChance", endCityTreasureChestGenerationChance)
         putFloat("spawnBonusChestGenerationChance", spawnBonusChestGenerationChance)
         putInt("initialDrawTimes", initialDrawTimes)
-        put("skillConfig", skillConfig.writeToNbt())
+        put("skillConfig", serverConfig.writeToNbt())
     }
 
     fun getSkillConfigNbt(): NbtCompound = NbtCompound().apply {
-        put("skillConfig", skillConfig.writeToNbt())
+        put("skillConfig", serverConfig.writeToNbt())
     }
 
     fun loadFromNbt(nbt: NbtCompound) {
@@ -128,7 +128,7 @@ class GlobalConfig {
             initialDrawTimes = nbt.getInt("initialDrawTimes")
         }
         if (nbt.contains("skillConfig")) {
-            skillConfig.loadFromNbt(nbt.getCompound("skillConfig"))
+            serverConfig.loadFromNbt(nbt.getCompound("skillConfig"))
         }
     }
 

@@ -45,9 +45,6 @@ fun id(name: String): Identifier = Identifier(MOD_ID, name)
 
 fun itemId(name: String): Identifier = id("textures/item/$name.png")
 
-val Box.volume: Double
-    get() = this.xLength * this.yLength * this.zLength
-
 fun Vec3d.toBlockPos(): BlockPos = BlockPos.ofFloored(this)
 
 fun String.toText(): MutableText = Text.literal(this)
@@ -216,3 +213,13 @@ val MinecraftServer.serverConfigPath: Path
         }
         return serverConfig
     }
+
+fun String.equalsOrMatches(s: String, prefix: String = "/", suffix: String = "/"): Boolean = try {
+    this == s
+        || s.length > prefix.length + suffix.length
+        && s.startsWith(prefix)
+        && s.endsWith(suffix)
+        && matches(s.removePrefix(prefix).removeSuffix(suffix).toRegex())
+} catch (e: Exception) {
+    false
+}

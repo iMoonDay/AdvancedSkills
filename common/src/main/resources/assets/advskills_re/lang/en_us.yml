@@ -295,7 +295,7 @@ advskills_re:
     self_healing:
       name: Self Healing
       description: Naturally regenerates 2 HP every 10 seconds, resetting time when injured
-      duration:
+      interval:
         name: Time Enhancement
         description: '%s Interval Duration'
     strong_physique:
@@ -425,7 +425,7 @@ advskills_re:
     self_repair:
       name: Self Repair
       description: Automatically repair your equipment, up to 50%
-      duration:
+      time:
         name: Time Enhancement
         description: '%s Interval Duration'
       threshold:
@@ -473,7 +473,7 @@ advskills_re:
       chance:
         name: Chance Enhancement
         description: '%s Success Probability'
-      effect:
+      duration:
         name: Duration Enhancement
         description: '%s Confine Duration'
     exclusive_mount:
@@ -880,7 +880,7 @@ advskills_re:
       count:
         name: Count Enhancement
         description: '%s Launch Count'
-      immune_effect:
+      self_immune:
         name: Immunity Enhancement
         description: Immune to Self Vulnerable
     death_archive:
@@ -987,6 +987,36 @@ advskills_re:
     enhanced: Enhanced
   rarityFilter:
     none: All
+  obtainingCondition:
+    playerLevel: 'Player Level ≥ %d'
+    skillLevel: 'Skill Level ≥ %d'
+    skillCycle: 'Skill Level Cycle ≥ %d times'
+    hasSkill: 'Has Skill: %s'
+    hasEnhancement:
+      normal: '%s gains %s'
+      withLevel: '%s gains %s (Level ≥ %d)'
+    worldDays: 'World Days ≥ %d days'
+    playerTag: 'Has Tag: %s'
+    hasItem:
+      normal: 'Has Item: %s'
+      withSlot: 'Has Item: %s (Slot: %d)'
+      withCount: 'Has Item: %s (Count ≥ %d)'
+      withCountAndSlot: 'Has Item: %s (Count ≥ %d, Slot: %d)'
+    hasNbt:
+      normal: 'Has NBT: %s'
+      withValue: 'NBT %s: %s'
+    dimension: 'In Dimension: %s'
+    biome: 'In Biome: %s'
+    gameRule: 'Game Rule %s: %s'
+    chunk: 'In Chunk: %d, %d'
+    blockPos: 'Position between %d, %d, %d and %d, %d, %d'
+    team: 'In Team: %s'
+    permission: 'Has Permission: %s'
+    skillAmount: 'Skill Count: %d'
+    playerName: 'Player Name: %s'
+    scoreboard:
+      value: 'Scoreboard %s: %d'
+      range: 'Scoreboard %s between %d and %d'
   screen:
     gallery:
       title: Skill Atlas
@@ -997,6 +1027,7 @@ advskills_re:
         cooldown: 'Cooldown: %s'
         cooldown_with_default: 'Cooldown: %s (default: %s)'
         rarity: 'Rarity: %s'
+        conditions: 'Conditions: %s'
         enhancements: 'Enhancements: %s'
       suggestion: Have a new skill suggestion? Click to go to github to submit an issue or PR!
     list:
@@ -1082,7 +1113,7 @@ advskills_re:
       skillCooldownMultiplier: Skill Cooldown Multiplier
       skillXpMultiplier: Skill Xp Multiplier
       skillBlackList: Skill Black List
-      skillSettingsLocation: 'Global config path: ./config/advskills_re/skills'
+      skillConfigLocation: 'Global config path: ./config/advskills_re/skills'
       skillParameter:
         cooldown: Cooldown (Tick)
         rarity: Rarity

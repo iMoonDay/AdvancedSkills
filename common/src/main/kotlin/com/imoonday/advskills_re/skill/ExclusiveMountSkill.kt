@@ -3,19 +3,21 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.server.network.*
 import net.minecraft.sound.*
 
 class ExclusiveMountSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "exclusive_mount",
         types = listOf(SkillType.SUMMON),
         cooldown = 60,
         rarity = SkillRarity.EPIC
     )
 ) {
+
+    private val mountSound = param("mount_sound", SoundEvents.ENTITY_HORSE_SADDLE).build()
 
     override fun use(user: ServerPlayerEntity): UseResult {
         if (!user.isOnGround && !user.isTouchingWater || user.hasVehicle()) {
@@ -39,16 +41,12 @@ class ExclusiveMountSkill : Skill(
             user.world.spawnEntity(newHorse)
             newHorse.putPlayerOnBack(user)
             user.startCooling()
-            return UseResult.consume(sound = DEFAULT_MOUNT_SOUND)
+            return UseResult.consume(sound = mountSound.getOrNull())
         } else return UseResult.fail(message("unsupportedPlace"))
     }
 
     companion object {
 
-        // NBT Keys
         const val NBT_HORSE_UUID = "HorseUuid"  // 坐骑UUID
-
-        // Default Values
-        private val DEFAULT_MOUNT_SOUND = SoundEvents.ENTITY_HORSE_SADDLE  // 坐骑音效
     }
 }

@@ -2,12 +2,12 @@ package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import net.minecraft.entity.attribute.*
 import net.minecraft.entity.player.*
 
 class AgilitySkill : PassiveSkill(
-    SkillSettings(
+    SkillConfig(
         id = "agility",
         rarity = SkillRarity.RARE
     ), customToggles = true
@@ -15,8 +15,9 @@ class AgilitySkill : PassiveSkill(
 
     private val speedBoost = param("movement_speed_boost", 0.2)
         .min(0.0)
-        .enhance("speed", EnhancementOperation.ADDITION)
+        .enhance("speed")
         .value(0.04)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.INT_PERCENT)
         .build()
 

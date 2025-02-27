@@ -1,10 +1,9 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -15,29 +14,15 @@ import net.minecraft.util.math.*
 
 //TODO 服务器跨维度传送坐标异常?
 class ReturnSkill : LongPressSkill(
-    SkillSettings(
+    SkillConfig(
         id = "return",
         types = listOf(SkillType.UTILITY, SkillType.MOVEMENT),
-        cooldown = 0,
         rarity = SkillRarity.SUPERB
     )
 ), UsingRenderTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_RETURN_SOUND, DEFAULT_RETURN_SOUND)
-            .addParameter(
-                name = PARAM_CHARGE_DURATION,
-                baseValue = DEFAULT_CHARGE_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = -0.16,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT,
-                genericText = true
-            )
-    }
+    private val returnSound = param("return_sound", ModSounds.RETURN.get()).build()
+    private val chargeTime = paramChargeTime("charge_time", 5 * 20).build()
 
     override fun onPress(player: ServerPlayerEntity): UseResult {
         player.startUsing {
@@ -101,8 +86,7 @@ class ReturnSkill : LongPressSkill(
         }
     }
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_CHARGE_DURATION, player, DEFAULT_CHARGE_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = chargeTime.get(player)
 
     override fun onRelease(player: ServerPlayerEntity, pressedTime: Int): UseResult {
         player.stopUsing()
@@ -110,7 +94,8 @@ class ReturnSkill : LongPressSkill(
             return UseResult.fail(failedMessage)
         }
         val (spawnAngle, world, targetPos) = getTeleportInfo(player)
-        player.playSoundFromParam(PARAM_RETURN_SOUND, DEFAULT_RETURN_SOUND.get())
+        returnSound.playSoundAt(player.world, player.blockPos, player)
+        returnSound.playSoundToClient(player)
         player.teleport(
             world, targetPos.x, targetPos.y, targetPos.z,
             emptySet(),
@@ -129,19 +114,5 @@ class ReturnSkill : LongPressSkill(
         val teleportPos =
             PlayerEntity.findRespawnPosition(world, pos, spawnAngle, false, true).orElse(pos.toCenterPos())
         return Triple(spawnAngle, world, teleportPos)
-    }
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_CHARGE_DURATION = 5 * 20
-        private val DEFAULT_RETURN_SOUND = ModSounds.RETURN
-
-        // Parameter Names
-        private const val PARAM_RETURN_SOUND = "return_sound"  // 返回音效
-        private const val PARAM_CHARGE_DURATION = "charge_duration"  // 蓄力时间
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "charge_time"  // 对应持续时间
     }
 }

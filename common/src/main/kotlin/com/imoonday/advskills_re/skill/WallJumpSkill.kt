@@ -4,8 +4,8 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.mixin.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -15,28 +15,20 @@ import net.minecraft.server.network.*
 import net.minecraft.util.math.*
 
 class WallJumpSkill : PassiveSkill(
-    SkillSettings(
+    SkillConfig(
         id = "wall_jump",
         types = listOf(SkillType.MOVEMENT),
-        cooldown = 0,
         rarity = SkillRarity.SUPERB
     )
 ), AutoTrigger, SendPlayerDataTrigger, UsingProgressTrigger, FallTrigger, StopTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_JUMP_SOUND, DEFAULT_JUMP_SOUND)
-            .addParameter(
-                name = PARAM_JUMP_FORCE,
-                baseValue = DEFAULT_JUMP_FORCE,
-                enhancementId = ENHANCEMENT_FORCE,
-                value = 0.1,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            )
-    }
+    private val jumpSound = param("jump_sound", ModSounds.DASH.get()).build()
+    private val jumpForce = param("jump_force", 1.0)
+        .enhance("force")
+        .value(0.1)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
 
     override fun shouldStart(player: ServerPlayerEntity): Boolean =
         player.getPersistentData().getBoolean(NBT_JUMP_TRIGGERED)
@@ -63,8 +55,8 @@ class WallJumpSkill : PassiveSkill(
             val world = player.world
             val colliding = (!world.getBlockState(pos).isAir || !world.getBlockState(pos.down()).isAir)
             if (colliding) {
+                jumpSound.playSoundAt(world, player.blockPos)
                 jump(player)
-                player.playSoundFromParam(PARAM_JUMP_SOUND, DEFAULT_JUMP_SOUND.get())
                 val data = player.getPersistentData()
                 data.remove(NBT_JUMP_TRIGGERED)
                 data.putBoolean(NBT_WALL_JUMPED, true)
@@ -78,7 +70,7 @@ class WallJumpSkill : PassiveSkill(
     private fun jump(player: PlayerEntity) {
         player.isSprinting = false
         player.jump()
-        val jumpForce = getDoubleParam(PARAM_JUMP_FORCE, player, DEFAULT_JUMP_FORCE)
+        val jumpForce = jumpForce.get(player)
         player.velocity -= Vec3d.of(player.horizontalFacing.vector) * 0.25 * jumpForce
         player.abilities.flying = false
     }
@@ -118,19 +110,7 @@ class WallJumpSkill : PassiveSkill(
 
     companion object {
 
-        // Default Values
-        private const val DEFAULT_JUMP_FORCE = 1.0
-        private val DEFAULT_JUMP_SOUND = ModSounds.DASH
-
-        // Parameter Names
-        private const val PARAM_JUMP_SOUND = "jump_sound"  // 跳跃音效
-        private const val PARAM_JUMP_FORCE = "jump_force"  // 跳跃力度
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_FORCE = "force"  // 对应力度
-
-        // NBT Keys
-        private const val NBT_JUMP_TRIGGERED = "JumpTriggered"  // 跳跃触发
-        private const val NBT_WALL_JUMPED = "WallJumped"  // 墙跳完成
+        private const val NBT_JUMP_TRIGGERED = "JumpTriggered"
+        private const val NBT_WALL_JUMPED = "WallJumped"
     }
 }

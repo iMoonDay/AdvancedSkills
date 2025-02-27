@@ -1,5 +1,6 @@
 package com.imoonday.advskills_re.component
 
+import com.imoonday.advskills_re.skill.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.nbt.*
 
@@ -48,6 +49,31 @@ data class SkillData(
         } else if (usedTime != 0) {
             usedTime = 0
         }
+    }
+
+    fun correctFrom(skill: Skill): Int {
+        var corrected = 0
+
+        val iterator = enhancements.entries.iterator()
+        while (iterator.hasNext()) {
+            val (id, data) = iterator.next()
+            val enhancement = skill.getEnhancement(id)
+            if (enhancement == null) {
+                iterator.remove()
+                corrected++
+            } else {
+                val maxLevel = enhancement.maxLevel
+                if (data.maxLevel > maxLevel) {
+                    corrected += data.maxLevel - maxLevel
+                    data.maxLevel = maxLevel
+                    if (data.currentLevel > maxLevel) {
+                        data.currentLevel = maxLevel
+                    }
+                }
+            }
+        }
+
+        return corrected
     }
 
     companion object {

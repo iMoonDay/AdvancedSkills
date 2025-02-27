@@ -1,5 +1,6 @@
 package com.imoonday.advskills_re.client.screen
 
+import com.imoonday.advskills_re.client.*
 import com.imoonday.advskills_re.client.render.*
 import com.imoonday.advskills_re.client.render.skill.*
 import com.imoonday.advskills_re.client.screen.component.*
@@ -210,10 +211,40 @@ class SkillGalleryScreen(
                 false
             )
 
+            val developmentMode = ClientConfig.get().developmentMode
+            if (developmentMode) {
+                val conditions = skill.config.conditions
+                if (conditions.isNotEmpty()) {
+                    val conditionText =
+                        translate("screen.gallery.info.conditions", conditions.joinToString())
+                    textRenderer.wrapLines(conditionText, width - 15).forEach {
+                        yOffset += textRenderer.fontHeight + gap
+                        context.drawText(
+                            textRenderer,
+                            it,
+                            xOffset,
+                            yOffset,
+                            11141120,
+                            false
+                        )
+                    }
+                }
+            }
+
             val enhancements = skill.availableEnhancements
             if (enhancements.isNotEmpty()) {
                 val enhancementText = translate(
-                    "screen.gallery.info.enhancements", enhancements.joinToString(" ") { it.name.string }
+                    "screen.gallery.info.enhancements", enhancements.toText(formatter = { enhancement ->
+                        val conditions = enhancement.conditions
+                        if (developmentMode && conditions.isNotEmpty()) {
+                            val conditionText =
+                                translate("screen.gallery.info.conditions", conditions.joinToString()).string
+                            enhancement.name.copy()
+                                .append("(")
+                                .append(conditionText.toText().formatted(Formatting.DARK_RED))
+                                .append(")")
+                        } else enhancement.name
+                    })
                 )
                 textRenderer.wrapLines(enhancementText, width - 15).forEach {
                     yOffset += textRenderer.fontHeight + gap

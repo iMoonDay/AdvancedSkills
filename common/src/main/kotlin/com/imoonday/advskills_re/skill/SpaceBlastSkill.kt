@@ -2,8 +2,8 @@ package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
@@ -20,7 +20,7 @@ import net.minecraft.util.math.*
 import net.minecraft.world.*
 
 class SpaceBlastSkill : LongPressSkill(
-    SkillSettings(
+    SkillConfig(
         id = "space_blast",
         types = listOf(SkillType.DESTRUCTION, SkillType.ATTACK),
         cooldown = 60,
@@ -28,58 +28,35 @@ class SpaceBlastSkill : LongPressSkill(
     )
 ), AttributeTrigger, WorldRendererTrigger, GlowingTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(
-                name = PARAM_CHARGE_DURATION,
-                baseValue = DEFAULT_CHARGE_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = -0.16,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT,
-                genericText = true
-            ).addParameter(
-                name = PARAM_BLAST_RANGE,
-                baseValue = DEFAULT_BLAST_RANGE,
-                enhancementId = ENHANCEMENT_RANGE,
-                value = 1.0,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT
-            ).addParameter(
-                name = PARAM_TARGET_DISTANCE,
-                baseValue = DEFAULT_TARGET_DISTANCE,
-                enhancementId = ENHANCEMENT_DISTANCE,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_BLAST_DAMAGE,
-                baseValue = DEFAULT_BLAST_DAMAGE,
-                enhancementId = ENHANCEMENT_DAMAGE,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_MOVEMENT_PENALTY,
-                baseValue = DEFAULT_MOVEMENT_PENALTY,
-                enhancementId = ENHANCEMENT_PENALTY,
-                value = -0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            )
-    }
+    private val chargeTime = paramChargeTime("charge_time", 5 * 20).build()
+    private val blastRange = param("blast_range", 4)
+        .min(0)
+        .enhance("range")
+        .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.INT)
+        .build()
+    private val maxDistance = param("max_distance", 64.0)
+        .min(0.0)
+        .enhance("distance")
+        .value(0.2)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
+    private val blastDamage = param("blast_damage", 15.0f)
+        .min(0.0f)
+        .enhance("damage")
+        .value(0.2)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
+    private val movementPenalty = paramMovementPenalty("movement_penalty", 0.4).build()
 
     override fun getAttributes(player: PlayerEntity): Map<EntityAttribute, EntityAttributeModifier> = mapOf(
         EntityAttributes.GENERIC_MOVEMENT_SPEED to EntityAttributeModifier(
             createUuid("Space Blast Charging"),
             "Space Blast Charging",
-            -getDoubleParam(PARAM_MOVEMENT_PENALTY, player, DEFAULT_MOVEMENT_PENALTY),
+            -movementPenalty.get(player),
             EntityAttributeModifier.Operation.MULTIPLY_TOTAL
         )
     )
@@ -87,7 +64,7 @@ class SpaceBlastSkill : LongPressSkill(
     override fun onRelease(player: ServerPlayerEntity, pressedTime: Int): UseResult {
         val world = player.world
         val center = getTargetCenter(player)
-        val damage = getDamage(player)
+        val damage = blastDamage.get(player)
 
         player.world.playSound(null, center, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS)
 
@@ -120,29 +97,21 @@ class SpaceBlastSkill : LongPressSkill(
 
     override fun alwaysKeepCharging(player: PlayerEntity): Boolean = true
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_CHARGE_DURATION, player, DEFAULT_CHARGE_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = chargeTime.get(player)
 
     override fun isGlowing(entity: Entity, clientPlayer: PlayerEntity): Boolean =
         clientPlayer.isUsing() && entity !== clientPlayer && getEntityStream<Entity>(clientPlayer).contains(entity)
 
     fun getTargetCenter(player: PlayerEntity): BlockPos =
         player.raycastBlock(
-            getMaxDistance(player) * getProgress(player),
+            maxDistance.get(player) * getProgress(player),
             RaycastContext.ShapeType.OUTLINE
         ).pos.toBlockPos()
 
-    fun getAreaRange(player: PlayerEntity): Int =
-        getIntParam(PARAM_BLAST_RANGE, player, DEFAULT_BLAST_RANGE)
-
-    fun getMaxDistance(player: PlayerEntity): Double =
-        getDoubleParam(PARAM_TARGET_DISTANCE, player, DEFAULT_TARGET_DISTANCE)
+    fun getAreaRange(player: PlayerEntity): Int = blastRange.get(player)
 
     fun getArea(player: PlayerEntity): BlockBox =
         BlockBox(getTargetCenter(player)).expand(getAreaRange(player))
-
-    fun getDamage(player: PlayerEntity): Float =
-        getFloatParam(PARAM_BLAST_DAMAGE, player, DEFAULT_BLAST_DAMAGE)
 
     fun forEachBlock(player: PlayerEntity, filter: (BlockPos) -> Boolean = { true }, action: (BlockPos) -> Unit) {
         val area = getArea(player)
@@ -177,29 +146,5 @@ class SpaceBlastSkill : LongPressSkill(
         val world = player.world
         return world.getNonSpectatingEntities(T::class.java, Box.from(area))
             .filter { it !== player && it.squaredDistanceTo(center.toCenterPos()) <= range * range && filter(it) }
-    }
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_CHARGE_DURATION = 5 * 20
-        private const val DEFAULT_BLAST_RANGE = 4
-        private const val DEFAULT_TARGET_DISTANCE = 64.0
-        private const val DEFAULT_BLAST_DAMAGE = 15.0f
-        private const val DEFAULT_MOVEMENT_PENALTY = 0.4
-
-        // Parameter Names
-        private const val PARAM_CHARGE_DURATION = "charge_duration"  // 蓄力时间
-        private const val PARAM_BLAST_RANGE = "blast_range"  // 爆炸范围
-        private const val PARAM_TARGET_DISTANCE = "target_distance"  // 目标距离
-        private const val PARAM_BLAST_DAMAGE = "blast_damage"  // 爆炸伤害
-        private const val PARAM_MOVEMENT_PENALTY = "movement_penalty"  // 移动减速
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "charge_time"  // 对应持续时间
-        private const val ENHANCEMENT_RANGE = "range"  // 对应范围
-        private const val ENHANCEMENT_DISTANCE = "distance"  // 对应距离
-        private const val ENHANCEMENT_DAMAGE = "damage"  // 对应伤害
-        private const val ENHANCEMENT_PENALTY = "penalty"  // 对应减速
     }
 }

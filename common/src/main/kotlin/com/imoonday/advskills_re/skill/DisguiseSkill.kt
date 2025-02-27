@@ -1,9 +1,8 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -13,7 +12,7 @@ import net.minecraft.server.network.*
 import net.minecraft.util.math.*
 
 class DisguiseSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "disguise",
         types = listOf(SkillType.UTILITY),
         cooldown = 20,
@@ -21,23 +20,11 @@ class DisguiseSkill : Skill(
     )
 ), DisguiseTrigger, UseInterruptTrigger, AutoStopTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings.addParameter(
-            name = PARAM_DISGUISE_DURATION,
-            baseValue = DEFAULT_DISGUISE_DURATION,
-            enhancementId = ENHANCEMENT_DURATION,
-            value = 0.2,
-            operation = EnhancementOperation.MULTIPLY_TOTAL,
-            maxLevel = 5,
-            descArg = ArgFormatter.INT_PERCENT
-        )
-    }
+    private val disguiseDuration = paramDuration("disguise_duration", 30 * 20, "duration").build()
 
     override fun use(user: ServerPlayerEntity): UseResult = UseResult.toggleUsing(user, this)
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_DISGUISE_DURATION, player, DEFAULT_DISGUISE_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = disguiseDuration.get(player)
 
     override fun onStop(player: ServerPlayerEntity) {
         super.onStop(player)
@@ -62,17 +49,5 @@ class DisguiseSkill : Skill(
         }
         if (world.isAir(pos) || world.getBlockState(pos).block is FluidBlock) return null
         return pos
-    }
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_DISGUISE_DURATION = 30 * 20
-
-        // Parameter Names
-        private const val PARAM_DISGUISE_DURATION = "disguise_duration"  // 伪装时长
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应伪装时长
     }
 }

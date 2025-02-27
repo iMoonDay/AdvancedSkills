@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.component.enhancement
 
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.condition.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.nbt.*
 import net.minecraft.text.*
@@ -14,6 +15,7 @@ sealed class Enhancement {
     abstract val maxLevel: Int
     abstract val operation: EnhancementOperation
     abstract val weight: Weight
+    abstract val conditions: ConditionGroup
 
     open fun getValue(level: Int): Double = 0.0
 
@@ -33,6 +35,7 @@ sealed class Enhancement {
         putInt("maxLevel", maxLevel)
         putInt("operation", operation.ordinal)
         put("weight", weight.toNbt())
+        put("conditions", conditions.toNbt())
     }
 
     companion object {
@@ -46,22 +49,23 @@ sealed class Enhancement {
             val maxLevel = nbt.getInt("maxLevel")
             val operation = EnhancementOperation.entries.getOrElse(nbt.getInt("operation")) { return null }
             val weight = Weight.fromNbt(nbt.getCompound("weight")) ?: Weight.Fixed(0)
+            val conditions = ConditionGroup.fromNbt(nbt.getList("conditions", NbtElement.LIST_TYPE.toInt()))
 
             return when (operation) {
-                EnhancementOperation.NONE -> LevelLessEnhancement(id, name, description, weight)
+                EnhancementOperation.NONE -> LevelLessEnhancement(id, name, description, weight, conditions)
                 EnhancementOperation.ADDITION -> {
                     val valuePerLvl = nbt.getDouble("valuePerLvl")
-                    IncrementEnhancement(id, name, description, valuePerLvl, maxLevel, weight, descArg)
+                    IncrementEnhancement(id, name, description, valuePerLvl, maxLevel, weight, descArg, conditions)
                 }
 
                 EnhancementOperation.MULTIPLY_BASE -> {
                     val valuePerLvl = nbt.getDouble("valuePerLvl")
-                    MultiplyBaseEnhancement(id, name, description, valuePerLvl, maxLevel, weight, descArg)
+                    MultiplyBaseEnhancement(id, name, description, valuePerLvl, maxLevel, weight, descArg, conditions)
                 }
 
                 EnhancementOperation.MULTIPLY_TOTAL -> {
                     val valuePerLvl = nbt.getDouble("valuePerLvl")
-                    MultiplyTotalEnhancement(id, name, description, valuePerLvl, maxLevel, weight, descArg)
+                    MultiplyTotalEnhancement(id, name, description, valuePerLvl, maxLevel, weight, descArg, conditions)
                 }
             }
         }

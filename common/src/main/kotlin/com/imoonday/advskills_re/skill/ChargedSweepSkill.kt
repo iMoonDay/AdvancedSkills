@@ -3,7 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -17,7 +17,7 @@ import net.minecraft.util.*
 import kotlin.math.*
 
 class ChargedSweepSkill : LongPressSkill(
-    SkillSettings(
+    SkillConfig(
         id = "charged_sweep",
         types = listOf(SkillType.ATTACK),
         cooldown = 9,
@@ -32,13 +32,15 @@ class ChargedSweepSkill : LongPressSkill(
     private val chargeTime = paramChargeTime("charge_time", 3 * 20).build()
     private val movementPenalty = paramMovementPenalty("movement_penalty", 0.8).build()
     private val sweepRange = param("sweep_range", 5.0)
-        .enhance("range", EnhancementOperation.ADDITION)
+        .enhance("range")
         .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.FLOAT)
         .build()
     private val damageBoost = param("damage_boost", 1.0f)
-        .enhance("damage", EnhancementOperation.MULTIPLY_TOTAL)
+        .enhance("damage")
         .value(0.2)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
         .descArg(ArgFormatter.INT_PERCENT)
         .genericText()
         .build()
@@ -82,7 +84,7 @@ class ChargedSweepSkill : LongPressSkill(
         }
         player.swingHand(Hand.MAIN_HAND, true)
         player.spawnSweepAttackParticles()
-        sweepSound.playSoundFromEntity(null, player)
+        sweepSound.playSoundFromEntity(player)
         player.startCooling(pressedTime * 3)
         if (damageItem.get(player)) {
             stack.damage(1, player) { it.sendEquipmentBreakStatus(EquipmentSlot.MAINHAND) }

@@ -4,7 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -17,7 +17,7 @@ import net.minecraft.util.*
 import net.minecraft.util.hit.*
 
 class BloodSealSkill : LongPressSkill(
-    SkillSettings(
+    SkillConfig(
         id = "blood_seal",
         types = listOf(SkillType.ENHANCEMENT),
         cooldown = 45,
@@ -28,15 +28,17 @@ class BloodSealSkill : LongPressSkill(
     private val chargeTime = paramChargeTime("charge_time", 5 * 20).build()
     private val movementPenalty = paramMovementPenalty("movement_penalty", 0.25).build()
     private val damage = param("damage", 3f)
-        .enhance("damage", EnhancementOperation.MULTIPLY_TOTAL)
+        .enhance("damage")
         .value(0.2)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
         .descArg(ArgFormatter.INT_PERCENT)
         .genericText()
         .build()
     private val attackDistance = param("attack_range", 5.0)
         .min(0.0)
-        .enhance("distance", EnhancementOperation.ADDITION)
+        .enhance("distance")
         .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.FLOAT)
         .build()
     private val effectDuration = paramDuration("effect_duration", 7 * 20, "duration").build()

@@ -1,17 +1,15 @@
 package com.imoonday.advskills_re.skill
 
-import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.server.network.*
 import net.minecraft.text.*
 
-object EmptySkill : Skill(
-    SkillSettings(
+class EmptySkill : Skill(
+    SkillConfig(
         id = id("empty"),
         name = translateSkill("empty", "name"),
         description = Text.empty(),
-        rarity = SkillRarity.UNKNOWN,
         disabled = true,
     )
 ) {
@@ -20,5 +18,11 @@ object EmptySkill : Skill(
 
     override fun getItemTooltips(displayName: Boolean, displayId: Boolean): MutableList<Text> = mutableListOf()
 
-    override fun updateSettings(settings: SkillSettings) = Unit
+    override fun updateConfig(config: SkillConfig) = Unit
+
+    companion object {
+
+        @JvmStatic
+        val INSTANCE by lazy { EmptySkill() }
+    }
 }

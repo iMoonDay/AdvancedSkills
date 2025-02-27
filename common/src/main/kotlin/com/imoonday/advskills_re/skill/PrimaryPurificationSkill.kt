@@ -1,10 +1,9 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.effect.*
 import net.minecraft.network.packet.s2c.play.*
@@ -14,7 +13,7 @@ import net.minecraft.text.*
 import kotlin.math.*
 
 class PrimaryPurificationSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "primary_purification",
         types = listOf(SkillType.RESTORATION),
         cooldown = 30,
@@ -22,27 +21,15 @@ class PrimaryPurificationSkill : Skill(
     )
 ) {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_PURIFY_SOUND, DEFAULT_PURIFY_SOUND)
-            .addParameter(
-                name = PARAM_PURIFY_DURATION,
-                baseValue = DEFAULT_PURIFY_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            )
-    }
+    private val purifySound = param("purify_sound", ModSounds.PURIFY.get()).build()
+    private val purifyDuration = paramDuration("purify_duration", 15 * 20, "duration").build()
 
     override fun use(user: ServerPlayerEntity): UseResult = user.statusEffects
         .filter { it.effectType.category == StatusEffectCategory.HARMFUL }
         .randomOrNull()
         ?.let { effect ->
             val originalDuration = effect.duration
-            val maxDuration = getIntParam(PARAM_PURIFY_DURATION, user, DEFAULT_PURIFY_DURATION).toDouble()
+            val maxDuration = purifyDuration.get(user).toDouble()
             effect.setDuration(effect.mapDuration { (it - min(it * 0.2, maxDuration)).toInt() })
             user.sendPacket(EntityStatusEffectS2CPacket(user.id, effect))
 
@@ -58,21 +45,7 @@ class PrimaryPurificationSkill : Skill(
                     Text.translatable(effect.translationKey),
                     reducedSeconds
                 ),
-                getSoundEventParam(PARAM_PURIFY_SOUND, DEFAULT_PURIFY_SOUND.get())
+                purifySound.getOrNull()
             )
         } ?: UseResult.fail(failedMessage)
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_PURIFY_DURATION = 15 * 20
-        private val DEFAULT_PURIFY_SOUND = ModSounds.PURIFY
-
-        // Parameter Names
-        private const val PARAM_PURIFY_SOUND = "purify_sound"  // 净化音效
-        private const val PARAM_PURIFY_DURATION = "purify_duration"  // 净化持续时间
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应持续时间
-    }
 }

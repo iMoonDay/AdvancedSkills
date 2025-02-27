@@ -1,9 +1,8 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -14,7 +13,7 @@ import net.minecraft.server.network.*
 import net.minecraft.sound.*
 
 class LiquidShieldSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "liquid_shield",
         types = listOf(SkillType.ENHANCEMENT),
         cooldown = 60,
@@ -22,24 +21,13 @@ class LiquidShieldSkill : Skill(
     )
 ), TickTrigger, AutoStopTrigger, FluidMovementTrigger, BreatheInWaterTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_SHIELD_SOUND, DEFAULT_SHIELD_SOUND)
-            .addParameter(
-                name = PARAM_SHIELD_DURATION,
-                baseValue = DEFAULT_SHIELD_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT,
-                genericText = true
-            )
-    }
+    private val activationSound = param("activation_sound", SoundEvents.BLOCK_WATER_AMBIENT).build()
+    private val duration = paramDuration("duration", 15 * 20)
+        .genericText()
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult = UseResult.toggleUsing(user, this) {
-        user.playSoundFromParam(PARAM_SHIELD_SOUND, DEFAULT_SHIELD_SOUND)
+        activationSound.playSoundFromEntity(user)
     }
 
     override fun clientTick(player: PlayerEntity, usedTime: Int) {
@@ -68,25 +56,10 @@ class LiquidShieldSkill : Skill(
 
     override fun canBreatheInWater(player: PlayerEntity): Boolean = player.isUsing()
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_SHIELD_DURATION, player, DEFAULT_SHIELD_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = duration.get(player)
 
     override fun onStop(player: ServerPlayerEntity) {
         super.onStop(player)
         player.startCooling()
-    }
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_SHIELD_DURATION = 15 * 20
-        private val DEFAULT_SHIELD_SOUND = SoundEvents.BLOCK_WATER_AMBIENT
-
-        // Parameter Names
-        private const val PARAM_SHIELD_SOUND = "shield_sound"  // 护盾音效
-        private const val PARAM_SHIELD_DURATION = "shield_duration"  // 护盾持续时间
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应持续时间
     }
 }

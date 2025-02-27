@@ -5,6 +5,7 @@ import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.*
 import com.imoonday.advskills_re.util.*
 import com.mojang.logging.*
+import net.minecraft.entity.player.*
 import net.minecraft.nbt.*
 import org.slf4j.*
 
@@ -177,6 +178,14 @@ class SkillContainer(
             }
         })
         put("slots", slots.values.map { it.toNbt() }.toNbtCompoundList())
+    }
+
+    fun correct(player: PlayerEntity? = null) {
+        val corrected = skills.map { (skill, skillData) -> skillData.correctFrom(skill) }.sum()
+        if (corrected > 0 && player != null) {
+            player.choiceData.count += corrected
+            player.choiceData.refreshableCount += corrected
+        }
     }
 
     companion object {

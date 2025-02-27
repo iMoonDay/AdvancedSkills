@@ -3,8 +3,8 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -16,7 +16,7 @@ import net.minecraft.util.math.*
 import kotlin.math.*
 
 class WindBladeSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "wind_blade",
         types = listOf(SkillType.ENHANCEMENT),
         cooldown = 10,
@@ -24,36 +24,27 @@ class WindBladeSkill : Skill(
     )
 ), PostAttackTrigger, PersistentTrigger, DeathTrigger, UsingRenderTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(
-                name = PARAM_TORNADO_SPEED,
-                baseValue = DEFAULT_TORNADO_SPEED,
-                enhancementId = ENHANCEMENT_SPEED,
-                value = 0.05,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_TORNADO_COUNT,
-                baseValue = DEFAULT_TORNADO_COUNT,
-                enhancementId = ENHANCEMENT_COUNT,
-                value = 1.0,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT
-            )
-    }
+    private val tornadoSpeed = param("tornado_speed", 0.25)
+        .enhance("speed")
+        .value(0.05)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
+    private val tornadoCount = param("extra_tornado_count", 0)
+        .min(0)
+        .enhance("count")
+        .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.INT)
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult = UseResult.startUsing(user, this)
 
     override fun postSweepAttack(player: PlayerEntity, target: LivingEntity) {
         super.postSweepAttack(player, target)
         if (!player.isUsing() || player.world.isClient) return
-        val tornadoSpeed =
-            player.horizontalRotationVector * getDoubleParam(PARAM_TORNADO_SPEED, player, DEFAULT_TORNADO_SPEED)
-        val extraTornados = getIntParam(PARAM_TORNADO_COUNT, player, DEFAULT_TORNADO_COUNT)
+        val tornadoSpeed = player.horizontalRotationVector * tornadoSpeed.get(player)
+        val extraTornados = tornadoCount.get(player)
         spawnTornado(player, tornadoSpeed, target)
         calculateRadians(extraTornados).forEach {
             spawnTornado(player, tornadoSpeed.rotateY(-it.toFloat()), target)
@@ -103,17 +94,6 @@ class WindBladeSkill : Skill(
 
     companion object {
 
-        // Default Values
-        private const val DEFAULT_TORNADO_SPEED = 0.25
-        private const val DEFAULT_TORNADO_COUNT = 0
-        private const val SPREAD_ANGLE = 45.0  // 扩散角度
-
-        // Parameter Names
-        private const val PARAM_TORNADO_SPEED = "tornado_speed"  // 龙卷风速度
-        private const val PARAM_TORNADO_COUNT = "tornado_count"  // 龙卷风数量
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_SPEED = "speed"  // 对应速度
-        private const val ENHANCEMENT_COUNT = "count"  // 对应数量
+        private const val SPREAD_ANGLE = 45.0
     }
 }

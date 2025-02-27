@@ -124,21 +124,22 @@
    )
    }
 
-val damageBoost = getDoubleParam("damage_boost", player, DEFAULT_DAMAGE_BOOST, 0.0, 2.0)
-新风格代码
-kotlin
-private val damageBoost = param("damage_boost", 1.0)
-.range(0.0, 2.0)  // min = 0.0, max = 2.0
-.enhance("damage", EnhancementOperation.MULTIPLY_TOTAL)
-.value(0.2)
-.descArg(ArgFormatter.INT_PERCENT)
-.maxLevel(4)  // maxLevel ≠ 5
-.build()
-
-val damageBoostValue = damageBoost.get(player)
+   val damageBoost = getDoubleParam("damage_boost", player, DEFAULT_DAMAGE_BOOST, 0.0, 2.0)
+   新风格代码
+   kotlin
+   private val damageBoost = param("damage_boost", 1.0)
+   .range(0.0, 2.0)  // min = 0.0, max = 2.0
+   .enhance("damage", EnhancementOperation.MULTIPLY_TOTAL)
+   .value(0.2)
+   .descArg(ArgFormatter.INT_PERCENT)
+   .maxLevel(4)  // maxLevel ≠ 5
+   .build()
+   
+   val damageBoostValue = damageBoost.get(player)
+10. 如果原先的音效事件调用了playSoundFromParam函数，替换成param.playSoundFromEntity(null, player)
 注意事项
 类型推断: 根据 baseValue 的值自动推断参数类型（如 1 为 Int，1.0 为 Double）。
 特殊变体: 检查参数名（如 charge_time、movement_penalty）以选择 paramChargeTime 或 paramMovementPenalty。
 Min/Max: 对所有数字类型（Int、Double、Float）均适用，确保从获取函数中提取。
-默认值: 尽量使用具体数值，避免引用常量。
+默认值: 尽量使用具体数值，且保留原值，例如20 * 30不要改成600，避免引用常量。
 代码位置: 将参数定义放在类级别，获取逻辑放在使用处。

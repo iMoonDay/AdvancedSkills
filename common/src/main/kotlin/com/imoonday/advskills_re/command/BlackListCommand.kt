@@ -36,7 +36,7 @@ object BlackListCommand : BaseCommand("blacklist") {
                             .then(
                                 argument("id", StringArgumentType.string())
                                     .suggests { _, builder1 ->
-                                        CommandSource.suggestMatching(SkillConfig.get().skillBlackList.map {
+                                        CommandSource.suggestMatching(ServerConfig.get().skillBlackList.map {
                                             it.replace(":", ".")
                                         }, builder1)
                                     }
@@ -48,7 +48,7 @@ object BlackListCommand : BaseCommand("blacklist") {
                             .then(
                                 argument("id", StringArgumentType.string())
                                     .suggests { _, builder1 ->
-                                        CommandSource.suggestMatching(GlobalConfig.get().skillConfig.skillBlackList.map {
+                                        CommandSource.suggestMatching(GlobalConfig.get().serverConfig.skillBlackList.map {
                                             it.replace(":", ".")
                                         }, builder1)
                                     }

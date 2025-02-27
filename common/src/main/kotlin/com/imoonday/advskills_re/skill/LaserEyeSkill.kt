@@ -4,7 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.*
 import net.minecraft.entity.projectile.*
@@ -16,7 +16,7 @@ import net.minecraft.util.hit.*
 import org.joml.*
 
 class LaserEyeSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "laser_eye",
         types = listOf(SkillType.ATTACK),
         cooldown = 15,
@@ -24,42 +24,34 @@ class LaserEyeSkill : Skill(
     )
 ) {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_LASER_SOUND, DEFAULT_LASER_SOUND)
-            .addParameter(
-                name = PARAM_LASER_COUNT,
-                baseValue = DEFAULT_LASER_COUNT,
-                enhancementId = ENHANCEMENT_COUNT,
-                value = 1.0,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT
-            ).addParameter(
-                name = PARAM_LASER_RANGE,
-                baseValue = DEFAULT_LASER_RANGE,
-                enhancementId = ENHANCEMENT_RANGE,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_LASER_DAMAGE,
-                baseValue = DEFAULT_LASER_DAMAGE,
-                enhancementId = ENHANCEMENT_DAMAGE,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            )
-    }
+    private val laserSound = param("laser_sound", ModSounds.LASER.get()).build()
+    private val laserCount = param("laser_count", 1)
+        .min(0)
+        .enhance("count")
+        .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.INT)
+        .build()
+    private val laserRange = param("laser_range", 64.0)
+        .min(0.0)
+        .enhance("range")
+        .value(0.2)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
+    private val laserDamage = param("laser_damage", 8.0f)
+        .min(0.0f)
+        .enhance("damage")
+        .value(0.2)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult {
-        val times = getIntParam(PARAM_LASER_COUNT, user, DEFAULT_LASER_COUNT)
-        val range = getDoubleParam(PARAM_LASER_RANGE, user, DEFAULT_LASER_RANGE)
-        val damage = getFloatParam(PARAM_LASER_DAMAGE, user, DEFAULT_LASER_DAMAGE)
-        val sound = getSoundEventParam(PARAM_LASER_SOUND, DEFAULT_LASER_SOUND.get())
+        val times = laserCount.get(user)
+        val range = laserRange.get(user)
+        val damage = laserDamage.get(user)
+        val sound = laserSound.getOrNull()
 
         user.executeAndAddTask(5, times) {
             execute(user, range, damage, sound)
@@ -108,22 +100,6 @@ class LaserEyeSkill : Skill(
 
     companion object {
 
-        // Default Values
-        private const val DEFAULT_LASER_COUNT = 1
-        private const val DEFAULT_LASER_RANGE = 64.0
-        private const val DEFAULT_LASER_DAMAGE = 8.0f
-        private val DEFAULT_LASER_SOUND = ModSounds.LASER
         private val LASER_COLOR = Vector3f(237 / 255f, 47 / 255f, 50 / 255f)
-
-        // Parameter Names
-        private const val PARAM_LASER_SOUND = "laser_sound"  // 激光音效
-        private const val PARAM_LASER_COUNT = "laser_count"  // 激光数量
-        private const val PARAM_LASER_RANGE = "laser_range"  // 激光范围
-        private const val PARAM_LASER_DAMAGE = "laser_damage"  // 激光伤害
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_COUNT = "count"  // 对应激光数量
-        private const val ENHANCEMENT_RANGE = "range"  // 对应激光范围
-        private const val ENHANCEMENT_DAMAGE = "damage"  // 对应激光伤害
     }
 }

@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.component.enhancement
 
 import com.google.gson.*
+import com.imoonday.advskills_re.component.condition.*
 import com.mojang.logging.*
 import net.minecraft.text.*
 import java.lang.reflect.*
@@ -35,24 +36,29 @@ object EnhancementSerializer : JsonDeserializer<Enhancement>, JsonSerializer<Enh
             LOGGER.error("Failed to deserialize operation: $json", e)
             EnhancementOperation.NONE
         }
+        val conditions = if (obj.has("conditions")) {
+            context.deserialize(obj.get("conditions"), ConditionGroup::class.java)
+        } else {
+            ConditionGroup()
+        }
         return when (operation) {
-            EnhancementOperation.NONE -> LevelLessEnhancement(id, name, description, weight)
+            EnhancementOperation.NONE -> LevelLessEnhancement(id, name, description, weight, conditions)
             EnhancementOperation.ADDITION -> {
                 val value = obj.get("valuePerLvl").asDouble
                 val maxLevel = obj.get("maxLevel").asInt
-                IncrementEnhancement(id, name, description, value, maxLevel, weight, descArg)
+                IncrementEnhancement(id, name, description, value, maxLevel, weight, descArg, conditions)
             }
 
             EnhancementOperation.MULTIPLY_BASE -> {
                 val value = obj.get("valuePerLvl").asDouble
                 val maxLevel = obj.get("maxLevel").asInt
-                MultiplyBaseEnhancement(id, name, description, value, maxLevel, weight, descArg)
+                MultiplyBaseEnhancement(id, name, description, value, maxLevel, weight, descArg, conditions)
             }
 
             EnhancementOperation.MULTIPLY_TOTAL -> {
                 val value = obj.get("valuePerLvl").asDouble
                 val maxLevel = obj.get("maxLevel").asInt
-                MultiplyTotalEnhancement(id, name, description, value, maxLevel, weight, descArg)
+                MultiplyTotalEnhancement(id, name, description, value, maxLevel, weight, descArg, conditions)
             }
         }
     }
@@ -71,5 +77,6 @@ object EnhancementSerializer : JsonDeserializer<Enhancement>, JsonSerializer<Enh
             }
             add("operation", context.serialize(src.operation))
             add("weight", context.serialize(src.weight))
+            add("conditions", context.serialize(src.conditions))
         }
 }

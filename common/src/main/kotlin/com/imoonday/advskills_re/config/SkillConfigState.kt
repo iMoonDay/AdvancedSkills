@@ -5,7 +5,7 @@ import net.minecraft.world.*
 
 class SkillConfigState : PersistentState() {
 
-    var config: SkillConfig = SkillConfig()
+    var config: ServerConfig = ServerConfig()
 
     override fun writeNbt(nbt: NbtCompound): NbtCompound = nbt
 

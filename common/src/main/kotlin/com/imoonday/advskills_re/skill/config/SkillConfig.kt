@@ -1,7 +1,8 @@
-package com.imoonday.advskills_re.skill.settings
+package com.imoonday.advskills_re.skill.config
 
 import com.google.gson.*
 import com.imoonday.advskills_re.component.*
+import com.imoonday.advskills_re.component.condition.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.component.param.*
 import com.imoonday.advskills_re.skill.enums.*
@@ -12,126 +13,138 @@ import net.minecraft.sound.*
 import net.minecraft.text.*
 import net.minecraft.util.*
 
-data class SkillSettings(
+const val NAME_KEY = "%s.skill.%s.name"
+const val DESCRIPTION_KEY = "%s.skill.%s.description"
+const val ICON_PATH = "textures/item/%s.png"
+
+class SkillConfig(
     val id: Identifier,
-    var name: Text,
-    var description: Text,
-    var icon: Identifier = id("unknown.png"),
+    var name: Text = Text.translatable(NAME_KEY.format(id.namespace, id.path)),
+    var description: Text = Text.translatable(DESCRIPTION_KEY.format(id.namespace, id.path)),
+    var icon: Identifier = Identifier(id.namespace, ICON_PATH.format(id.path)),
     var types: Set<SkillType> = emptySet(),
     var cooldown: Int = 0,
-    var rarity: SkillRarity,
+    var rarity: SkillRarity = SkillRarity.UNKNOWN,
     var disabled: Boolean = false,
     var weight: Int = rarity.weight,
     var drawable: Boolean = true,
+    var conditions: ConditionGroup = ConditionGroup(),
     val parameters: MutableMap<String, Parameter> = mutableMapOf(),
     val enhancements: MutableList<Enhancement> = mutableListOf(),
 ) {
 
-    constructor(
+    internal constructor(
         id: String,
-        types: Collection<SkillType> = emptyList(),
+        types: Collection<SkillType> = emptySet(),
         cooldown: Int = 0,
-        rarity: SkillRarity
+        rarity: SkillRarity = SkillRarity.UNKNOWN
     ) : this(
         id = id(id),
-        name = translateSkill(id, "name"),
-        description = translateSkill(id, "description"),
-        icon = itemId(id),
         types = types.toSet(),
         cooldown = cooldown * 20,
         rarity = rarity
     )
 
-    constructor(settings: SkillSettings) : this(
-        id = settings.id,
-        name = settings.name,
-        description = settings.description,
-        icon = settings.icon,
-        types = settings.types.toSet(),
-        cooldown = settings.cooldown,
-        rarity = settings.rarity,
-        disabled = settings.disabled,
-        weight = settings.weight,
-        drawable = settings.drawable,
-        parameters = settings.parameters.toMutableMap(),
-        enhancements = settings.enhancements.toMutableList()
+    constructor(config: SkillConfig) : this(
+        id = config.id,
+        name = config.name,
+        description = config.description,
+        icon = config.icon,
+        types = config.types.toSet(),
+        cooldown = config.cooldown,
+        rarity = config.rarity,
+        disabled = config.disabled,
+        weight = config.weight,
+        drawable = config.drawable,
+        conditions = config.conditions.copy(),
+        parameters = config.parameters.mapValues {
+            Parameter.create(
+                it.value.baseValue, it.value.enhancements.toList()
+            )
+        }.toMutableMap(),
+        enhancements = config.enhancements.toMutableList()
     )
 
-    fun withName(name: Text): SkillSettings {
+    fun withName(name: Text): SkillConfig {
         this.name = name
         return this
     }
 
-    fun withDescription(description: Text): SkillSettings {
+    fun withDescription(description: Text): SkillConfig {
         this.description = description
         return this
     }
 
-    fun withIcon(icon: Identifier): SkillSettings {
+    fun withIcon(icon: Identifier): SkillConfig {
         this.icon = icon
         return this
     }
 
-    fun withTypes(types: Collection<SkillType>): SkillSettings {
+    fun withTypes(types: Collection<SkillType>): SkillConfig {
         this.types = LinkedHashSet(types)
         return this
     }
 
-    fun addType(type: SkillType): SkillSettings {
+    fun addType(type: SkillType): SkillConfig {
         this.types += type
         return this
     }
 
-    fun addTypeToTop(type: SkillType): SkillSettings {
+    fun addTypeToTop(type: SkillType): SkillConfig {
         this.types = setOf(type) + this.types
         return this
     }
 
-    fun addTypeToTopIfAbsent(type: SkillType): SkillSettings {
+    fun addTypeToTopIfAbsent(type: SkillType): SkillConfig {
         if (type !in this.types) {
             addTypeToTop(type)
         }
         return this
     }
 
-    fun withCooldown(cooldown: Int): SkillSettings {
+    fun withCooldown(cooldown: Int): SkillConfig {
         this.cooldown = cooldown
         return this
     }
 
-    fun withRarity(rarity: SkillRarity): SkillSettings {
+    fun withRarity(rarity: SkillRarity): SkillConfig {
         this.rarity = rarity
         return this
     }
 
-    fun withDisabled(disabled: Boolean): SkillSettings {
+    fun withDisabled(disabled: Boolean): SkillConfig {
         this.disabled = disabled
         return this
     }
 
-    fun withWeight(weight: Int): SkillSettings {
+    fun withWeight(weight: Int): SkillConfig {
         this.weight = weight
         return this
     }
 
-    fun withDrawable(drawable: Boolean): SkillSettings {
+    fun withDrawable(drawable: Boolean): SkillConfig {
         this.drawable = drawable
         return this
     }
 
-    fun withParameters(parameters: Map<String, Parameter>): SkillSettings {
+    fun withConditions(conditions: ConditionGroup): SkillConfig {
+        this.conditions = conditions
+        return this
+    }
+
+    fun withParameters(parameters: Map<String, Parameter>): SkillConfig {
         this.parameters.clear()
         this.parameters.putAll(parameters)
         return this
     }
 
-    fun withEnhancements(enhancements: Collection<Enhancement>): SkillSettings {
+    fun withEnhancements(enhancements: Collection<Enhancement>): SkillConfig {
         this.enhancements.clear()
         this.enhancements.addAll(enhancements)
         return this
     }
 
-    fun addParameter(name: String, baseValue: Any, vararg enhancementIds: String): SkillSettings {
+    fun addParameter(name: String, baseValue: Any, vararg enhancementIds: String): SkillConfig {
         parameters[name] = Parameter.create(baseValue, enhancementIds.toList())
         return this
     }
@@ -145,7 +158,7 @@ data class SkillSettings(
         maxLevel: Int,
         descArg: ArgFormatter?,
         genericText: Boolean = false
-    ): SkillSettings {
+    ): SkillConfig {
         parameters[name] = Parameter.create(baseValue, listOf(enhancementId))
         return addEnhancement(enhancementId, value, operation, maxLevel, descArg, genericText)
     }
@@ -155,7 +168,7 @@ data class SkillSettings(
         baseValue: Boolean,
         enhancementId: String,
         genericText: Boolean = false
-    ): SkillSettings {
+    ): SkillConfig {
         parameters[name] = Parameter.create(baseValue, listOf(enhancementId))
         return addEnhancement(enhancementId, genericText)
     }
@@ -167,7 +180,7 @@ data class SkillSettings(
         maxLevel: Int,
         descArg: ArgFormatter?,
         genericText: Boolean = false
-    ): SkillSettings {
+    ): SkillConfig {
         val name = createName(genericText, id)
         val descriptionKey = createDescriptionKey(genericText, id)
         val enhancement = when (operation) {
@@ -207,7 +220,7 @@ data class SkillSettings(
         return this
     }
 
-    fun addEnhancement(id: String, genericText: Boolean = false): SkillSettings {
+    fun addEnhancement(id: String, genericText: Boolean = false): SkillConfig {
         val enhancement =
             LevelLessEnhancement(
                 id = id,
@@ -227,10 +240,10 @@ data class SkillSettings(
         if (genericText) translate("enhancement.$id.name")
         else translateSkill(this.id.path, "$id.name")
 
-    fun copyFrom(other: SkillSettings) {
+    fun copyFrom(other: SkillConfig) {
         if (this.id != other.id) {
             LOGGER.warn(
-                "${this.id} is copying settings from different id: ${other.id}, please make sure the parameters are correct"
+                "${this.id} is copying config from different id: ${other.id}, please make sure the parameters are correct"
             )
         }
         this.name = other.name
@@ -242,8 +255,11 @@ data class SkillSettings(
         this.disabled = other.disabled
         this.weight = other.weight
         this.drawable = other.drawable
+        this.conditions = other.conditions.copy()
         this.parameters.clear()
-        this.parameters.putAll(other.parameters)
+        this.parameters.putAll(other.parameters.mapValues {
+            Parameter.create(it.value.baseValue, it.value.enhancements.toList())
+        })
         this.enhancements.clear()
         this.enhancements.addAll(other.enhancements)
     }
@@ -259,6 +275,7 @@ data class SkillSettings(
         putBoolean("disabled", disabled)
         putInt("weight", weight)
         putBoolean("drawable", drawable)
+        put("conditions", conditions.toNbt())
         put("parameters", parameters.toNbtCompound { k, v -> put(k, v.toNbt()) })
         put("enhancements", enhancements.toNbtList { it.toNbt() })
     }
@@ -268,7 +285,7 @@ data class SkillSettings(
     fun toJsonWithVersion(version: Int): String = GSON.toJson(
         JsonObject().apply {
             addProperty("version", version)
-            add("settings", toJsonTree())
+            add("config", toJsonTree())
         }
     )
 
@@ -277,6 +294,9 @@ data class SkillSettings(
     companion object {
 
         private val LOGGER = LogUtils.getLogger()
+
+        @JvmStatic
+        val UNKNOWN_ICON = id("unknown.png")
 
         @JvmStatic
         val GSON: Gson = GsonBuilder().setPrettyPrinting().setLenient()
@@ -295,50 +315,51 @@ data class SkillSettings(
                 ListParameter.PrimitiveType::class.java,
                 ListParameter.PrimitiveType.Serializer
             )
+            .registerTypeHierarchyAdapter(ObtainingCondition::class.java, ObtainingConditionSerializer)
+            .registerTypeAdapter(ConditionGroup::class.java, ConditionGroupSerializer)
             .create()
 
         @JvmStatic
-        fun fromNbt(nbt: NbtCompound): SkillSettings? {
+        fun fromNbt(nbt: NbtCompound): SkillConfig? {
             val id = nbt.getString("id").toIdentifier() ?: return null
-            val name = Text.Serializer.fromJson(nbt.getString("name")) ?: translate("enhancement.$id.name")
-            val description =
-                Text.Serializer.fromJson(nbt.getString("description")) ?: translate("enhancement.$id.description")
-            val icon = nbt.getString("icon").toIdentifier() ?: id("unknown.png")
+            val name = Text.Serializer.fromJson(nbt.getString("name"))
+            val description = Text.Serializer.fromJson(nbt.getString("description"))
+            val icon = nbt.getString("icon").toIdentifier() ?: UNKNOWN_ICON
             val types = nbt.getIntArray("types").map { SkillType.entries.getOrNull(it) }.filterNotNull().toSet()
             val cooldown = nbt.getInt("cooldown")
             val rarity = SkillRarity.fromId(nbt.getString("rarity"))
             val disabled = if (nbt.contains("invalid")) nbt.getBoolean("invalid") else nbt.getBoolean("disabled")
             val weight = nbt.getInt("weight")
             val drawable = nbt.getBoolean("drawable")
+            val conditions = ConditionGroup.fromNbt(nbt.getList("conditions", NbtElement.LIST_TYPE.toInt()))
             val parameters = nbt.getCompound("parameters").toStringMap { Parameter.fromNbt(getCompound(it)) }
             val enhancements = nbt.getList("enhancements", NbtElement.COMPOUND_TYPE.toInt())
-                .mapNotNull { element -> (element as? NbtCompound)?.let { Enhancement.fromNbt(it) } }
-            return SkillSettings(
-                id, name, description, icon, types, cooldown, rarity,
-                disabled, weight, drawable,
-                parameters, enhancements.toMutableList()
-            )
+                .mapNotNull { element -> (element as? NbtCompound)?.let { Enhancement.fromNbt(it) } }.toMutableList()
+            return SkillConfig(
+                id = id, icon = icon, types = types, cooldown = cooldown, rarity = rarity,
+                disabled = disabled, weight = weight, drawable = drawable, conditions = conditions,
+                parameters = parameters, enhancements = enhancements
+            ).apply {
+                name?.let { this.name = it }
+                description?.let { this.description = it }
+            }
         }
 
         @JvmStatic
-        fun fromJson(json: String): SkillSettings? = runCatching {
-            GSON.fromJson(json, SkillSettings::class.java)
+        fun fromJson(json: String): SkillConfig? = runCatching {
+            GSON.fromJson(json, SkillConfig::class.java)
         }.getOrNull() ?: runCatching {
             GSON.fromJson(
-                GSON.fromJson(json, JsonObject::class.java).get("settings"), SkillSettings::class.java
+                GSON.fromJson(json, JsonObject::class.java).get("config"), SkillConfig::class.java
             )
         }.onFailure {
-            LOGGER.error("Failed to parse skill settings from json: $json", it)
+            LOGGER.error("Failed to parse skill config from json: $json", it)
         }.getOrNull()
 
         @JvmStatic
-        fun fromJsonWithVersion(json: String, version: Int): SkillSettings? {
+        fun fromJsonWithVersion(json: String, version: Int): SkillConfig? {
             try {
                 val obj = GSON.fromJson(json, JsonObject::class.java)
-                if (!obj.has("settings")) {
-                    LOGGER.warn("Serializer: Missing settings: $json")
-                    return null
-                }
 
                 val invalidVersion = !obj.has("version")
                     || obj.get("version").let { it !is JsonPrimitive || !it.isNumber || it.asInt != version }
@@ -347,9 +368,14 @@ data class SkillSettings(
                     return null
                 }
 
-                return fromJson(GSON.toJson(obj.get("settings")))
+                if (!obj.has("config")) {
+                    LOGGER.warn("Serializer: Missing config: $json")
+                    return null
+                }
+
+                return fromJson(GSON.toJson(obj.get("config")))
             } catch (e: Exception) {
-                LOGGER.error("Failed to parse skill settings from json: $json", e)
+                LOGGER.error("Failed to parse skill config from json: $json", e)
                 return null
             }
         }

@@ -101,18 +101,15 @@ data class Choice(
         )
 
         @JvmStatic
-        fun canGenerate(player: PlayerEntity): Boolean {
-            if (Skills.getLearnableSkills(player.learnedSkills).isNotEmpty()) {
-                return true
-            }
-            return player.learnedSkills
-                .map { it to it.availableEnhancements }
-                .any { pair ->
-                    pair.second.any {
-                        player.getEnhancementLvl(pair.first, it.id) < it.maxLevel
-                    }
+        fun canGenerate(player: PlayerEntity): Boolean =
+            Skills.getLearnableSkills(player.learnedSkills) { player.canLearn(it) }.isNotEmpty()
+                || player.learnedSkills.any { skill ->
+                skill.availableEnhancements.any {
+                    player.canEnhance(
+                        skill, it.id
+                    )
                 }
-        }
+            }
 
         @JvmStatic
         fun generate(player: PlayerEntity): Choice = SkillGenerator.generateChoice(player)

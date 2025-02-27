@@ -6,14 +6,14 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.util.UseResult
 import net.minecraft.fluid.*
 import net.minecraft.server.network.*
 import net.minecraft.util.math.*
 
 class InvisibleTrapSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "invisible_trap",
         types = listOf(SkillType.ATTACK),
         cooldown = 8,
@@ -21,43 +21,36 @@ class InvisibleTrapSkill : Skill(
     )
 ) {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings.addParameter(
-            name = PARAM_TRAP_RANGE,
-            baseValue = DEFAULT_TRAP_RANGE,
-            enhancementId = ENHANCEMENT_RANGE,
-            value = 1.0,
-            operation = EnhancementOperation.ADDITION,
-            maxLevel = 3,
-            descArg = ArgFormatter.INT
-        ).addParameter(
-            name = PARAM_TRAP_COUNT,
-            baseValue = DEFAULT_TRAP_COUNT,
-            enhancementId = ENHANCEMENT_COUNT,
-            value = 1.0,
-            operation = EnhancementOperation.ADDITION,
-            maxLevel = 5,
-            descArg = ArgFormatter.INT
-        ).addParameter(
-            name = PARAM_TRAP_DAMAGE,
-            baseValue = DEFAULT_TRAP_DAMAGE,
-            enhancementId = ENHANCEMENT_DAMAGE,
-            value = 0.2,
-            operation = EnhancementOperation.MULTIPLY_TOTAL,
-            maxLevel = 5,
-            descArg = ArgFormatter.INT_PERCENT
-        )
-    }
+    private val trapRange = param("trap_range", 0)
+        .min(0)
+        .enhance("range")
+        .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
+        .maxLevel(3)
+        .descArg(ArgFormatter.INT)
+        .build()
+    private val trapCount = param("trap_count", 1)
+        .min(0)
+        .enhance("count")
+        .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.INT)
+        .build()
+    private val trapDamage = param("trap_damage", 2.0f)
+        .enhance("damage")
+        .value(0.2)
+        .operation(EnhancementOperation.MULTIPLY_TOTAL)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult {
         val world = user.world
         val pos = user.blockPos
-        val range = getIntParam(PARAM_TRAP_RANGE, user, DEFAULT_TRAP_RANGE)
-        val times = getIntParam(PARAM_TRAP_COUNT, user, DEFAULT_TRAP_COUNT)
+        val range = trapRange.get(user)
+        val times = trapCount.get(user)
         val trapBlock = ModBlocks.INVISIBLE_TRAP.get()
         val defaultState = trapBlock.defaultState
-        val damage = getFloatParam(PARAM_TRAP_DAMAGE, user, DEFAULT_TRAP_DAMAGE)
+        val damage = trapDamage.get(user)
         val uuid = user.uuid
 
         var success = false
@@ -86,23 +79,5 @@ class InvisibleTrapSkill : Skill(
         }
 
         return UseResult.of(success, failMessage = failedMessage)
-    }
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_TRAP_RANGE = 0
-        private const val DEFAULT_TRAP_COUNT = 1
-        private const val DEFAULT_TRAP_DAMAGE = 2.0f
-
-        // Parameter Names
-        private const val PARAM_TRAP_RANGE = "trap_range"  // 陷阱范围
-        private const val PARAM_TRAP_COUNT = "trap_count"  // 陷阱数量
-        private const val PARAM_TRAP_DAMAGE = "trap_damage"  // 陷阱伤害
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_RANGE = "range"  // 对应陷阱范围
-        private const val ENHANCEMENT_COUNT = "count"  // 对应陷阱数量
-        private const val ENHANCEMENT_DAMAGE = "damage"  // 对应陷阱伤害
     }
 }

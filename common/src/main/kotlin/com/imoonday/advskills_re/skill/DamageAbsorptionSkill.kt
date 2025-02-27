@@ -3,7 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -15,7 +15,7 @@ import net.minecraft.server.network.*
 import net.minecraft.sound.*
 
 class DamageAbsorptionSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "damage_absorption",
         types = listOf(SkillType.DEFENSE, SkillType.RESTORATION),
         cooldown = 60,
@@ -23,32 +23,19 @@ class DamageAbsorptionSkill : Skill(
     )
 ), DamageTrigger, AutoStopTrigger, UsingRenderTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_ABSORB_SOUND, DEFAULT_ABSORB_SOUND)
-            .addParameter(PARAM_BREAK_SOUND, DEFAULT_BREAK_SOUND)
-            .addParameter(
-                name = PARAM_DURATION,
-                baseValue = DEFAULT_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_ABSORB_COUNT,
-                baseValue = DEFAULT_ABSORB_COUNT,
-                enhancementId = ENHANCEMENT_COUNT,
-                value = 1.0,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 4,
-                descArg = ArgFormatter.INT
-            )
-    }
+    private val absorbSound = param("absorb_sound", SoundEvents.ITEM_SHIELD_BLOCK).build()
+    private val breakSound = param("break_sound", SoundEvents.ITEM_SHIELD_BREAK).build()
+    private val duration = paramDuration("duration", 30 * 20).build()
+    private val absorbCount = param("absorb_count", 1)
+        .enhance("count")
+        .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
+        .maxLevel(4)
+        .descArg(ArgFormatter.INT)
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult = UseResult.startUsing(user, this, NbtCompound().apply {
-        putInt(NBT_REMAINING_COUNT, getIntParam(PARAM_ABSORB_COUNT, user, DEFAULT_ABSORB_COUNT))
+        putInt(NBT_REMAINING_COUNT, absorbCount.get(user))
     })
 
     override fun ignoreDamage(
@@ -65,21 +52,20 @@ class DamageAbsorptionSkill : Skill(
         data.putInt(NBT_REMAINING_COUNT, newRemaining)
 
         if (newRemaining <= 0) {
-            if (player.hasEnhancement(ENHANCEMENT_COUNT)) {
-                player.playSoundFromParam(PARAM_BREAK_SOUND, DEFAULT_BREAK_SOUND)
+            if (absorbCount.isEnhanced(player)) {
+                breakSound.playSoundFromEntity(player)
             } else {
-                player.playSoundFromParam(PARAM_ABSORB_SOUND, DEFAULT_ABSORB_SOUND)
+                absorbSound.playSoundFromEntity(player)
             }
             player.stopAndCooldown()
         } else {
-            player.playSoundFromParam(PARAM_ABSORB_SOUND, DEFAULT_ABSORB_SOUND)
+            absorbSound.playSoundFromEntity(player)
         }
 
         return true
     }
 
-    override fun getMaxUseTime(player: PlayerEntity): Int =
-        getIntParam(PARAM_DURATION, player, DEFAULT_DURATION, 0)
+    override fun getMaxUseTime(player: PlayerEntity): Int = duration.get(player)
 
     override fun onStop(player: ServerPlayerEntity) {
         super.onStop(player)
@@ -88,23 +74,6 @@ class DamageAbsorptionSkill : Skill(
 
     companion object {
 
-        // NBT Keys
         private const val NBT_REMAINING_COUNT = "RemainingCount"
-
-        // Default Values
-        private const val DEFAULT_DURATION = 30 * 20
-        private const val DEFAULT_ABSORB_COUNT = 1
-        private val DEFAULT_ABSORB_SOUND = SoundEvents.ITEM_SHIELD_BLOCK
-        private val DEFAULT_BREAK_SOUND = SoundEvents.ITEM_SHIELD_BREAK
-
-        // Parameter Names
-        private const val PARAM_ABSORB_SOUND = "absorb_sound"  // 吸收音效
-        private const val PARAM_BREAK_SOUND = "break_sound"  // 破碎音效
-        private const val PARAM_DURATION = "duration"  // 持续时间
-        private const val PARAM_ABSORB_COUNT = "absorb_count"  // 吸收次数
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应持续时间
-        private const val ENHANCEMENT_COUNT = "count"  // 对应吸收次数
     }
 }

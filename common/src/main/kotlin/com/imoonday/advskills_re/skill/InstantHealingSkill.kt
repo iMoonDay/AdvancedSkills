@@ -3,10 +3,10 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 
 class InstantHealingSkill : HealingSkill(
-    SkillSettings(
+    SkillConfig(
         id = "instant_healing",
         types = listOf(SkillType.RESTORATION),
         cooldown = 25,

@@ -1,5 +1,6 @@
 package com.imoonday.advskills_re.component
 
+import com.imoonday.advskills_re.skill.*
 import net.minecraft.nbt.*
 
 class EnhancementData(maxLevel: Int = 1, var activated: Boolean = true) {

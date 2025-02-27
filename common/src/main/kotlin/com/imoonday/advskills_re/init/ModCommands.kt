@@ -11,26 +11,18 @@ object ModCommands {
         CommandRegistrationEvent.EVENT.register { dispatcher, registry, selection ->
             dispatcher.register(
                 registry, selection,
-                LearnCommand,
-                LearnAllCommand,
-                ForgetCommand,
-                ForgetAllCommand,
-                EquipCommand,
-                UnequipCommand,
+                LearnCommand, LearnAllCommand,
+                ForgetCommand, ForgetAllCommand,
+                EquipCommand, UnequipCommand,
                 ResetCooldownCommand,
                 ListCommand,
-                SlotCommand,
+                SlotCommand, DefaultSlotsCommand,
                 ResetDataCommand,
-                AddXpCommand,
-                SetXpCommand,
-                QueryXpCommand,
-                ResetXpCommand,
+                AddXpCommand, SetXpCommand, QueryXpCommand, ResetXpCommand,
                 CooldownCommand,
                 XpMultiplierCommand,
                 BlackListCommand,
-                DefaultSlotsCommand,
-                EnhanceCommand,
-                DeEnhanceCommand,
+                EnhanceCommand, DeEnhanceCommand
             )
         }
     }

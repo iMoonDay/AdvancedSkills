@@ -10,7 +10,7 @@ import com.imoonday.advskills_re.network.*
 import com.imoonday.advskills_re.network.s2c.*
 import com.imoonday.advskills_re.skill.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.SkillConfig
 import com.imoonday.advskills_re.util.*
 import com.mojang.logging.*
 import me.shedaniel.clothconfig2.api.*
@@ -23,7 +23,7 @@ class ModConfigScreenFactory {
     private var cache: Screen? = null
     private val clientConfig = ClientConfig.get()
     private val globalConfig = GlobalConfig.get()
-    private val modifiedSettings = mutableMapOf<Skill, SkillSettings>()
+    private val modifiedConfigs = mutableMapOf<Skill, SkillConfig>()
 
     fun createScreen(parent: Screen?): Screen? {
         if (!AdvancedSkillsClient.clothConfigLoaded) return parent
@@ -51,8 +51,8 @@ class ModConfigScreenFactory {
     private fun save() {
         clientConfig.save()
         globalConfig.save()
-        modifiedSettings.forEach { (_, settings) ->
-            SettingsManager.saveSettings(settings)
+        modifiedConfigs.forEach { (_, config) ->
+            SkillConfigManager.saveConfig(config)
         }
 
         val client = client
@@ -62,10 +62,10 @@ class ModConfigScreenFactory {
                     it.playerManager.playerList,
                     SyncConfigS2CPacket(globalConfig.toNbt(), SyncConfigS2CPacket.ConfigType.GLOBAL)
                 )
-                if (modifiedSettings.isNotEmpty()) {
-                    Channels.SYNC_SETTINGS_S2C.sendToPlayers(
+                if (modifiedConfigs.isNotEmpty()) {
+                    Channels.SYNC_SKILL_CONFIGS_S2C.sendToPlayers(
                         it.playerManager.playerList,
-                        SyncSettingsS2CPacket(modifiedSettings.values.toList())
+                        SyncSkillConfigsS2CPacket(modifiedConfigs.values.toList())
                     )
                 }
             }
@@ -73,12 +73,12 @@ class ModConfigScreenFactory {
     }
 
     private fun addSkillEditorCategory(builder: ConfigBuilder, entryBuilder: ConfigEntryBuilder) {
-        SettingsManager.loadFiles()
+        SkillConfigManager.loadFiles()
 
         builder.getOrCreateCategory(translate("screen.config.category.editor")).run {
 
             addEntry(
-                entryBuilder.startTextDescription(translate("screen.config.skillSettingsLocation")).build()
+                entryBuilder.startTextDescription(translate("screen.config.skillConfigLocation")).build()
             )
 
             Skills.getSkills().forEach {
@@ -94,18 +94,18 @@ class ModConfigScreenFactory {
         builder: ConfigEntryBuilder,
         skill: Skill
     ): SubCategoryListEntry? {
-        val defaultSettings = Skills.createDefaultSkill(skill.id)?.settings ?: return null
-        val settings = SkillSettings(SettingsManager.getSettings(skill) ?: return null)
+        val defaultConfig = Skills.createDefaultSkill(skill.id)?.config ?: return null
+        val config = SkillConfig(SkillConfigManager.getConfig(skill) ?: return null)
         return builder.startSubCategory(skill.name)
             .setExpanded(false)
             .apply {
-                add(builder.startIntField(translate("screen.config.skillParameter.cooldown"), settings.cooldown)
-                    .setDefaultValue(defaultSettings.cooldown)
+                add(builder.startIntField(translate("screen.config.skillParameter.cooldown"), config.cooldown)
+                    .setDefaultValue(defaultConfig.cooldown)
                     .setMin(0)
                     .setSaveConsumer {
-                        if (it != settings.cooldown) {
-                            settings.cooldown = it
-                            modifiedSettings.putIfAbsent(skill, settings)
+                        if (it != config.cooldown) {
+                            config.cooldown = it
+                            modifiedConfigs.putIfAbsent(skill, config)
                         }
                     }
                     .build()
@@ -113,48 +113,48 @@ class ModConfigScreenFactory {
 
                 add(builder.startSelector(
                     translate("screen.config.skillParameter.rarity"), SkillRarity.rarities.toTypedArray(),
-                    settings.rarity
+                    config.rarity
                 )
-                    .setDefaultValue(defaultSettings.rarity)
+                    .setDefaultValue(defaultConfig.rarity)
                     .setNameProvider { it.format(it.displayName) }
                     .setSaveConsumer {
-                        if (it != settings.rarity) {
-                            settings.rarity = it
-                            modifiedSettings.putIfAbsent(skill, settings)
+                        if (it != config.rarity) {
+                            config.rarity = it
+                            modifiedConfigs.putIfAbsent(skill, config)
                         }
                     }
                     .build()
                 )
 
-                add(builder.startBooleanToggle(translate("screen.config.skillParameter.disabled"), settings.disabled)
-                    .setDefaultValue(defaultSettings.disabled)
+                add(builder.startBooleanToggle(translate("screen.config.skillParameter.disabled"), config.disabled)
+                    .setDefaultValue(defaultConfig.disabled)
                     .setSaveConsumer {
-                        if (it != settings.disabled) {
-                            settings.disabled = it
-                            modifiedSettings.putIfAbsent(skill, settings)
+                        if (it != config.disabled) {
+                            config.disabled = it
+                            modifiedConfigs.putIfAbsent(skill, config)
                         }
                     }
                     .build()
                 )
 
-                add(builder.startIntField(translate("screen.config.skillParameter.weight"), settings.weight)
-                    .setDefaultValue(defaultSettings.weight)
+                add(builder.startIntField(translate("screen.config.skillParameter.weight"), config.weight)
+                    .setDefaultValue(defaultConfig.weight)
                     .setMin(0)
                     .setSaveConsumer {
-                        if (it != settings.weight) {
-                            settings.weight = it
-                            modifiedSettings.putIfAbsent(skill, settings)
+                        if (it != config.weight) {
+                            config.weight = it
+                            modifiedConfigs.putIfAbsent(skill, config)
                         }
                     }
                     .build()
                 )
 
-                add(builder.startBooleanToggle(translate("screen.config.skillParameter.drawable"), settings.drawable)
-                    .setDefaultValue(defaultSettings.drawable)
+                add(builder.startBooleanToggle(translate("screen.config.skillParameter.drawable"), config.drawable)
+                    .setDefaultValue(defaultConfig.drawable)
                     .setSaveConsumer {
-                        if (it != settings.drawable) {
-                            settings.drawable = it
-                            modifiedSettings.putIfAbsent(skill, settings)
+                        if (it != config.drawable) {
+                            config.drawable = it
+                            modifiedConfigs.putIfAbsent(skill, config)
                         }
                     }
                     .build()
@@ -306,7 +306,7 @@ class ModConfigScreenFactory {
             val skillConfigEntry =
                 entryBuilder.startSubCategory(translate("screen.config.skillConfig"))
 
-            val skillConfig = globalConfig.skillConfig
+            val skillConfig = globalConfig.serverConfig
 
             skillConfigEntry.add(
                 entryBuilder.startDoubleField(

@@ -4,7 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.effect.*
@@ -13,7 +13,7 @@ import net.minecraft.server.network.*
 import net.minecraft.util.math.*
 
 class CatapultGlidingSkill : LongPressSkill(
-    SkillSettings(
+    SkillConfig(
         id = "catapult_gliding",
         types = listOf(SkillType.MOVEMENT),
         cooldown = 30,
@@ -25,8 +25,9 @@ class CatapultGlidingSkill : LongPressSkill(
     private val chargeTime = paramChargeTime("charge_time", 3 * 20).build()
     private val catapultForce = param("catapult_force", 1.0)
         .min(0.0)
-        .enhance("force", EnhancementOperation.ADDITION)
+        .enhance("force")
         .value(0.1)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.INT_PERCENT)
         .build()
 
@@ -41,7 +42,7 @@ class CatapultGlidingSkill : LongPressSkill(
     override fun onRelease(player: ServerPlayerEntity, pressedTime: Int): UseResult {
         if (player.isFallFlying) return fallFlyingResult()
         player.stopAndCooldown()
-        launchSound.playSoundFromEntity(null, player)
+        launchSound.playSoundFromEntity(player)
         player.setOnGround(false)
         player.getPersistentData().putBoolean(NBT_FALL_FLYING, true)
         player.syncData()

@@ -4,7 +4,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.*
@@ -15,7 +15,7 @@ import net.minecraft.item.*
 import net.minecraft.server.network.*
 
 class DisarmSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "disarm",
         types = listOf(SkillType.ENHANCEMENT),
         cooldown = 15,
@@ -23,36 +23,22 @@ class DisarmSkill : Skill(
     )
 ), PostAttackTrigger, PersistentTrigger, DeathTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings
-            .addParameter(PARAM_DISARM_SOUND, DEFAULT_DISARM_SOUND)
-            .addParameter(
-                name = PARAM_SUCCESS_CHANCE,
-                baseValue = DEFAULT_SUCCESS_CHANCE,
-                enhancementId = ENHANCEMENT_SUCCESS_CHANCE,
-                value = 0.05,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_DISARM_DURATION,
-                baseValue = DEFAULT_DISARM_DURATION,
-                enhancementId = ENHANCEMENT_DURATION,
-                value = 0.2,
-                operation = EnhancementOperation.MULTIPLY_TOTAL,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            ).addParameter(
-                name = PARAM_DROP_CHANCE,
-                baseValue = DEFAULT_DROP_CHANCE,
-                enhancementId = ENHANCEMENT_DROP_CHANCE,
-                value = 0.01,
-                operation = EnhancementOperation.ADDITION,
-                maxLevel = 5,
-                descArg = ArgFormatter.INT_PERCENT
-            )
-    }
+    private val disarmSound = param("disarm_sound", ModSounds.DISARM.get()).build()
+    private val successChance = param("success_chance", 0.45f)
+        .range(0.0f, 1.0f)
+        .enhance("success_chance")
+        .value(0.05)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
+    private val disarmDuration = paramDuration("disarm_duration", 5 * 20, "duration").build()
+    private val dropChance = param("drop_chance", 0.01f)
+        .range(0.0f, 1.0f)
+        .enhance("drop_chance")
+        .value(0.01)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult = UseResult.startUsing(user, this)
 
@@ -62,16 +48,16 @@ class DisarmSkill : Skill(
 
         val random = player.random
 
-        val probability = getFloatParam(PARAM_SUCCESS_CHANCE, player, DEFAULT_SUCCESS_CHANCE)
+        val probability = successChance.get(player)
         if (random.nextFloat() < probability) {
-            val duration = getIntParam(PARAM_DISARM_DURATION, player, DEFAULT_DISARM_DURATION)
+            val duration = disarmDuration.get(player)
             target.addStatusEffect(StatusEffectInstance(ModEffects.DISARM.get(), duration))
 
             player.sendMessage(translate("skill.disarm.success"), true)
-            player.playSoundFromParam(PARAM_DISARM_SOUND, DEFAULT_DISARM_SOUND.get())
+            disarmSound.playSoundFromEntity(target)
             (target as? PlayerEntity)?.sendMessage(translate("skill.disarm.disarmed"), true)
 
-            val dropChance = getFloatParam(PARAM_DROP_CHANCE, player, DEFAULT_DROP_CHANCE)
+            val dropChance = dropChance.get(player)
             if (random.nextFloat() < dropChance) {
                 if (target is ServerPlayerEntity)
                     target.dropSelectedItem(true)
@@ -93,25 +79,5 @@ class DisarmSkill : Skill(
         if (player.isUsing()) {
             player.startCooling()
         }
-    }
-
-    companion object {
-
-        // Default Values
-        private const val DEFAULT_SUCCESS_CHANCE = 0.45f
-        private const val DEFAULT_DISARM_DURATION = 5 * 20
-        private const val DEFAULT_DROP_CHANCE = 0.01f
-        private val DEFAULT_DISARM_SOUND = ModSounds.DISARM
-
-        // Parameter Names
-        private const val PARAM_DISARM_SOUND = "disarm_sound"  // 缴械音效
-        private const val PARAM_SUCCESS_CHANCE = "success_chance"  // 成功概率
-        private const val PARAM_DISARM_DURATION = "disarm_duration"  // 缴械时长
-        private const val PARAM_DROP_CHANCE = "drop_chance"  // 掉落概率
-
-        // Enhancement IDs
-        private const val ENHANCEMENT_SUCCESS_CHANCE = "success_chance"  // 对应成功概率
-        private const val ENHANCEMENT_DURATION = "duration"  // 对应缴械时长
-        private const val ENHANCEMENT_DROP_CHANCE = "drop_chance"  // 对应掉落概率
     }
 }

@@ -2,7 +2,7 @@ package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.*
@@ -13,7 +13,7 @@ import net.minecraft.server.network.*
 import net.minecraft.sound.*
 
 class CounterblastSkill : PassiveSkill(
-    SkillSettings(
+    SkillConfig(
         id = "counterblast",
         rarity = SkillRarity.SUPERB
     ), customToggles = true
@@ -21,19 +21,22 @@ class CounterblastSkill : PassiveSkill(
 
     private val baseTriggerChance = param("base_trigger_chance", 0.2f).build()
     private val extraTriggerChance = param("extra_trigger_chance", 0.2f)
-        .enhance("chance", EnhancementOperation.ADDITION)
+        .enhance("chance")
         .value(0.04)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.INT_PERCENT)
         .build()
     private val blastSound = param("blast_sound", SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP).build()
     private val blastRange = param("blast_range", 5.0)
-        .enhance("range", EnhancementOperation.ADDITION)
+        .enhance("range")
         .value(1.0)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.FLOAT)
         .build()
     private val repelForce = param("repel_force", 1.0)
-        .enhance("force", EnhancementOperation.ADDITION)
+        .enhance("force")
         .value(0.1)
+        .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.INT_PERCENT)
         .build()
 
@@ -58,7 +61,7 @@ class CounterblastSkill : PassiveSkill(
                     it.velocityDirty = true
                     (it as? ServerPlayerEntity)?.updateVelocity()
                 }
-                blastSound.playSoundFromEntity(null, player)
+                blastSound.playSoundFromEntity(player)
                 player.spawnParticles(
                     ParticleTypes.CLOUD,
                     false, player.pos, 250,

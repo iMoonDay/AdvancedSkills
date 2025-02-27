@@ -19,26 +19,26 @@ object ModEffects {
     val SYNC_CLIENT_EFFECTS: MutableList<SyncClientEffect> = mutableListOf()
 
     @JvmField
-    val DISARM = DisarmEffect().register("disarm")
+    val DISARM = register("disarm", ::DisarmEffect)
 
     @JvmField
-    val SILENCE = SilenceEffect().register("silence")
+    val SILENCE = register("silence", ::SilenceEffect)
 
     @JvmField
-    val FREEZE = FreezeEffect().register("freeze")
+    val FREEZE = register("freeze", ::FreezeEffect)
 
     @JvmField
-    val CONFINEMENT = ConfinementEffect().register("confinement")
+    val CONFINEMENT = register("confinement", ::ConfinementEffect)
 
     @JvmField
-    val SERIOUS_INJURY = SeriousInjuryEffect().register("serious_injury")
+    val SERIOUS_INJURY = register("serious_injury", ::SeriousInjuryEffect)
 
     @JvmField
-    val VULNERABLE = VulnerableEffect().register("vulnerable")
+    val VULNERABLE = register("vulnerable", ::VulnerableEffect)
 
-    fun <T : StatusEffect> T.register(id: String): RegistrySupplier<T> {
-        if (this is SyncClientEffect) SYNC_CLIENT_EFFECTS.add(this)
-        return EFFECTS.register(id) { this }
+    fun <T : StatusEffect> register(id: String, factory: Supplier<T>): RegistrySupplier<T> {
+        if (factory is SyncClientEffect) SYNC_CLIENT_EFFECTS.add(factory)
+        return EFFECTS.register(id, factory)
     }
 
     fun init() = EFFECTS.register()

@@ -1,7 +1,7 @@
 package com.imoonday.advskills_re.component.enhancement
 
 import com.imoonday.advskills_re.skill.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import net.minecraft.text.*
 
 private const val NAME_KEY = "%s.skill.%s.%s.name"
@@ -11,12 +11,11 @@ private const val GENERIC_DESC_KEY = "%s.enhancement.%s.description"
 
 class EnhancementBuilder(
     private val skill: Skill,
-    id: String,
-    operation: EnhancementOperation
-) : SettingsInitializer {
+    val id: String,
+    operation: EnhancementOperation = EnhancementOperation.NONE
+) : ConfigInitializer {
 
     private var config: EnhancementConfig = EnhancementConfig(id, operation)
-    val id: String = config.id
 
     private val name: Text
         get() {
@@ -42,17 +41,17 @@ class EnhancementBuilder(
 
     infix fun descArg(arg: ArgFormatter?) = apply { config = config.copy(descArg = arg) }
 
-    fun genericText() = genericText(true)
+    infix fun genericText(value: Boolean) = apply { config = config.copy(genericText = value) }
 
-    fun genericText(value: Boolean) = apply { config = config.copy(genericText = value) }
+    fun genericText() = genericText(true)
 
     fun build(): EnhancementConfig {
         skill.registerInitializers(this)
         return config
     }
 
-    override fun initSettings(settings: SkillSettings) {
-        settings.enhancements.add(create())
+    override fun initConfig(config: SkillConfig) {
+        config.enhancements.add(create())
     }
 
     fun create(): Enhancement {

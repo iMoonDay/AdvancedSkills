@@ -3,7 +3,7 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.effect.*
 import net.minecraft.entity.player.*
@@ -13,7 +13,7 @@ import net.minecraft.server.network.*
 import net.minecraft.text.*
 
 class AdvancedPurificationSkill : Skill(
-    SkillSettings(
+    SkillConfig(
         id = "advanced_purification",
         types = listOf(SkillType.RESTORATION),
         cooldown = 30,

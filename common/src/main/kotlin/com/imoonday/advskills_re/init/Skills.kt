@@ -3,7 +3,7 @@ package com.imoonday.advskills_re.init
 import com.imoonday.advskills_re.init.ModItems.ITEMS
 import com.imoonday.advskills_re.item.*
 import com.imoonday.advskills_re.skill.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import com.mojang.logging.*
@@ -19,7 +19,7 @@ object Skills {
     private val aliases = mutableMapOf<Identifier, Identifier>()
 
     @JvmField
-    val EMPTY = register { EmptySkill }
+    val EMPTY = register { EmptySkill.INSTANCE }
 
     @JvmField
     val FIREBALL = register(::FireballSkill)
@@ -313,26 +313,34 @@ object Skills {
     fun init() = Unit
 
     @JvmStatic
-    fun initDefaultSettings() {
-        skills.values.filterNot { it.isEmpty }.forEach { it.initSettings(it.settings) }
+    fun initDefaultConfigs() {
+        val skills = skills.values.filterNot { it.isEmpty }
+        skills.forEach { it.initConfig(it.config) }
+        SkillConfigManager.loadOrSaveFiles(skills)
+        skills.forEach {
+            val config = SkillConfigManager.getConfig(it)
+            if (config != null) {
+                it.updateConfig(config)
+            }
+        }
     }
 
     @JvmStatic
     fun reload(server: MinecraftServer) {
         val skills = skills.values.filterNot { it.isEmpty }
-        SettingsManager.loadOrSaveFiles(skills)
-        val serverSkills = SettingsManager.loadFromServerConfig(server)
+        SkillConfigManager.loadOrSaveFiles(skills)
+        val serverSkills = SkillConfigManager.loadFromServerConfig(server)
         skills.forEach { skill ->
             (serverSkills[skill.id]
-                ?: SettingsManager.getSettings(skill)
-                ?: createDefaultSkill(skill.id)?.settings)
-                ?.run { skill.updateSettings(this) }
+                ?: SkillConfigManager.getConfig(skill)
+                ?: createDefaultSkill(skill.id)?.config)
+                ?.run { skill.updateConfig(this) }
         }
     }
 
     @JvmStatic
-    fun updateSettings(settings: Collection<SkillSettings>) {
-        settings.forEach { skills[it.id]?.updateSettings(it) }
+    fun updateConfigs(configs: Collection<SkillConfig>) {
+        configs.forEach { skills[it.id]?.updateConfig(it) }
     }
 
     @JvmStatic
@@ -395,5 +403,5 @@ object Skills {
     ): Skill = getLearnableSkills(except, filter).randomByWeight(Skill::weight, EMPTY)
 
     @JvmStatic
-    fun createDefaultSkill(id: Identifier): Skill? = factories[id]?.invoke()?.apply { initSettings(settings) }
+    fun createDefaultSkill(id: Identifier): Skill? = factories[id]?.invoke()?.apply { initConfig(config) }
 }

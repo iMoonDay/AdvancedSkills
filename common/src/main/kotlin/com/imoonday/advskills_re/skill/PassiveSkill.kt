@@ -2,7 +2,7 @@ package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.settings.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.player.*
@@ -10,18 +10,16 @@ import net.minecraft.nbt.*
 import net.minecraft.server.network.*
 
 abstract class PassiveSkill(
-    settings: SkillSettings,
+    config: SkillConfig,
     private val toggleable: Boolean = false,
-    private val customToggles: Boolean = toggleable
-) : Skill(settings), EquipTrigger, AttributeTrigger, RespawnTrigger {
+    customToggles: Boolean = toggleable
+) : Skill(config), EquipTrigger, AttributeTrigger, RespawnTrigger {
 
-    override fun initSettings(settings: SkillSettings) {
-        super.initSettings(settings)
-        settings.addTypeToTopIfAbsent(SkillType.PASSIVE)
+    private val toggleableParam = if (customToggles) param("toggleable", toggleable).build() else null
 
-        if (customToggles) {
-            settings.addParameter(PARAM_TOGGLEABLE, toggleable)
-        }
+    override fun initConfig(config: SkillConfig) {
+        super.initConfig(config)
+        config.addTypeToTopIfAbsent(SkillType.PASSIVE)
     }
 
     override fun use(user: ServerPlayerEntity): UseResult = if (isToggleable(user)) {
@@ -60,14 +58,7 @@ abstract class PassiveSkill(
 
     override fun keepUsingAfterRespawn(player: ServerPlayerEntity): Boolean = isToggleable(player)
 
-    fun isToggleable(player: PlayerEntity) = if (!customToggles) toggleable
-    else getBooleanParam(PARAM_TOGGLEABLE, player, toggleable)
+    fun isToggleable(player: PlayerEntity) = toggleableParam?.get(player) ?: toggleable
 
     fun isAvailable(player: PlayerEntity) = !isToggleable(player) || player.isUsing()
-
-    companion object {
-
-        // Parameter Names
-        private const val PARAM_TOGGLEABLE = "toggleable"  // 是否可切换
-    }
 }

@@ -35,6 +35,7 @@
     "EntityMixin",
     "EntityTrackerAccessor",
     "FluidBlockMixin",
+    "GameRulesAccessor",
     "GhastEntity$ShootFireballGoalMixin",
     "GuardianEntity$FireBeamGoalMixin",
     "HungerManagerMixin",

@@ -231,7 +231,7 @@ object SkillRenderer {
         list.add(skill.id.toString().toText().formatted(Formatting.DARK_GRAY))
 
         if (ClientConfig.get().developmentMode) {
-            val parameters = skill.settings.parameters
+            val parameters = skill.config.parameters
             if (parameters.isNotEmpty()) {
                 list.add(Text.empty())
                 list.add("Params:".toText().formatted(Formatting.WHITE))
