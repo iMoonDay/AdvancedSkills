@@ -77,7 +77,7 @@ object EventHandler {
             syncServerConfigs(player)
         }
         DataPackReloadEvents.START.register { server, _ ->
-            ServerConfig.get().load()
+            WorldConfig.get().load()
             GlobalConfig.get().load()
             reloadSkillConfigs(server)
             syncServerConfigs(server.playerManager.playerList)
@@ -86,17 +86,17 @@ object EventHandler {
             reloadSkillConfigs(it)
         }
         LifecycleEvent.SERVER_STARTED.register {
-            ServerConfig.init(it)
+            WorldConfig.init(it)
         }
         LifecycleEvent.SERVER_STOPPING.register {
-            ServerConfig.get().save()
+            WorldConfig.get().save()
         }
         LifecycleEvent.SERVER_STOPPED.register {
-            ServerConfig.get().reset()
-            ServerConfig.resetFile()
+            WorldConfig.get().reset()
+            WorldConfig.resetFile()
         }
         LifecycleEvent.SETUP.register {
-            Skills.initDefaultConfigs()
+            Skills.onSetup()
         }
     }
 
@@ -108,7 +108,7 @@ object EventHandler {
     private fun syncServerConfigs(player: ServerPlayerEntity) {
         Channels.SYNC_CONFIG_S2C.sendToPlayer(
             player, SyncConfigS2CPacket(
-                ServerConfig.get().writeToNbt(GlobalConfig.get().toNbt()),
+                WorldConfig.get().writeToNbt(GlobalConfig.get().toNbt()),
                 SyncConfigS2CPacket.ConfigType.BOTH
             )
         )
@@ -122,7 +122,7 @@ object EventHandler {
     private fun syncServerConfigs(players: Iterable<ServerPlayerEntity>) {
         Channels.SYNC_CONFIG_S2C.sendToPlayers(
             players, SyncConfigS2CPacket(
-                ServerConfig.get().writeToNbt(GlobalConfig.get().toNbt()),
+                WorldConfig.get().writeToNbt(GlobalConfig.get().toNbt()),
                 SyncConfigS2CPacket.ConfigType.BOTH
             )
         )

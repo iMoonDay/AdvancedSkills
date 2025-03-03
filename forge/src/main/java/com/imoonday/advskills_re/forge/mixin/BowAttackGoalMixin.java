@@ -25,14 +25,14 @@ public abstract class BowAttackGoalMixin {
         this.advskills_re$actor = arg;
     }
 
-    @Inject(method = "canStart", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "canStart", at = @At("HEAD"), cancellable = true)
     public void advskills_re$canStart(CallbackInfoReturnable<Boolean> cir) {
         if (ModEffectsKt.isDisarmed(this.advskills_re$actor)) {
             cir.setReturnValue(false);
         }
     }
 
-    @Inject(method = "shouldContinue", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "shouldContinue", at = @At("HEAD"), cancellable = true)
     public void advskills_re$shouldContinue(CallbackInfoReturnable<Boolean> cir) {
         if (ModEffectsKt.isDisarmed(this.advskills_re$actor)) {
             cir.setReturnValue(false);

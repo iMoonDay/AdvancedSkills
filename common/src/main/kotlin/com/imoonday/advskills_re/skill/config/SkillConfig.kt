@@ -132,6 +132,11 @@ class SkillConfig(
         return this
     }
 
+    fun withConditions(init: ConditionGroup.Builder.() -> Unit): SkillConfig {
+        val conditions = ConditionGroup.Builder().apply(init).build()
+        return withConditions(conditions)
+    }
+
     fun withParameters(parameters: Map<String, Parameter>): SkillConfig {
         this.parameters.clear()
         this.parameters.putAll(parameters)

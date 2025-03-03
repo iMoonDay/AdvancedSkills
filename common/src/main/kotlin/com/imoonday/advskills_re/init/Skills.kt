@@ -313,7 +313,7 @@ object Skills {
     fun init() = Unit
 
     @JvmStatic
-    fun initDefaultConfigs() {
+    fun onSetup() {
         val skills = skills.values.filterNot { it.isEmpty }
         skills.forEach { it.initConfig(it.config) }
         SkillConfigManager.loadOrSaveFiles(skills)

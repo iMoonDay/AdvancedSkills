@@ -237,12 +237,9 @@ class SkillRarity {
         }
 
         @JvmStatic
-        fun init() = Unit
-
-        @JvmStatic
-        fun reload(server: MinecraftServer) {
+        fun reload(server: MinecraftServer? = null) {
             RarityManager.loadFiles()
-            val serverRarities = RarityManager.loadFromServerConfig(server)
+            val serverRarities = server?.let { RarityManager.loadFromServerConfig(it) } ?: emptyMap()
             predefinedRarities.forEach { _rarities[it.key]?.copyFrom(serverRarities[it.key] ?: getOrDefault(it.value)) }
             RarityManager.saveMissing(rarities)
         }

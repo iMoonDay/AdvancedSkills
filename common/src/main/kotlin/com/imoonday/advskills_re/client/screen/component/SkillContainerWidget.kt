@@ -55,6 +55,7 @@ class SkillContainerWidget(
     }
 
     fun refresh() {
+        this.scrollAmount = 0.0
         this.clearEntries()
         this.addSkillEntries()
     }

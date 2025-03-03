@@ -55,14 +55,14 @@ abstract class BaseCommand(
                 GlobalConfig.get().getSkillConfigNbt(),
                 SyncConfigS2CPacket.ConfigType.GLOBAL
             ) else SyncConfigS2CPacket(
-                ServerConfig.get().writeToNbt(),
+                WorldConfig.get().writeToNbt(),
                 SyncConfigS2CPacket.ConfigType.LOCAL
             )
         )
     }
 
-    protected fun getSkillConfig(global: Boolean): ServerConfig =
-        if (global) GlobalConfig.get().serverConfig else ServerConfig.get()
+    protected fun getSkillConfig(global: Boolean): WorldConfig =
+        if (global) GlobalConfig.get().worldConfig else WorldConfig.get()
 
-    protected fun trySave(global: Boolean) = if (global) GlobalConfig.get().save() else ServerConfig.get().save()
+    protected fun trySave(global: Boolean) = if (global) GlobalConfig.get().save() else WorldConfig.get().save()
 }

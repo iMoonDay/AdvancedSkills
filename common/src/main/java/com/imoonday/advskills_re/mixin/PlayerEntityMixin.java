@@ -2,8 +2,7 @@ package com.imoonday.advskills_re.mixin;
 
 import com.imoonday.advskills_re.api.PlayerDataContainer;
 import com.imoonday.advskills_re.component.PlayerDataComponent;
-import com.imoonday.advskills_re.config.GlobalConfig;
-import com.imoonday.advskills_re.config.ServerConfig;
+import com.imoonday.advskills_re.config.WorldConfig;
 import com.imoonday.advskills_re.entity.Servant;
 import com.imoonday.advskills_re.skill.trigger.SkillTriggerHandler;
 import com.imoonday.advskills_re.util.PlayerUtilsKt;
@@ -49,19 +48,13 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerDa
         return dataComponent;
     }
 
-    @Inject(method = "addExperience", at = @At("TAIL"))
+    @Inject(method = "addExperience", at = @At("RETURN"))
     public void advskills_re$addExperience(int experience, CallbackInfo ci) {
-        if (experience > 0) {
-            PlayerEntity player = (PlayerEntity) (Object) this;
-            Double multiplier = ServerConfig.get().getSkillXpMultiplier();
-            if (multiplier == null) {
-                multiplier = GlobalConfig.get().getServerConfig().getSkillXpMultiplier();
-            }
-            if (multiplier != null && multiplier != 1.0) {
-                experience = (int) Math.ceil(experience * multiplier);
-            }
-            PlayerUtilsKt.setSkillExp(player, PlayerUtilsKt.getSkillExp(player) + experience);
-        }
+        if (experience <= 0) return;
+        WorldConfig worldConfig = WorldConfig.get();
+        if (worldConfig.getSkillXpOnlyFromExperienceOrb()) return;
+        PlayerEntity player = (PlayerEntity) (Object) this;
+        PlayerUtilsKt.addSkillExp(player, experience);
     }
 
     @Inject(method = "isInvulnerableTo", at = @At("HEAD"), cancellable = true)

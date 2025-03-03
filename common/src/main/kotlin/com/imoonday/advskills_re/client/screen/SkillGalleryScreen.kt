@@ -11,6 +11,7 @@ import net.minecraft.client.*
 import net.minecraft.client.gui.*
 import net.minecraft.client.gui.screen.*
 import net.minecraft.client.gui.tooltip.*
+import net.minecraft.text.*
 import net.minecraft.util.*
 
 private const val issueUrl = "https://github.com/iMoonDay/AdvancedSkills/issues"
@@ -134,11 +135,11 @@ class SkillGalleryScreen(
         override fun render(context: DrawContext, mouseX: Int, mouseY: Int, delta: Float) {
             selectedSkill?.let {
                 context.renderTooltip(x, y, width, height)
-                height = renderInfo(context, it) - 4
+                height = renderInfo(context, it, mouseX, mouseY) - 4
             }
         }
 
-        fun renderInfo(context: DrawContext, skill: Skill): Int {
+        fun renderInfo(context: DrawContext, skill: Skill, mouseX: Int, mouseY: Int): Int {
             val gap = 5
             val xOffset = x + 8
             var yOffset = y + gap
@@ -236,14 +237,23 @@ class SkillGalleryScreen(
                 val enhancementText = translate(
                     "screen.gallery.info.enhancements", enhancements.toText(formatter = { enhancement ->
                         val conditions = enhancement.conditions
-                        if (developmentMode && conditions.isNotEmpty()) {
+                        (if (developmentMode && conditions.isNotEmpty()) {
                             val conditionText =
                                 translate("screen.gallery.info.conditions", conditions.joinToString()).string
                             enhancement.name.copy()
                                 .append("(")
                                 .append(conditionText.toText().formatted(Formatting.DARK_RED))
                                 .append(")")
-                        } else enhancement.name
+                        } else enhancement.name.copy()).styled { style ->
+                            val values = (1..enhancement.maxLevel).mapNotNull {
+                                enhancement.descArg?.invoke(enhancement.getValue(it))
+                            }.joinToString("/")
+                            style.withHoverEvent(
+                                HoverEvent(
+                                    HoverEvent.Action.SHOW_TEXT, Text.translatable(enhancement.description, values)
+                                )
+                            )
+                        }
                     })
                 )
                 textRenderer.wrapLines(enhancementText, width - 15).forEach {
@@ -256,6 +266,12 @@ class SkillGalleryScreen(
                         0x808080,
                         false
                     )
+                    if (mouseX in xOffset..(xOffset + textRenderer.getWidth(it))
+                        && mouseY in yOffset..(yOffset + textRenderer.fontHeight)
+                    ) {
+                        val style = textRenderer.textHandler.getStyleAt(it, mouseX - xOffset)
+                        context.drawHoverEvent(textRenderer, style, mouseX, mouseY)
+                    }
                 }
             }
 

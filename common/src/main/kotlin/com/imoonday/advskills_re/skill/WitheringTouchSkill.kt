@@ -22,7 +22,9 @@ class WitheringTouchSkill : Skill(
     )
 ), UsingProgressTrigger, PostAttackTrigger, DangerTrigger, UnequipTrigger {
 
-    private val maxWitherDuration = paramDuration("max_wither_duration", 20 * 9).build()
+    private val maxWitherDuration = param("max_wither_duration", 20 * 9)
+        .min(0)
+        .build()
     private val touchSound = param("touch_sound", SoundEvents.ENTITY_WITHER_SKELETON_HURT).build()
     private val maxTouchCount = param("max_touch_count", 3)
         .min(0)

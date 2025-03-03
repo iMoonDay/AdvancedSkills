@@ -20,14 +20,14 @@ public abstract class GuardianEntity$FireBeamGoalMixin {
     @Shadow
     public abstract void stop();
 
-    @Inject(method = "canStart", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "canStart", at = @At("HEAD"), cancellable = true)
     public void advskills_re$canStart(CallbackInfoReturnable<Boolean> cir) {
         if (ModEffectsKt.isSilenced(this.guardian)) {
             cir.setReturnValue(false);
         }
     }
 
-    @Inject(method = "shouldContinue", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "shouldContinue", at = @At("HEAD"), cancellable = true)
     public void advskills_re$shouldContinue(CallbackInfoReturnable<Boolean> cir) {
         if (ModEffectsKt.isDisarmed(this.guardian)) {
             cir.setReturnValue(false);

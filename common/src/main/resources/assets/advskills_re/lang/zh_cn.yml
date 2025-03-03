@@ -522,7 +522,7 @@ advskills_re:
       description: 你可以在水中呼吸
     static_invisibility:
       name: 静态隐身
-      description: 静止不动时隐身
+      description: 静止不动时隐身，但无法避免被其它非玩家生物察觉
     faster_eating:
       name: 快速进食
       description: 加快进食速度
@@ -988,20 +988,20 @@ advskills_re:
   rarityFilter:
     none: 全部
   obtainingCondition:
-    playerLevel: 玩家等级 ≥ %d
-    skillLevel: 技能等级 ≥ %d
-    skillCycle: 技能等级循环 ≥ %d
+    playerLevel: '玩家等级: %d'
+    skillLevel: '技能等级: %d'
+    skillCycle: '技能等级循环: %d'
     hasSkill: '拥有技能: %s'
     hasEnhancement:
       normal: '%s 获得 %s'
-      withLevel: '%s 获得 %s (等级 ≥ %d)'
-    worldDays: 世界天数 ≥ %d 天
+      withLevel: '%s 获得 %s (等级: %d)'
+    worldDays: '世界天数: %d'
     playerTag: '拥有标签: %s'
     hasItem:
       normal: '拥有物品: %s'
       withSlot: '拥有物品: %s (槽位: %d)'
-      withCount: '拥有物品: %s (数量 ≥ %d)'
-      withCountAndSlot: '拥有物品: %s (数量 ≥ %d, 槽位: %d)'
+      withCount: '拥有物品: %s (数量: %d)'
+      withCountAndSlot: '拥有物品: %s (数量: %d, 槽位: %d)'
     hasNbt:
       normal: '拥有NBT: %s'
       withValue: 'NBT %s 的值: %s'
@@ -1009,14 +1009,16 @@ advskills_re:
     biome: '所在地形: %s'
     gameRule: '游戏规则 %s 的值: %s'
     chunk: '所在区块: %d, %d'
-    blockPos: '所在位置位于 %d, %d, %d 与 %d, %d, %d 之间'
+    blockPos: '所在位置位于 %d, %d, %d'
     team: '所在队伍: %s'
     permission: '拥有权限: %s'
     skillAmount: '拥有技能数量: %d'
     playerName: '玩家名称: %s'
-    scoreboard:
-      value: '计分板 %s 的值: %d'
-      range: 计分板 %s 的值位于 %d 至 %d 之间
+    scoreboard: '计分板 %s 的值: %d'
+    achievement: '达成成就: %s'
+    stat:
+      normal: '统计信息 %s %s 的值: %d'
+      withName: '%s: %d'
   screen:
     gallery:
       title: 技能图鉴
@@ -1034,6 +1036,7 @@ advskills_re:
       level: '等级：%s'
       exp: '经验：%d / %d'
       empty: 暂未学习技能
+      noMatch: 没有符合的技能
       button:
         tooltip: 仅在创造模式下显示
         learnAll: 学习全部
@@ -1069,7 +1072,8 @@ advskills_re:
         editor: 简易技能编辑器
       uiOffsetX: 技能栏X偏移量
       uiOffsetY: 技能栏Y偏移量
-      skillSorter: 技能排序方式
+      skillSorter: 技能背包排序方式
+      skillListSorter: 技能列表排序方式
       layout: 技能槽布局
       quickCastWheelHoldTime: 快捷施法轮盘长按时间 (ms)
       developmentMode: 开发者模式
@@ -1113,6 +1117,7 @@ advskills_re:
       skillCooldownMultiplier: 技能冷却倍率
       skillXpMultiplier: 技能经验倍率
       skillBlackList: 技能黑名单
+      skillXpOnlyFromExperienceOrb: 仅从经验球获取技能经验
       skillConfigLocation: '全局配置路径: ./config/advskills_re/skills'
       skillParameter:
         cooldown: 冷却时间 (Tick)

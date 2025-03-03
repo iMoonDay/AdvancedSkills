@@ -12,11 +12,12 @@ import org.slf4j.*
 import java.io.*
 
 @Serializable
-class ServerConfig {
-
-    var skillCooldownMultiplier: Double? = null
-    var skillXpMultiplier: Double? = null
-    val skillBlackList: MutableSet<String> = mutableSetOf()
+data class WorldConfig(
+    var skillCooldownMultiplier: Double? = null,
+    var skillXpMultiplier: Double? = null,
+    val skillBlackList: MutableSet<String> = mutableSetOf(),
+    var skillXpOnlyFromExperienceOrb: Boolean = true
+) {
 
     fun isInBlackList(id: Identifier): Boolean =
         skillBlackList.contains(id.toString()) || id.namespace == MOD_ID && skillBlackList.contains(id.path)
@@ -108,13 +109,13 @@ class ServerConfig {
             encodeDefaults = true
         }
         private var file: File? = null
-        private var instance = ServerConfig()
+        private var instance = WorldConfig()
 
         @JvmStatic
-        fun get(): ServerConfig = instance
+        fun get(): WorldConfig = instance
 
         @JvmStatic
-        fun fromJson(json: String): ServerConfig = JSON.decodeFromString(serializer(), json)
+        fun fromJson(json: String): WorldConfig = JSON.decodeFromString(serializer(), json)
 
         @JvmStatic
         fun init(server: MinecraftServer) {

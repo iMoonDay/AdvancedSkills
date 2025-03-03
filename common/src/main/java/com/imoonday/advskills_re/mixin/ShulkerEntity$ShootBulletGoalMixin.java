@@ -20,7 +20,7 @@ public abstract class ShulkerEntity$ShootBulletGoalMixin {
     @Shadow
     public abstract void stop();
 
-    @Inject(method = "canStart", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "canStart", at = @At("HEAD"), cancellable = true)
     public void advskills_re$canStart(CallbackInfoReturnable<Boolean> cir) {
         if (ModEffectsKt.isSilenced(this.field_7348)) {
             cir.setReturnValue(false);

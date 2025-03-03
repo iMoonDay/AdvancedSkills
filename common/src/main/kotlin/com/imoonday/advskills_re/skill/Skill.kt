@@ -35,8 +35,8 @@ abstract class Skill(val config: SkillConfig) : SkillTrigger, ConfigInitializer 
     val drawable: Boolean get() = config.drawable
     val disabled: Boolean
         get() = config.disabled
-            || ServerConfig.get().isInBlackList(id)
-            || GlobalConfig.get().serverConfig.isInBlackList(id)
+            || WorldConfig.get().isInBlackList(id)
+            || GlobalConfig.get().worldConfig.isInBlackList(id)
     private val initializers: MutableList<ConfigInitializer> = mutableListOf()
     private val parameters: Map<String, Parameter> get() = config.parameters
     private val enhancements: List<Enhancement> get() = config.enhancements
@@ -45,8 +45,8 @@ abstract class Skill(val config: SkillConfig) : SkillTrigger, ConfigInitializer 
     val cooldown: Int
         get() {
             val cooldown = defaultCooldown
-            val multiplier = ServerConfig.get().skillCooldownMultiplier
-                ?: GlobalConfig.get().serverConfig.skillCooldownMultiplier
+            val multiplier = WorldConfig.get().skillCooldownMultiplier
+                ?: GlobalConfig.get().worldConfig.skillCooldownMultiplier
                 ?: return cooldown
             return (cooldown * multiplier).toInt()
         }

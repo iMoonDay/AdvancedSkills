@@ -1,8 +1,9 @@
 package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
-import com.imoonday.advskills_re.skill.enums.*
+import com.imoonday.advskills_re.component.condition.*
 import com.imoonday.advskills_re.skill.config.*
+import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -22,7 +23,7 @@ class DeathArchiveSkill : Skill(
         types = listOf(SkillType.DEFENSE, SkillType.RESTORATION),
         cooldown = 300,
         rarity = SkillRarity.UNIQUE
-    )
+    ).withConditions { and(ObtainingCondition.SkillCycle(RangedInt(1))) }
 ), UsingProgressTrigger, DeathTrigger, DamageTrigger, TickTrigger, UnequipTrigger, UsingRenderTrigger {
 
     private val teleportSound = param("teleport_sound", SoundEvents.ENTITY_ENDERMAN_TELEPORT).build()

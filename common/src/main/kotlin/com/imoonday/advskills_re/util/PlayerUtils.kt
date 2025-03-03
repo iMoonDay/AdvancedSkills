@@ -6,6 +6,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.choice.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.component.param.*
+import com.imoonday.advskills_re.config.*
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.network.*
 import com.imoonday.advskills_re.network.c2s.*
@@ -23,8 +24,10 @@ import net.minecraft.network.listener.*
 import net.minecraft.network.packet.*
 import net.minecraft.network.packet.s2c.play.*
 import net.minecraft.particle.*
+import net.minecraft.registry.*
 import net.minecraft.server.network.*
 import net.minecraft.sound.*
+import net.minecraft.stat.*
 import net.minecraft.text.*
 import net.minecraft.util.*
 import net.minecraft.util.hit.*
@@ -728,3 +731,33 @@ fun ServerPlayerEntity.spawnParticles(
 fun ServerPlayerEntity.playSound(sound: SoundEvent) = world.playSound(null, blockPos, sound, SoundCategory.PLAYERS)
 
 fun ServerPlayerEntity.updateVelocity() = sendPacket(EntityVelocityUpdateS2CPacket(this))
+
+fun PlayerEntity.addSkillExp(experience: Int) {
+    var amount = experience
+    val multiplier = WorldConfig.get().skillXpMultiplier ?: GlobalConfig.get().worldConfig.skillXpMultiplier
+    if (multiplier != null && multiplier != 1.0) {
+        amount = ceil(experience * multiplier).toInt()
+    }
+    skillExp += amount
+}
+
+fun PlayerEntity.hasAdvancement(id: Identifier): Boolean {
+    return if (this is ServerPlayerEntity) {
+        val advancement = server.advancementLoader[id] ?: return false
+        advancementTracker.getProgress(advancement).isDone
+    } else {
+        ClientUtils.hasAdvancement(id)
+    }
+}
+
+fun PlayerEntity.getStat(type: Identifier, id: Identifier): Int {
+    val statType: StatType<Any?> = (Registries.STAT_TYPE[type] ?: return 0) as StatType<Any?>
+    val obj = statType.registry.get(id)
+    if (obj == null || !statType.hasStat(obj)) return 0
+    val stat = statType.getOrCreateStat(obj)
+    return if (this is ServerPlayerEntity) {
+        statHandler.getStat(stat)
+    } else {
+        ClientUtils.getStat(stat)
+    }
+}

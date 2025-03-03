@@ -53,6 +53,7 @@ subprojects {
         } else {
             implementation include('net.objecthunter:exp4j:0.4.8')
         }
+        implementation include("com.belerweb:pinyin4j:${project.pinyin_version}")
     }
 
     java {

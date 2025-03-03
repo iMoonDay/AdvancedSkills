@@ -13,7 +13,7 @@ object AdvancedSkills {
     @JvmStatic
     fun init() {
         GlobalConfig.get().load()
-        SkillRarity.init()
+        SkillRarity.reload()
         Channels.register()
         ModCommands.init()
         ModItems.init()

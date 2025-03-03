@@ -17,6 +17,7 @@ class ClientConfig {
     var uiOffsetX: Int = 0
     var uiOffsetY: Int = 0
     var skillSorter: SkillSorter = SkillSorter.DEFAULT
+    var skillListSorter: SkillSorter = SkillSorter.DEFAULT
     var layout: Array<IntArray> = DEFAULT_LAYOUT
         get() {
             if (!isValidLayout(field)) field = DEFAULT_LAYOUT

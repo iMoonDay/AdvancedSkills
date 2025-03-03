@@ -16,6 +16,9 @@ import net.minecraft.nbt.*
 import net.minecraft.network.listener.*
 import net.minecraft.network.packet.*
 import net.minecraft.registry.*
+import net.minecraft.stat.Stat
+import net.minecraft.stat.StatType
+import net.minecraft.util.*
 import org.lwjgl.glfw.*
 
 object ClientUtils {
@@ -23,6 +26,13 @@ object ClientUtils {
     fun sendToServer(packet: Packet<out PacketListener>) {
         client?.networkHandler?.sendPacket(packet)
     }
+
+    fun hasAdvancement(id: Identifier): Boolean = client?.networkHandler?.advancementHandler?.run {
+        val advancement = manager[id] ?: return false
+        (this as ClientAdvancementManagerAccessor).advancementProgresses[advancement]?.isDone == true
+    } == true
+
+    fun getStat(type: Stat<*>): Int = clientPlayer?.statHandler?.getStat(type) ?: 0
 }
 
 val client: MinecraftClient?

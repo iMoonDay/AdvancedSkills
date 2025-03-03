@@ -1,5 +1,6 @@
 package com.imoonday.advskills_re.component.param.builder
 
+import com.imoonday.advskills_re.component.condition.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.component.param.*
 import com.imoonday.advskills_re.component.param.key.*

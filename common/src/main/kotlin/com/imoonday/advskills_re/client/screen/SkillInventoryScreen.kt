@@ -211,6 +211,7 @@ class SkillInventoryScreen(
         next: Boolean
     ) {
         config.skillSorter = config.skillSorter.run { if (next) next() else previous() }
+        config.save()
         widget.tooltip = createSorterTooltip()
         widget.message = config.skillSorter.displayName
         update()

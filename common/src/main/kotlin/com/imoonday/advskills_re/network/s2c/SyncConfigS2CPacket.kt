@@ -24,10 +24,10 @@ data class SyncConfigS2CPacket(
         if (context.env != EnvType.CLIENT) return
         when (type) {
             GLOBAL -> GlobalConfig.get().loadFromNbt(tag)
-            LOCAL -> ServerConfig.get().loadFromNbt(tag)
+            LOCAL -> WorldConfig.get().loadFromNbt(tag)
             BOTH -> {
                 GlobalConfig.get().loadFromNbt(tag)
-                ServerConfig.get().loadFromNbt(tag)
+                WorldConfig.get().loadFromNbt(tag)
             }
         }
     }

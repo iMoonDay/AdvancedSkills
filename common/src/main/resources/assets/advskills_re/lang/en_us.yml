@@ -522,7 +522,7 @@ advskills_re:
       description: You can breathe in water
     static_invisibility:
       name: Static Invisibility
-      description: Be invisible when stationary
+      description: Invisible when still, but cannot avoid being noticed by other non-player creatures
     faster_eating:
       name: Faster Eating
       description: Increase the speed of eating
@@ -988,20 +988,20 @@ advskills_re:
   rarityFilter:
     none: All
   obtainingCondition:
-    playerLevel: 'Player Level ≥ %d'
-    skillLevel: 'Skill Level ≥ %d'
-    skillCycle: 'Skill Level Cycle ≥ %d times'
+    playerLevel: 'Player Level: %d'
+    skillLevel: 'Skill Level: %d'
+    skillCycle: 'Skill Level Cycle: %d times'
     hasSkill: 'Has Skill: %s'
     hasEnhancement:
       normal: '%s gains %s'
-      withLevel: '%s gains %s (Level ≥ %d)'
-    worldDays: 'World Days ≥ %d days'
+      withLevel: '%s gains %s (Level: %d)'
+    worldDays: 'World Days: %d days'
     playerTag: 'Has Tag: %s'
     hasItem:
       normal: 'Has Item: %s'
       withSlot: 'Has Item: %s (Slot: %d)'
-      withCount: 'Has Item: %s (Count ≥ %d)'
-      withCountAndSlot: 'Has Item: %s (Count ≥ %d, Slot: %d)'
+      withCount: 'Has Item: %s (Count: %d)'
+      withCountAndSlot: 'Has Item: %s (Count: %d, Slot: %d)'
     hasNbt:
       normal: 'Has NBT: %s'
       withValue: 'NBT %s: %s'
@@ -1009,14 +1009,16 @@ advskills_re:
     biome: 'In Biome: %s'
     gameRule: 'Game Rule %s: %s'
     chunk: 'In Chunk: %d, %d'
-    blockPos: 'Position between %d, %d, %d and %d, %d, %d'
+    blockPos: 'Position: %d, %d, %d'
     team: 'In Team: %s'
     permission: 'Has Permission: %s'
     skillAmount: 'Skill Count: %d'
     playerName: 'Player Name: %s'
-    scoreboard:
-      value: 'Scoreboard %s: %d'
-      range: 'Scoreboard %s between %d and %d'
+    scoreboard: 'Scoreboard %s: %d'
+    achievement: 'Achievement Done: %s'
+    stat:
+      normal: 'Stat %s %s: %d'
+      withName: '%s: %d'
   screen:
     gallery:
       title: Skill Atlas
@@ -1034,6 +1036,7 @@ advskills_re:
       level: 'Level: %s'
       exp: 'Exp: %d / %d'
       empty: No skills learned yet
+      noMatch: No skills match the filter
       button:
         tooltip: Displayed in Creative Mode Only
         learnAll: Learn All
@@ -1069,7 +1072,8 @@ advskills_re:
         editor: Simple Skill Editor
       uiOffsetX: Skill Slot X Offset
       uiOffsetY: Skill Slot Y Offset
-      skillSorter: Skill Sorter
+      skillSorter: Skill Inventory Sorter
+      skillListSorter: Skill List Sorter
       layout: Skill Slot Layout
       quickCastWheelHoldTime: Hold time for Quick Cast Wheel (ms)
       developmentMode: Development Mode
@@ -1113,6 +1117,7 @@ advskills_re:
       skillCooldownMultiplier: Skill Cooldown Multiplier
       skillXpMultiplier: Skill Xp Multiplier
       skillBlackList: Skill Black List
+      skillXpOnlyFromExperienceOrb: Get skill xp only from experience orbs
       skillConfigLocation: 'Global config path: ./config/advskills_re/skills'
       skillParameter:
         cooldown: Cooldown (Tick)

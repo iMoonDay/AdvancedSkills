@@ -1,5 +1,6 @@
 package com.imoonday.advskills_re.client.screen
 
+import com.imoonday.advskills_re.client.*
 import com.imoonday.advskills_re.client.render.*
 import com.imoonday.advskills_re.client.render.skill.*
 import com.imoonday.advskills_re.client.screen.component.*
@@ -7,6 +8,7 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.SkillSlot.Companion.indexTexture
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.skill.*
+import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.client.*
 import net.minecraft.client.gui.*
@@ -24,7 +26,6 @@ class SkillListScreen(
     val player: PlayerEntity,
 ) : Screen(Text.empty()), Syncable {
 
-    private var showCreativeButtons = false
     var selectedSkill: Skill? = null
     var selectedSlot: Int? = null
     private val selectedSlotSkill: Skill?
@@ -35,29 +36,41 @@ class SkillListScreen(
     private lateinit var enhancementList: EnhancementListWidget
     private lateinit var skillScroll: SkillContainerWidget
     private lateinit var learnButton: ButtonWidget
+    private var skillFilter: SkillFilter = SkillFilter.NONE
+    private var rarityFilter: RarityFilter = RarityFilter.NONE
+    private val displaySkills
+        get() = player.learnedSkills
+            .asSequence()
+            .filter { skillFilter(player, it) && rarityFilter(it) && testSkillFilter(it) }
+            .sortedWith(ClientConfig.get().skillListSorter)
+            .toList()
+    private lateinit var skillSorterButton: CyclingButtonWidget<SkillSorter>
+    private lateinit var skillFilterButton: CyclingButtonWidget<SkillFilter>
+    private lateinit var rarityFilterButton: CyclingButtonWidget<RarityFilter>
+    private lateinit var skillFilterWidget: TextFieldWidget
 
     override fun init() {
         super.init()
         initEnhancementList()
-        showCreativeButtons = player.isCreative && player.hasPermissionLevel(4)
         addSkillScroll()
         addSkillSlots()
-        if (showCreativeButtons) {
-            val learnAllButton = createButton(
-                5, height - 25,
-                translate("screen.list.button.learnAll"),
-                "learn-all"
+        addSorterAndFilterButtons()
+        if (player.isCreative && player.hasPermissionLevel(4)) {
+            val resetCooldownButton = createButton(
+                width - 5, height - 25,
+                translate("screen.list.button.resetCooldown"),
+                "reset-cooldown",
+                true
             ).also(::addDrawableChild)
             val forgetAllButton = createButton(
-                learnAllButton.x + learnAllButton.width + 5, height - 25,
+                resetCooldownButton.x - 5, height - 25,
                 translate("screen.list.button.forgetAll"),
                 "forget-all"
             ).also(::addDrawableChild)
             createButton(
-                forgetAllButton.x + forgetAllButton.width + 5, height - 25,
-                translate("screen.list.button.resetCooldown"),
-                "reset-cooldown",
-                true
+                forgetAllButton.x - 5, height - 25,
+                getLearnAllButtonMessage(),
+                "learn-all"
             ).also(::addDrawableChild)
         }
         val inventoryText = translate("screen.list.button.inventory")
@@ -67,15 +80,85 @@ class SkillListScreen(
         }.dimensions(width - 5 - inventoryButtonWidth, 5, inventoryButtonWidth, 20)
             .build()
             .also(::addDrawableChild)
-        val learnText = if (!player.hasLearnedAll()) translate("screen.list.button.learn")
-        else translate("screen.list.button.enhance")
+        val learnText = getLearnButtonMessage()
         val learnButtonWidth = (textRenderer.getWidth(learnText) + 10).coerceAtLeast(50)
         learnButton = ButtonWidget.builder(learnText) {
             client!!.setScreen(SkillChoiceScreen(player) { SkillListScreen(player) })
         }.dimensions(inventoryButton.x - learnButtonWidth - 5, 5, learnButtonWidth, 20)
             .build()
-            .apply { active = !player.choiceData.isEmpty() }
+            .apply {
+                active = !player.choiceData.isEmpty()
+                tooltip = createLearnButtonTooltip(active)
+            }
             .also(::addDrawableChild)
+    }
+
+    override fun tick() {
+        super.tick()
+        skillFilterWidget.tick()
+    }
+
+    private fun addSorterAndFilterButtons() {
+        val config = ClientConfig.get()
+        skillSorterButton = CyclingButtonWidget.builder(SkillSorter::displayName)
+            .initially(config.skillListSorter)
+            .values(SkillSorter.entries)
+            .omitKeyText()
+            .build(5, height - 25, 60, 20, Text.empty())
+            { _, sorter ->
+                config.skillListSorter = sorter
+                config.save()
+                this.skillScroll.refresh()
+            }
+            .also(::addDrawableChild)
+        skillFilterButton = CyclingButtonWidget.builder(SkillFilter::displayName)
+            .initially(skillFilter)
+            .values(SkillFilter.entries)
+            .omitKeyText()
+            .build(
+                skillSorterButton.x + skillSorterButton.width + 5, height - 25, 60, 20, Text.empty()
+            ) { _, filter ->
+                skillFilter = filter
+                this.skillScroll.refresh()
+            }
+            .also(::addDrawableChild)
+        rarityFilterButton = CyclingButtonWidget.builder(RarityFilter::displayName)
+            .initially(rarityFilter)
+            .values(RarityFilter.entries)
+            .omitKeyText()
+            .build(
+                skillFilterButton.x + skillFilterButton.width + 5, height - 25, 60, 20, Text.empty()
+            ) { _, filter ->
+                rarityFilter = filter
+                this.skillScroll.refresh()
+            }
+            .also(::addDrawableChild)
+        skillFilterWidget =
+            TextFieldWidget(textRenderer, skillScroll.x + skillScroll.width - 100, 5, 100, 20, Text.empty()).apply {
+                setMaxLength(64)
+                setChangedListener { skillScroll.refresh() }
+            }.also(::addDrawableChild)
+    }
+
+    private fun testSkillFilter(skill: Skill): Boolean {
+        if (!this::skillFilterWidget.isInitialized) return true
+        val filter = skillFilterWidget.text.lowercase()
+        if (filter.isEmpty()) return true
+        return buildList<String> {
+            val name = skill.name.string
+            add(name)
+            val desc = skill.description.string
+            add(desc)
+            add(skill.id.toString())
+            try {
+                add(ChineseUtils.toPinyin(name))
+                add(ChineseUtils.toFirstChar(name))
+                add(ChineseUtils.toPinyin(desc))
+                add(ChineseUtils.toFirstChar(desc))
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }.any { it.lowercase().contains(filter) }
     }
 
     private fun initEnhancementList() {
@@ -88,20 +171,32 @@ class SkillListScreen(
         }
     }
 
-    private fun createButton(x: Int, y: Int, text: Text, content: String, close: Boolean = false) =
-        ButtonWidget.builder(text) {
+    private fun createButton(
+        rightX: Int,
+        y: Int,
+        text: Text,
+        content: String,
+        close: Boolean = false
+    ): ButtonWidget {
+        val width = (textRenderer.getWidth(text) + 10).coerceAtLeast(50)
+        return ButtonWidget.builder(text) {
             (player as ClientPlayerEntity).networkHandler.sendCommand("skills $content @s")
             if (close) close()
         }.tooltip(Tooltip.of(translate("screen.list.button.tooltip")))
-            .width((textRenderer.getWidth(text) + 10).coerceAtLeast(50))
-            .position(x, y)
+            .width(width)
+            .position(rightX - width, y)
             .build()
+    }
+
+    private fun getLearnAllButtonMessage() =
+        if (player.hasLearnedAll()) translate("screen.list.button.enhanceAll")
+        else translate("screen.list.button.learnAll")
 
     private fun addSkillScroll() {
         skillScroll = SkillContainerWidget(
             client!!, 0, 30,
             width / 2, getBottomY(), 40,
-            { player.learnedSkills },
+            { displaySkills },
             ::renderSkillLine
         ).apply { onClick = ::handleSelectionButton }.also(::addDrawableChild)
     }
@@ -236,7 +331,7 @@ class SkillListScreen(
         }
     }
 
-    private fun getBottomY() = height - if (showCreativeButtons) 60 else 35
+    private fun getBottomY() = height - 60
 
     override fun render(context: DrawContext, mouseX: Int, mouseY: Int, delta: Float) {
         renderBackground(context)
@@ -258,29 +353,14 @@ class SkillListScreen(
             5, 5 + textRenderer.fontHeight + 3, 0xFFFFFF, false
         )
         if (skillScroll.children().isEmpty()) {
-            val emptyText = translate("screen.list.empty")
-            context.drawText(
-                textRenderer,
-                emptyText,
-                width / 4 - textRenderer.getWidth(emptyText) / 2,
-                height / 2,
-                0xFFFFFF,
-                false
-            )
-        }
-        if (!learnButton.active) {
-            val text = if (player.choiceData.isCompleted()) {
-                translate("screen.list.enhancedAll")
-            } else {
-                val requiredLevels = PlayerUtils.calculateLevelRequiredForDrawing(level)
-                translate("screen.list.requiredLevel", requiredLevels)
-            }
+            val text = if (player.learnedSkills.isEmpty()) translate("screen.list.empty")
+            else translate("screen.list.noMatch")
             context.drawText(
                 textRenderer,
                 text,
-                learnButton.x - 5 - textRenderer.getWidth(text),
-                learnButton.y + (learnButton.height - textRenderer.fontHeight) / 2 + 1,
-                11184810,
+                width / 4 - textRenderer.getWidth(text) / 2,
+                height / 2,
+                0xFFFFFF,
                 false
             )
         }
@@ -295,13 +375,27 @@ class SkillListScreen(
             skillScroll.refresh()
         }
         learnButton.active = !player.choiceData.isEmpty()
-        if (player.hasLearnedAll()) {
-            learnButton.message = translate("screen.list.button.enhance")
-        } else {
-            learnButton.message = translate("screen.list.button.learn")
-        }
+        learnButton.message = getLearnButtonMessage()
+        learnButton.tooltip = createLearnButtonTooltip(learnButton.active)
 
         enhancementList.update()
+    }
+
+    private fun createLearnButtonTooltip(active: Boolean) = if (!active) {
+        if (player.choiceData.isCompleted()) {
+            translate("screen.list.enhancedAll")
+        } else {
+            val requiredLevels = PlayerUtils.calculateLevelRequiredForDrawing(player.skillLevel)
+            translate("screen.list.requiredLevel", requiredLevels)
+        }.let { Tooltip.of(it) }
+    } else {
+        null
+    }
+
+    private fun getLearnButtonMessage(): Text = if (player.hasLearnedAll()) {
+        translate("screen.list.button.enhance")
+    } else {
+        translate("screen.list.button.learn")
     }
 
     override fun shouldPause(): Boolean = false
@@ -322,7 +416,7 @@ class SkillListScreen(
         if (enhancementList.keyPressed(keyCode, scanCode, modifiers)) {
             return true
         }
-        if (client!!.options.inventoryKey.matchesKey(keyCode, scanCode)) {
+        if (!skillFilterWidget.isFocused && client!!.options.inventoryKey.matchesKey(keyCode, scanCode)) {
             close()
             return true
         }
@@ -350,6 +444,10 @@ class SkillListScreen(
         }
         if (hasOverlay() && !enhancementList.isMouseOver(mouseX, mouseY)) {
             enhancementList.close()
+            return true
+        }
+        if (button == 1 && skillFilterWidget.isMouseOver(mouseX, mouseY)) {
+            skillFilterWidget.text = ""
             return true
         }
         return !hasOverlay() && super.mouseClicked(mouseX, mouseY, button)

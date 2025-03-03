@@ -85,7 +85,7 @@ class SwordSoulGuardingSkill : Skill(
         }
     }
 
-    override fun getMaxUseTime(player: PlayerEntity): Int = guardDuration.get(player).toInt()
+    override fun getMaxUseTime(player: PlayerEntity): Int = guardDuration.get(player)
 
     override fun serverTick(player: ServerPlayerEntity, usedTime: Int) {
         super.serverTick(player, usedTime)

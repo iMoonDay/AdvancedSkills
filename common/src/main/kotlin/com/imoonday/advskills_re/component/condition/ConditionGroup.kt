@@ -20,13 +20,39 @@ class ConditionGroup(val conditions: List<List<ObtainingCondition>> = emptyList(
 
     fun isNotEmpty(): Boolean = conditions.isNotEmpty() || conditions.any { it.isNotEmpty() }
 
+    class Builder {
+
+        private val conditions = mutableListOf<MutableList<ObtainingCondition>>()
+        private var currentList: MutableList<ObtainingCondition>? = null
+
+        fun and(vararg conditions: ObtainingCondition): Builder {
+            var list = currentList
+            if (list == null) {
+                list = next()
+            }
+            list.addAll(conditions)
+            return this
+        }
+
+        fun or(): Builder {
+            next()
+            return this
+        }
+
+        private fun next(): MutableList<ObtainingCondition> {
+            val list = mutableListOf<ObtainingCondition>()
+            conditions.add(list)
+            currentList = list
+            return list
+        }
+
+        fun build(): ConditionGroup = ConditionGroup(conditions.map { it.toList() })
+    }
+
     companion object {
 
         @JvmStatic
-        fun create(block: MutableList<MutableList<ObtainingCondition>>.() -> Unit): ConditionGroup {
-            val conditions = mutableListOf<MutableList<ObtainingCondition>>().apply(block)
-            return ConditionGroup(conditions.map { it.toList() })
-        }
+        fun builder(): Builder = Builder()
 
         @JvmStatic
         fun fromNbt(nbtList: NbtList): ConditionGroup = ConditionGroup(nbtList.mapNotNull { it as? NbtList }

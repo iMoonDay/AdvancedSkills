@@ -9,8 +9,8 @@ import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.network.*
 import com.imoonday.advskills_re.network.s2c.*
 import com.imoonday.advskills_re.skill.*
+import com.imoonday.advskills_re.skill.config.*
 import com.imoonday.advskills_re.skill.enums.*
-import com.imoonday.advskills_re.skill.config.SkillConfig
 import com.imoonday.advskills_re.util.*
 import com.mojang.logging.*
 import me.shedaniel.clothconfig2.api.*
@@ -306,7 +306,7 @@ class ModConfigScreenFactory {
             val skillConfigEntry =
                 entryBuilder.startSubCategory(translate("screen.config.skillConfig"))
 
-            val skillConfig = globalConfig.serverConfig
+            val skillConfig = globalConfig.worldConfig
 
             skillConfigEntry.add(
                 entryBuilder.startDoubleField(
@@ -341,6 +341,15 @@ class ModConfigScreenFactory {
                         skillConfig.skillBlackList.clear()
                         skillConfig.skillBlackList.addAll(it)
                     }
+                    .build()
+            )
+
+            skillConfigEntry.add(
+                entryBuilder.startBooleanToggle(
+                    translate("screen.config.skillXpOnlyFromExperienceOrb"),
+                    skillConfig.skillXpOnlyFromExperienceOrb
+                ).setDefaultValue(true)
+                    .setSaveConsumer { skillConfig.skillXpOnlyFromExperienceOrb = it }
                     .build()
             )
 
@@ -401,6 +410,17 @@ class ModConfigScreenFactory {
                 ).setDefaultValue(SkillSorter.DEFAULT)
                     .setEnumNameProvider { (it as SkillSorter).displayName }
                     .setSaveConsumer { clientConfig.skillSorter = it }
+                    .build()
+            )
+
+            addEntry(
+                entryBuilder.startEnumSelector(
+                    translate("screen.config.skillListSorter"),
+                    SkillSorter::class.java,
+                    clientConfig.skillListSorter
+                ).setDefaultValue(SkillSorter.DEFAULT)
+                    .setEnumNameProvider { (it as SkillSorter).displayName }
+                    .setSaveConsumer { clientConfig.skillListSorter = it }
                     .build()
             )
 

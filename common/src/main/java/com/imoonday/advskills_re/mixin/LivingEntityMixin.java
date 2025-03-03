@@ -183,13 +183,6 @@ public abstract class LivingEntityMixin extends EntityMixin {
         getPropertyComponent().onEffectsChanged();
     }
 
-//    @Inject(method = "canSee", at = @At("HEAD"), cancellable = true)
-//    public void advskills_re$canSee(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-//        if (entity instanceof PlayerEntity player && SkillTriggerHandler.isDisguising(player)) {
-//            cir.setReturnValue(false);
-//        }
-//    }
-
     @Inject(method = "canTarget(Lnet/minecraft/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)
     public void advskills_re$canTarget(LivingEntity target, CallbackInfoReturnable<Boolean> cir) {
         if (target instanceof PlayerEntity player && SkillTriggerHandler.isDisguising(player)) {
