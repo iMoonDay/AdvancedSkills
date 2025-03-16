@@ -67,10 +67,11 @@ class SkillContainer(
             false
         }
 
-    fun forgetAll(unequipCallback: (slot: SkillSlot) -> Unit = { _ -> }) {
+    fun forgetAll(unequipCallback: (slot: SkillSlot, skill: Skill) -> Unit = { _, _ -> }) {
         slots.forEach { (_, slot) ->
+            val skill = slot.skill
             slot.unequip()
-            unequipCallback(slot)
+            unequipCallback(slot, skill)
         }
         skills.clear()
     }

@@ -946,6 +946,12 @@ advskills_re:
       min_hunger:
         name: Level Enhancement
         description: '%s Min Food Level'
+    blood_barrier:
+      name: Blood Barrier
+      description: When damage causes the health to decrease, the damage absorption is obtained equal to the current loss of health, but it will gradually disappear over time
+      reducing_interval:
+        name: Interval Enhancement
+        description: '%s Disappearance Interval'
   skillType:
     attack: Attack
     defense: Defense
@@ -1019,6 +1025,12 @@ advskills_re:
     stat:
       normal: 'Stat %s %s: %d'
       withName: '%s: %d'
+    dayTime: 'Day Time: %s'
+    hasStatusEffect:
+      normal: 'Has Status Effect: %s'
+      withDuration: 'Has Status Effect: %s (Duration: %d)'
+      withLevel: 'Has Status Effect: %s (Level: %d)'
+      withDurationAndLevel: 'Has Status Effect: %s (Duration: %d, Level: %d)'
   screen:
     gallery:
       title: Skill Atlas

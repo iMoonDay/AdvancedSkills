@@ -29,10 +29,8 @@ object SkillTriggerHandler {
         source: DamageSource,
         player: ServerPlayerEntity,
         attacker: LivingEntity?,
-    ): Float {
-        var newAmount = amount
-        player.forEachTrigger<DamageTrigger> { newAmount = it.onDamaged(newAmount, source, player, attacker) }
-        return newAmount
+    ): Float = player.foldTriggers<DamageTrigger, Float>(amount) { acc, trigger ->
+        trigger.onDamaged(acc, source, player, attacker)
     }
 
     @JvmStatic
@@ -44,13 +42,10 @@ object SkillTriggerHandler {
     ): Boolean = player.anyTrigger<DamageTrigger> { it.ignoreDamage(amount, source, player, attacker) }
 
     @JvmStatic
-    fun onAttack(amount: Float, source: DamageSource, player: ServerPlayerEntity, target: LivingEntity): Float {
-        var newAmount = amount
-        player.forEachTrigger<AttackTrigger> {
-            newAmount = it.onAttack(newAmount, source, player, target)
+    fun onAttack(amount: Float, source: DamageSource, player: ServerPlayerEntity, target: LivingEntity): Float =
+        player.foldTriggers<AttackTrigger, Float>(amount) { acc, trigger ->
+            trigger.onAttack(acc, source, player, target)
         }
-        return newAmount
-    }
 
     @JvmStatic
     fun serverTick(player: ServerPlayerEntity) = player.run {
@@ -66,11 +61,10 @@ object SkillTriggerHandler {
     }
 
     @JvmStatic
-    fun onFall(amount: Int, player: ServerPlayerEntity, fallDistance: Float, damageMultiplier: Float): Int {
-        var newAmount = amount
-        player.forEachTrigger<FallTrigger> { newAmount = it.onFall(newAmount, player, fallDistance, damageMultiplier) }
-        return newAmount
-    }
+    fun onFall(amount: Int, player: ServerPlayerEntity, fallDistance: Float, damageMultiplier: Float): Int =
+        player.foldTriggers<FallTrigger, Int>(amount) { acc, trigger ->
+            trigger.onFall(acc, player, fallDistance, damageMultiplier)
+        }
 
     @JvmStatic
     fun onStart(player: ServerPlayerEntity, skill: Skill) {
@@ -119,11 +113,10 @@ object SkillTriggerHandler {
             .maxOrNull()
 
     @JvmStatic
-    fun getMovementInFluid(player: PlayerEntity, tag: TagKey<Fluid>, speed: Double): Double {
-        var newSpeed = speed
-        player.forEachTrigger<FluidMovementTrigger> { newSpeed = it.getMovementInFluid(player, tag, newSpeed) }
-        return newSpeed
-    }
+    fun getMovementInFluid(player: PlayerEntity, tag: TagKey<Fluid>, speed: Double): Double =
+        player.foldTriggers<FluidMovementTrigger, Double>(speed) { acc, trigger ->
+            trigger.getMovementInFluid(player, tag, acc)
+        }
 
     @JvmStatic
     fun ignoreFluid(player: PlayerEntity, tag: TagKey<Fluid>): Boolean =
@@ -142,11 +135,10 @@ object SkillTriggerHandler {
         player.anyTrigger<InvisibilityTrigger> { it.isInvisibleTo(player, otherPlayer) }
 
     @JvmStatic
-    fun getItemMaxUseTimeMultiplier(player: PlayerEntity, stack: ItemStack): Float {
-        var multiplier = 1.0f
-        player.forEachTrigger<ItemMaxUseTimeTrigger> { multiplier += it.getItemMaxUseTimeMultiplier(player, stack) }
-        return multiplier.coerceAtLeast(0f)
-    }
+    fun getItemMaxUseTimeMultiplier(player: PlayerEntity, stack: ItemStack): Float =
+        player.foldTriggers<ItemMaxUseTimeTrigger, Float>(1.0f) { acc, trigger ->
+            acc + trigger.getItemMaxUseTimeMultiplier(player, stack)
+        }.coerceAtLeast(0f)
 
     @JvmStatic
     fun cannotHaveStatusEffect(player: PlayerEntity, effect: StatusEffectInstance): Boolean =
@@ -157,19 +149,17 @@ object SkillTriggerHandler {
         player.anyTrigger<FlipUpsideDownTrigger> { it.shouldFlipUpsideDown(player) }
 
     @JvmStatic
-    fun getEyeHeight(player: PlayerEntity, original: Float, pose: EntityPose, dimensions: EntityDimensions): Float {
-        var height = original
-        player.forEachTrigger<EyeHeightTrigger> { height = it.getEyeHeight(player, height, pose, dimensions) }
-        return height
-    }
+    fun getEyeHeight(player: PlayerEntity, original: Float, pose: EntityPose, dimensions: EntityDimensions): Float =
+        player.foldTriggers<EyeHeightTrigger, Float>(original) { acc, trigger ->
+            trigger.getEyeHeight(player, acc, pose, dimensions)
+        }
 
     @JvmStatic
     fun postStop(player: PlayerEntity) = player.forEachTrigger<StopTrigger> { it.postStop(player) }
 
     @JvmStatic
     fun shouldInvertJump(player: PlayerEntity): Boolean =
-        player.getTriggers<InvertInputTrigger>()
-            .map { it.shouldInvertJump(player) }.any { it }
+        player.anyTrigger<InvertInputTrigger> { it.shouldInvertJump(player) }
 
     @JvmStatic
     fun shouldInvertSneak(player: PlayerEntity): Boolean =
@@ -215,11 +205,10 @@ object SkillTriggerHandler {
         player.anyTrigger<GravityTrigger> { it.shouldIgnoreGravity(player) }
 
     @JvmStatic
-    fun onFoodLevelChange(player: PlayerEntity, level: Int): Int {
-        var newLevel = level
-        player.forEachTrigger<HungerTrigger> { newLevel = it.onFoodLevelChange(player, newLevel) }
-        return newLevel
-    }
+    fun onFoodLevelChange(player: PlayerEntity, level: Int): Int =
+        player.foldTriggers<HungerTrigger, Int>(level) { acc, trigger ->
+            trigger.onFoodLevelChange(player, acc)
+        }
 
     @JvmStatic
     fun isSaveMoving(player: PlayerEntity): Boolean =

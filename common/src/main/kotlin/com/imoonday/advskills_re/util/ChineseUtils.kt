@@ -6,6 +6,7 @@ import net.sourceforge.pinyin4j.format.exception.*
 
 object ChineseUtils {
 
+    @JvmStatic
     fun toFirstChar(chinese: String): String {
         val pinyinStr = StringBuilder()
         val newChar = chinese.toCharArray() //转为单个字符
@@ -26,6 +27,7 @@ object ChineseUtils {
         return pinyinStr.toString()
     }
 
+    @JvmStatic
     fun toPinyin(chinese: String): String {
         val pinyinStr = StringBuilder()
         val newChar = chinese.toCharArray()

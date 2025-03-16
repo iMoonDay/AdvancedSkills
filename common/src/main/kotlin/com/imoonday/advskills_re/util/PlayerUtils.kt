@@ -189,18 +189,16 @@ fun PlayerEntity.forget(skill: Skill, message: Boolean = true): Boolean =
         }
         syncData()
     }) { slot, result ->
-        if (result && this is ServerPlayerEntity && slot is UnequipTrigger) {
-            slot.postUnequipped(this, slot)
-            stopUsing(skill)
+        if (result && this is ServerPlayerEntity && skill is UnequipTrigger) {
+            skill.postUnequipped(this, slot)
         }
     }
 
 fun PlayerEntity.forgetAll() {
     if (skillContainer.getAllSkills().isNotEmpty()) {
-        skillContainer.forgetAll {
-            if (this is ServerPlayerEntity && it is UnequipTrigger) {
-                it.postUnequipped(this, it)
-                stopUsing(it.skill)
+        skillContainer.forgetAll { slot, skill ->
+            if (this is ServerPlayerEntity && skill is UnequipTrigger) {
+                skill.postUnequipped(this, slot)
             }
         }
         syncData()
@@ -653,6 +651,11 @@ inline fun <reified T : SkillTrigger> PlayerEntity.anyTrigger(mapper: (T) -> Boo
 
 inline fun <reified T : SkillTrigger> PlayerEntity.allTriggers(mapper: (T) -> Boolean): Boolean =
     getTriggers<T>().map(mapper).all { it }
+
+inline fun <reified T : SkillTrigger, R> PlayerEntity.foldTriggers(
+    initial: R,
+    operation: (acc: R, trigger: T) -> R
+): R = getTriggers<T>().fold(initial, operation)
 
 /**
  * @return The angle between the player and the given position, between 0 to π

@@ -21,11 +21,14 @@ data class RangedInt(val min: Int, val max: Int) : Predicate<Number> {
         return tag
     }
 
-    override fun test(value: Number): Boolean = value in min..max
+    override fun test(value: Number): Boolean {
+        val longValue = value.toLong()
+        return longValue >= min.toLong() && longValue <= max.toLong()
+    }
 
     override fun toString(): String = when {
         min == max -> "$min"
-        min == Int.MIN_VALUE && max == Int.MAX_VALUE -> "any"
+        min == Int.MIN_VALUE && max == Int.MAX_VALUE -> "*"
         min == Int.MIN_VALUE -> "..$max"
         max == Int.MAX_VALUE -> "$min.."
         else -> "$min..$max"
@@ -39,7 +42,7 @@ data class RangedInt(val min: Int, val max: Int) : Predicate<Number> {
 
         @JvmStatic
         fun parse(range: String): RangedInt {
-            if (range == "any") {
+            if (range == "*") {
                 return RangedInt()
             } else if (range.toIntOrNull() != null) {
                 return RangedInt(range.toInt())

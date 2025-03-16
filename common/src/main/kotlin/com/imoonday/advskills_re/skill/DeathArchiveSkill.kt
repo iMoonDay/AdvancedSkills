@@ -49,13 +49,12 @@ class DeathArchiveSkill : Skill(
                 NbtUtils.readGlobalPosFromTag(player.getActiveData()).ifPresent { globalPos ->
                     player.server.getWorld(globalPos.dimension)?.let { world ->
                         val pos = Vec3d.ofBottomCenter(globalPos.pos)
-                        teleportSound.playSoundToClient(player)
-                        teleportSound.playSoundAt(world, player.blockPos, player)
+                        teleportSound.playSoundAt(world, player.blockPos)
                         player.teleport(world, pos.x, pos.y, pos.z, emptySet(), player.yaw, player.pitch)
                         while (!world.isSpaceEmpty(player) && player.y < world.topY) {
                             player.teleport(player.x, player.y + 1.0, player.z)
                         }
-                        teleportSound.playSoundAt(world, player.blockPos, player)
+                        teleportSound.playSoundFromEntity(player)
                     }
                 }
                 player.getActiveData().putBoolean(NBT_INVULNERABLE_STATE, true)

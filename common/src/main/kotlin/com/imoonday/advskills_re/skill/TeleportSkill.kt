@@ -49,9 +49,9 @@ class TeleportSkill : Skill(
             }
             val velocity = velocity
             val prevPos = centerPos
-            teleportSound.playSoundAt(world, blockPos, this)
-            teleportSound.playSoundToClient(this)
+            teleportSound.playSoundAt(world, blockPos)
             requestTeleportOffset(offset.x, offset.y, offset.z)
+            teleportSound.playSoundFromEntity(this)
             this.velocity = velocity
             updateVelocity()
             spawnParticles(ParticleTypes.LARGE_SMOKE, false, prevPos, 10, width / 2.0, height / 2.0, width / 2.0, 0.1)

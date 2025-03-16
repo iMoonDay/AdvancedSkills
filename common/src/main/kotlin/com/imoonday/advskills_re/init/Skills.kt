@@ -309,6 +309,9 @@ object Skills {
     @JvmField
     val FOODLESS = register(::FoodlessSkill)
 
+    @JvmField
+    val BLOOD_BARRIER = register(::BloodBarrierSkill)
+
     @JvmStatic
     fun init() = Unit
 

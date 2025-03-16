@@ -94,8 +94,7 @@ class ReturnSkill : LongPressSkill(
             return UseResult.fail(failedMessage)
         }
         val (spawnAngle, world, targetPos) = getTeleportInfo(player)
-        returnSound.playSoundAt(player.world, player.blockPos, player)
-        returnSound.playSoundToClient(player)
+        returnSound.playSoundAt(player.world, player.blockPos)
         player.teleport(
             world, targetPos.x, targetPos.y, targetPos.z,
             emptySet(),
@@ -104,6 +103,7 @@ class ReturnSkill : LongPressSkill(
         while (!world.isSpaceEmpty(player) && player.y < world.topY) {
             player.teleport(player.x, player.y + 1.0, player.z)
         }
+        returnSound.playSoundFromEntity(player)
         return UseResult.success()
     }
 

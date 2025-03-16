@@ -10,7 +10,7 @@ class ConditionGroup(val conditions: List<List<ObtainingCondition>> = emptyList(
 
     fun copy(): ConditionGroup = ConditionGroup(conditions.map { it.toList() })
 
-    fun test(player: PlayerEntity): Boolean = conditions.any { list -> list.all { it.test(player) } }
+    fun test(player: PlayerEntity): Boolean = isEmpty() || conditions.any { list -> list.all { it.test(player) } }
 
     fun joinToString(): String = conditions.joinToString(" | ") { list ->
         list.joinToString(" & ") { "[${it.description.string}]" }

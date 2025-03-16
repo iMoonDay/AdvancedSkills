@@ -39,16 +39,20 @@ object ClientTriggerHandler {
     fun shouldInvertInput(): Pair<Boolean, Boolean> {
         val player = clientPlayer ?: return false to false
         return player.getTriggers<InvertInputTrigger>().run {
-            map { it.shouldInvertHorizontalInput(player) }.any { it } to map { it.shouldInvertVerticalInput(player) }.any { it }
+            map { it.shouldInvertHorizontalInput(player) }.any { it } to map {
+                it.shouldInvertVerticalInput(
+                    player
+                )
+            }.any { it }
         }
     }
 
     @JvmStatic
     fun getCameraMovement(original: Float): Float {
-        var movement = original
         val player = clientPlayer
-        player?.forEachTrigger<CameraUpdateMovementTrigger> { movement = it.getDelta(movement, player) }
-        return movement
+        return player?.foldTriggers<CameraUpdateMovementTrigger, Float>(original) { acc, trigger ->
+            trigger.getDelta(acc, player)
+        } ?: original
     }
 
     @JvmStatic

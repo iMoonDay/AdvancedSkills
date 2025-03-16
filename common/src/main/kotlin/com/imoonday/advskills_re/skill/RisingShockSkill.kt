@@ -64,6 +64,11 @@ class RisingShockSkill : Skill(
         super.serverTick(player, usedTime)
     }
 
+    override fun onStop(player: ServerPlayerEntity) {
+        super.onStop(player)
+        player.startCooling()
+    }
+
     private fun PlayerEntity.getRiseSpeed(): Double {
         val multiplier = riseSpeed.get(this)
         return max(velocity.y, 0.5) * multiplier

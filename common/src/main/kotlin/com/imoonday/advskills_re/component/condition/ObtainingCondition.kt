@@ -14,13 +14,6 @@ import net.minecraft.text.*
 import java.util.function.*
 import kotlin.jvm.optionals.*
 
-//1. 探索结构
-//2. 时间条件
-//3. 状态效果
-//4. 交易次数
-//5. 移动距离
-//6. 玩家血量/饱食度
-//7. 天气条件
 sealed class ObtainingCondition : Predicate<PlayerEntity> {
 
     abstract val description: Text
@@ -484,6 +477,110 @@ sealed class ObtainingCondition : Predicate<PlayerEntity> {
         }
     }
 
+    class DayTime(val time: RangedInt) : ObtainingCondition() {
+
+        override val description: Text = translate("obtainingCondition.dayTime", time)
+
+        override fun test(player: PlayerEntity): Boolean = player.world.timeOfDay inRange time
+
+        override fun toNbt() = NbtCompound().apply {
+            putInt(NBT_TYPE_KEY, 22)
+            time.writeNbt(this)
+        }
+
+        override fun toJson() = JsonObject().apply {
+            addProperty("time", time.toString())
+        }
+    }
+
+    class HasStatusEffect(val effect: String, val duration: RangedInt? = null, val level: RangedInt? = null) :
+        ObtainingCondition() {
+
+        override val description: Text
+            get() {
+                val id = effect.toIdentifier()
+                val name = Registries.STATUS_EFFECT.get(id)?.name ?: effect
+                return if (level == null) {
+                    if (duration == null) translate("obtainingCondition.hasStatusEffect.normal", name)
+                    else translate("obtainingCondition.hasStatusEffect.withDuration", name, duration)
+                } else if (duration == null) {
+                    translate("obtainingCondition.hasStatusEffect.withLevel", name, level)
+                } else {
+                    translate("obtainingCondition.hasStatusEffect.withDurationAndLevel", name, duration, level)
+                }
+            }
+
+        override fun test(player: PlayerEntity): Boolean {
+            val id = effect.toIdentifier()
+            val effect = Registries.STATUS_EFFECT.get(id) ?: return false
+            val statusEffect = player.getStatusEffect(effect)
+            return statusEffect != null
+                && (duration == null || statusEffect.duration inRange duration)
+                && (level == null || statusEffect.amplifier inRange level)
+        }
+
+        override fun toNbt() = NbtCompound().apply {
+            putInt(NBT_TYPE_KEY, 23)
+            putString("effect", effect)
+            duration?.let { put("duration", it.writeNbt()) }
+            level?.let { put("level", it.writeNbt()) }
+        }
+
+        override fun toJson() = JsonObject().apply {
+            addProperty("effect", effect)
+            duration?.let { addProperty("duration", it.toString()) }
+            level?.let { addProperty("level", it.toString()) }
+        }
+    }
+
+    class PlayerHealth(val health: RangedInt) : ObtainingCondition() {
+
+        override val description: Text = translate("obtainingCondition.playerHealth", health)
+
+        override fun test(player: PlayerEntity): Boolean = player.health inRange health
+
+        override fun toNbt() = NbtCompound().apply {
+            putInt(NBT_TYPE_KEY, 24)
+            health.writeNbt(this)
+        }
+
+        override fun toJson() = JsonObject().apply {
+            addProperty("health", health.toString())
+        }
+    }
+
+    class PlayerFood(val food: RangedInt) : ObtainingCondition() {
+
+        override val description: Text = translate("obtainingCondition.playerFood", food)
+
+        override fun test(player: PlayerEntity): Boolean = player.hungerManager.foodLevel inRange food
+
+        override fun toNbt() = NbtCompound().apply {
+            putInt(NBT_TYPE_KEY, 25)
+            food.writeNbt(this)
+        }
+
+        override fun toJson() = JsonObject().apply {
+            addProperty("food", food.toString())
+        }
+    }
+
+    class PlayerSaturation(val saturation: RangedInt) : ObtainingCondition() {
+
+        override val description: Text = translate("obtainingCondition.playerSaturation", saturation)
+
+        override fun test(player: PlayerEntity): Boolean = player.hungerManager.saturationLevel inRange saturation
+
+        override fun toNbt() = NbtCompound().apply {
+            putInt(NBT_TYPE_KEY, 26)
+            saturation.writeNbt(this)
+        }
+
+        override fun toJson() = JsonObject().apply {
+            addProperty("saturation", saturation.toString())
+        }
+    }
+
     companion object {
 
         private val LOGGER = LogUtils.getLogger()
@@ -530,6 +627,17 @@ sealed class ObtainingCondition : Predicate<PlayerEntity> {
             19 -> Scoreboard(nbt.getString("scoreboard"), nbt.getRangedInt("value"))
             20 -> Advancement(nbt.getString("achievement"))
             21 -> Stat(nbt.getString("stat"), nbt.getString("id"), nbt.getRangedInt("value"))
+            22 -> DayTime(nbt.getRangedInt("time"))
+            23 -> HasStatusEffect(
+                nbt.getString("effect"),
+                if (nbt.contains("duration")) nbt.getRangedInt("duration") else null,
+                if (nbt.contains("level")) nbt.getRangedInt("level") else null
+            )
+
+            24 -> PlayerHealth(nbt.getRangedInt("health"))
+            25 -> PlayerFood(nbt.getRangedInt("food"))
+            26 -> PlayerSaturation(nbt.getRangedInt("saturation"))
+
             else -> null
         }
 
@@ -592,6 +700,17 @@ sealed class ObtainingCondition : Predicate<PlayerEntity> {
                     json.has("advancement") -> Advancement(json["advancement"].asString)
                     json.has("stat") && json.has("id") ->
                         Stat(json["stat"].asString, json["id"].asString, json.getRangedInt("value"))
+
+                    json.has("time") -> DayTime(json.getRangedInt("time"))
+                    json.has("effect") -> HasStatusEffect(
+                        json["effect"].asString,
+                        if (json.has("duration")) json.getRangedInt("duration") else null,
+                        if (json.has("level")) json.getRangedInt("level") else null
+                    )
+
+                    json.has("health") -> PlayerHealth(json.getRangedInt("health"))
+                    json.has("food") -> PlayerFood(json.getRangedInt("food"))
+                    json.has("saturation") -> PlayerSaturation(json.getRangedInt("saturation"))
 
                     else -> null
                 }

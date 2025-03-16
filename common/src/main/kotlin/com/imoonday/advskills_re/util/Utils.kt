@@ -28,7 +28,7 @@ fun StatusEffectInstance.setDuration(duration: Int) {
     (this as StatusEffectInstanceAccessor).setDuration(duration)
 }
 
-val Box.blockPosSet: Set<BlockPos>
+val Box.blockPosSequence: Sequence<BlockPos>
     get() {
         val set = mutableSetOf<BlockPos>()
         for (x in floor(minX).toInt()..floor(maxX).toInt()) {
@@ -38,7 +38,7 @@ val Box.blockPosSet: Set<BlockPos>
                 }
             }
         }
-        return set
+        return set.asSequence()
     }
 
 fun id(name: String): Identifier = Identifier(MOD_ID, name)

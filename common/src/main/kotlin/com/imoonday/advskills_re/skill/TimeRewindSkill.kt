@@ -40,10 +40,9 @@ class TimeRewindSkill : LongPressSkill(
         NbtUtils.readEntityPositionFromTag(data)?.let {
             data.getString(NBT_DIMENSION).toIdentifier()?.let { id ->
                 player.server.getWorld(RegistryKey.of(RegistryKeys.WORLD, id))?.let { world ->
-                    rewindSound.playSoundAt(world, player.blockPos, player)
-                    rewindSound.playSoundToClient(player)
+                    rewindSound.playSoundAt(world, player.blockPos)
                     player.teleport(world, it.x, it.y, it.z, emptySet(), player.yaw, player.pitch)
-                    rewindSound.playSoundAt(world, player.blockPos, player)
+                    rewindSound.playSoundFromEntity(player)
                 }
             }
         }

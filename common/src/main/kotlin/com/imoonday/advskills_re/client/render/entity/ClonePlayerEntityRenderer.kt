@@ -33,6 +33,7 @@ class ClonePlayerEntityRenderer(
         defaultOuterArmor,
         ctx.modelManager
     )
+    private var texture: Identifier? = null
 
     init {
         this.addFeature(armorFeatureRenderer)
@@ -42,7 +43,7 @@ class ClonePlayerEntityRenderer(
     }
 
     override fun getTexture(entity: ClonePlayerEntity): Identifier =
-        client?.networkHandler?.getPlayerListEntry(entity.playerUUID)?.run {
+        texture ?: (client?.networkHandler?.getPlayerListEntry(entity.playerUUID)?.run {
             val slim = this.model == "slim"
             super.model = if (slim) slimModel else defaultModel
             armorFeatureRenderer.innerModel = if (slim) slimInnerArmor else defaultInnerArmor
@@ -55,7 +56,7 @@ class ClonePlayerEntityRenderer(
             armorFeatureRenderer.innerModel = if (slim) slimInnerArmor else defaultInnerArmor
             armorFeatureRenderer.outerModel = if (slim) slimOuterArmor else defaultOuterArmor
             DefaultSkinHelper.getTexture(entity.playerUUID)
-        }
+        }).also { texture = it }
 
     override fun getPositionOffset(entity: ClonePlayerEntity, f: Float): Vec3d =
         if (entity.isInSneakingPose) Vec3d(0.0, -0.125, 0.0) else super.getPositionOffset(entity, f)
@@ -63,9 +64,5 @@ class ClonePlayerEntityRenderer(
     override fun scale(entity: ClonePlayerEntity, matrices: MatrixStack, amount: Float) {
         val g = 0.9375f
         matrices.scale(g, g, g)
-    }
-
-    override fun getHandSwingProgress(entity: ClonePlayerEntity, tickDelta: Float): Float {
-        return super.getHandSwingProgress(entity, tickDelta)
     }
 }

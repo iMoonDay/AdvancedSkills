@@ -52,9 +52,10 @@ class PiercingSkill : Skill(
     }
 
     override fun onStop(player: ServerPlayerEntity) {
+        super.onStop(player)
         player.velocity = Vec3d.ZERO
         player.updateVelocity()
-        super.onStop(player)
+        player.startCooling()
     }
 
     override fun getMaxUseTime(player: PlayerEntity): Int = pierceDuration.get(player)

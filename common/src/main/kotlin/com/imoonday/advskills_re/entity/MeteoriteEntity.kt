@@ -47,7 +47,7 @@ class MeteoriteEntity(type: EntityType<out MeteoriteEntity>, world: World) : Ent
         val velocity = velocity
         val box = boundingBox
         if (!world.isClient) {
-            val collideCount = box.blockPosSet
+            val collideCount = box.blockPosSequence
                 .filter { !world.getBlockState(it).isAir && world.getBlockState(it).fluidState.isEmpty }
                 .count { world.breakBlock(it, this.radius <= 50, this) }
             if (shouldExplode(collideCount)) {

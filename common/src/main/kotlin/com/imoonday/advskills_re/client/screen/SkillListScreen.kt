@@ -188,9 +188,7 @@ class SkillListScreen(
             .build()
     }
 
-    private fun getLearnAllButtonMessage() =
-        if (player.hasLearnedAll()) translate("screen.list.button.enhanceAll")
-        else translate("screen.list.button.learnAll")
+    private fun getLearnAllButtonMessage() = translate("screen.list.button.learnAll")
 
     private fun addSkillScroll() {
         skillScroll = SkillContainerWidget(

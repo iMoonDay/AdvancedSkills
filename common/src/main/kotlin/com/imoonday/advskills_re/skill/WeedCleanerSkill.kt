@@ -34,7 +34,7 @@ class WeedCleanerSkill : Skill(
         val userPos = user.pos
         val cleanRange = cleanRange.get(user)
         val weedBlocks = weedBlocks.get()
-        user.boundingBox.expand(cleanRange).blockPosSet.forEach { pos ->
+        user.boundingBox.expand(cleanRange).blockPosSequence.forEach { pos ->
             val state = world.getBlockState(pos)
             val id = Registries.BLOCK.getId(state.block).toString()
             if (weedBlocks.contains(id)) {

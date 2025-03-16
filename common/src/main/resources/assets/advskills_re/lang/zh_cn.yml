@@ -946,6 +946,12 @@ advskills_re:
       min_hunger:
         name: 饱食度增幅
         description: '%s 最低饱食度'
+    blood_barrier:
+      name: 血之屏障
+      description: 当受到伤害导致血量降低时，获得与当前已失去血量等量的伤害吸收，但会随着时间逐渐消失
+      reducing_interval:
+        name: 间隔增幅
+        description: '%s 消失间隔时长'
   skillType:
     attack: 攻击
     defense: 防御
@@ -1019,6 +1025,12 @@ advskills_re:
     stat:
       normal: '统计信息 %s %s 的值: %d'
       withName: '%s: %d'
+    dayTime: '当前时间: %s'
+    hasStatusEffect:
+      normal: '拥有状态效果: %s'
+      withDuration: '拥有状态效果: %s (持续时间: %d)'
+      withLevel: '拥有状态效果: %s (等级: %d)'
+      withDurationAndLevel: '拥有状态效果: %s (持续时间: %d, 等级: %d)'
   screen:
     gallery:
       title: 技能图鉴

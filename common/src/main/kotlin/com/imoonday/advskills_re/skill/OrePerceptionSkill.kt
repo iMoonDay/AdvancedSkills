@@ -61,7 +61,7 @@ class OrePerceptionSkill : Skill(
         val world = player.world
         val range = range.get(player)
         val oreBlocks = oreBlocks.get()
-        player.boundingBox.expand(range).blockPosSet
+        player.boundingBox.expand(range).blockPosSequence
             .filter { pos -> world.isChunkLoaded(pos) }
             .filter { pos ->
                 val state = world.getBlockState(pos)

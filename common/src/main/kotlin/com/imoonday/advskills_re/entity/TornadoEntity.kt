@@ -30,8 +30,9 @@ class TornadoEntity(type: EntityType<out ProjectileEntity>, world: World) :
         world.getOtherEntities(owner, boundingBox.expand(1.0)) { it is LivingEntity }.forEach {
             it.addVelocity(velocity)
         }
-        val posSet = boundingBox.expand(1.0).blockPosSet
-        posSet.filter { world.getBlockState(it).block.hardness == 0f }
+        boundingBox.expand(1.0)
+            .blockPosSequence
+            .filter { world.getBlockState(it).block.hardness == 0f }
             .forEach { world.breakBlock(it, true, this) }
         if (world.getBlockCollisions(this, boundingBox).toList().isNotEmpty()) {
             (world as? ServerWorld)?.spawnParticles(

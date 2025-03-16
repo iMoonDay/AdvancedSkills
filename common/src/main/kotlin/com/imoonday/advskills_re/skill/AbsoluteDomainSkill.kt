@@ -52,7 +52,7 @@ class AbsoluteDomainSkill : Skill(
         val hardnessRange = data.getFloat(NBT_MIN_HARDNESS)..<data.getFloat(NBT_MAX_HARDNESS)
         val abovePlayerY = data.getBoolean(NBT_ABOVE_PLAYER_Y)
 
-        player.boundingBox.expand(range).blockPosSet.filter {
+        player.boundingBox.expand(range).blockPosSequence.filter {
             val hardness = world.getBlockState(it).getHardness(world, it)
             hardness in hardnessRange && (!abovePlayerY || it.y >= player.blockY)
         }.forEach {

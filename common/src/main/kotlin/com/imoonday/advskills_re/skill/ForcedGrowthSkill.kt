@@ -50,8 +50,7 @@ class ForcedGrowthSkill : Skill(
         val chance = growthChance.get(user)
         val random = user.random
         val result = user.boundingBox.expand(range)
-            .blockPosSet
-            .asSequence()
+            .blockPosSequence
             .mapNotNull {
                 val state = world.getBlockState(it)
                 if (state.block is CropBlock) it to state else null
