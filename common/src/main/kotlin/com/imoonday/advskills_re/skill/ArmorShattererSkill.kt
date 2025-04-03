@@ -24,7 +24,7 @@ class ArmorShattererSkill : Skill(
     private val selfImmune = param("self_immune", false)
         .enhance()
         .build()
-    private val launchSound = param("launch_sound", ModSounds.FIRE.get()).build()
+    private val launchSound = param("launch_sound", ModSounds.FIRE).build()
     private val projectileCount = param("projectile_count", 1)
         .enhance("count")
         .value(1.0)

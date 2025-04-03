@@ -3,8 +3,8 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
-import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.config.*
+import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.*
@@ -23,7 +23,7 @@ class LastDitchEffortSkill : Skill(
 ), DamageTrigger, AutoStopTrigger, AttackTrigger,
     AttributeTrigger, AutoTrigger, DeathTrigger {
 
-    private val healSound = param("heal_sound", ModSounds.HEAL.get()).build()
+    private val healSound = param("heal_sound", ModSounds.HEAL).build()
     private val healthThreshold = param("health_threshold", 0.3f)
         .min(0.0f)
         .build()

@@ -23,7 +23,7 @@ data class EnhanceSkillS2CPacket(
         if (context.environment != Env.CLIENT) return
         client?.let {
             if (System.currentTimeMillis() - lastPlaySoundTime > 500) {
-                it.soundManager.play(PositionedSoundInstance.master(ModSounds.ENHANCE.get(), 1.0f, 1.0f))
+                it.soundManager.play(PositionedSoundInstance.master(ModSounds.ENHANCE, 1.0f, 1.0f))
                 lastPlaySoundTime = System.currentTimeMillis()
             }
 

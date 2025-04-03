@@ -23,7 +23,7 @@ class TimeRewindSkill : LongPressSkill(
 ), UsingRenderTrigger, DeathTrigger {
 
     private val rewindSound = param("rewind_sound", SoundEvents.ENTITY_FOX_TELEPORT).build()
-    private val healSound = param("heal_sound", ModSounds.HEAL.get()).build()
+    private val healSound = param("heal_sound", ModSounds.HEAL).build()
     private val rewindDuration = paramDuration("rewind_duration", 5 * 20, "duration").build()
 
     override fun onPress(player: ServerPlayerEntity): UseResult {

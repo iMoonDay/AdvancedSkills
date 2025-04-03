@@ -154,6 +154,7 @@ advskills_re:
     horizontal_dash:
       name: Horizontal Dash
       description: Dash forward horizontally
+      failed: Can't dash at present
       force:
         name: Force Enhancement
         description: '%s Dash Force'
@@ -188,6 +189,7 @@ advskills_re:
     dash:
       name: Dash
       description: Dash forward
+      failed: Can't dash at present
       force:
         name: Force Enhancement
         description: '%s Dash Force'

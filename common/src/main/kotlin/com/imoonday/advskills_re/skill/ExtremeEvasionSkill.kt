@@ -3,8 +3,8 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
-import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.config.*
+import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.*
@@ -22,7 +22,7 @@ class ExtremeEvasionSkill : Skill(
     )
 ), AutoStopTrigger, DamageTrigger, SendPlayerVelocityTrigger {
 
-    private val evasionSound = param("evasion_sound", ModSounds.DASH.get()).build()
+    private val evasionSound = param("evasion_sound", ModSounds.DASH).build()
     private val evasionDuration = paramDuration("evasion_duration", 10, "duration").build()
     private val evasionForce = param("evasion_force", 2.0)
         .enhance("force")
@@ -31,22 +31,25 @@ class ExtremeEvasionSkill : Skill(
         .descArg(ArgFormatter.INT_PERCENT)
         .build()
 
-    override fun use(user: ServerPlayerEntity): UseResult = UseResult.startUsing(user, this) {
-        user.run {
-            stopFallFlying()
-            val multiplier = evasionForce.get(user)
-            velocity = (if (velocity.x == 0.0 && velocity.z == 0.0) rotationVector else velocity)
-                .normalize()
-                .multiply(multiplier, 0.0, multiplier)
-            updateVelocity()
+    override fun use(user: ServerPlayerEntity): UseResult =
+        UseResult.startUsing(user, this,
+            sound = { if (it) evasionSound.getOrNull() else null }
+        ) {
+            user.run {
+                stopFallFlying()
+                val multiplier = evasionForce.get(user)
+                velocity = (if (velocity.x == 0.0 && velocity.z == 0.0) rotationVector else velocity)
+                    .normalize()
+                    .multiply(multiplier, 0.0, multiplier)
+                updateVelocity()
 
-            serverWorld.spawnParticles(
-                ParticleTypes.CLOUD,
-                x, y, z, 10,
-                -velocity.x, 0.0, -velocity.z, 0.0
-            )
+                serverWorld.spawnParticles(
+                    ParticleTypes.CLOUD,
+                    x, y, z, 10,
+                    -velocity.x, 0.0, -velocity.z, 0.0
+                )
+            }
         }
-    }.withSound(evasionSound.getOrNull())
 
     override fun ignoreDamage(
         amount: Float,

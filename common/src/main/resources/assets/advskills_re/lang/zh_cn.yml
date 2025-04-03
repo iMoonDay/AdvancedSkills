@@ -154,6 +154,7 @@ advskills_re:
     horizontal_dash:
       name: 水平冲刺
       description: 水平向前冲刺
+      failed: 当前无法冲刺
       force:
         name: 力量增幅
         description: '%s 冲刺力度'
@@ -188,6 +189,7 @@ advskills_re:
     dash:
       name: 冲刺
       description: 向前冲刺
+      failed: 当前无法冲刺
       force:
         name: 力量增幅
         description: '%s 冲刺力度'

@@ -4,8 +4,8 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.init.*
-import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.config.*
+import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -30,7 +30,7 @@ class DangerPerceptionSkill : Skill(
     )
 ), AutoStopTrigger, AttributeTrigger, DamageTrigger, UsingRenderTrigger {
 
-    private val speedUpSound = param("speed_up_sound", ModSounds.DASH.get()).build()
+    private val speedUpSound = param("speed_up_sound", ModSounds.DASH).build()
     private val duration = paramDuration("duration", 2 * 20).build()
     private val speedBoost = param("speed_boost", 0.3)
         .min(0.0)

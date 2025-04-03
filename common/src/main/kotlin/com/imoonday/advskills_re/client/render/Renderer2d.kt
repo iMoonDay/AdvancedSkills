@@ -21,7 +21,7 @@ import kotlin.math.*
 object Renderer2d {
 
     const val SLIDER_WIDTH = 4
-    const val SLIDER_HEIGHT = 9
+    const val SLIDER_HEIGHT = 7
     val sliderTexture = id("textures/gui/slider.png")
     val white20 = Color.WHITE.alpha(0.2).rgb
     val white40 = Color.WHITE.alpha(0.4).rgb

@@ -37,7 +37,7 @@ data class LearnSkillS2CPacket(
                 config.save()
             }
             if (System.currentTimeMillis() - lastPlaySoundTime > 500) {
-                it.soundManager.play(PositionedSoundInstance.master(ModSounds.NOTICE.get(), 1.0f, 1.0f))
+                it.soundManager.play(PositionedSoundInstance.master(ModSounds.NOTICE, 1.0f, 1.0f))
                 lastPlaySoundTime = System.currentTimeMillis()
             }
         }

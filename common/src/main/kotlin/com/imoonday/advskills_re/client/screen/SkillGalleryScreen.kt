@@ -247,7 +247,7 @@ class SkillGalleryScreen(
                         } else enhancement.name.copy()).styled { style ->
                             val values = (1..enhancement.maxLevel).mapNotNull {
                                 enhancement.descArg?.invoke(enhancement.getValue(it))
-                            }.joinToString("/")
+                            }.joinToString("/") { "§a$it§r" }
                             style.withHoverEvent(
                                 HoverEvent(
                                     HoverEvent.Action.SHOW_TEXT, Text.translatable(enhancement.description, values)

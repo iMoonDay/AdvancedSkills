@@ -22,7 +22,7 @@ class WallJumpSkill : PassiveSkill(
     )
 ), AutoTrigger, SendPlayerDataTrigger, UsingProgressTrigger, FallTrigger, StopTrigger {
 
-    private val jumpSound = param("jump_sound", ModSounds.DASH.get()).build()
+    private val jumpSound = param("jump_sound", ModSounds.DASH).build()
     private val jumpForce = param("jump_force", 1.0)
         .enhance("force")
         .value(0.1)

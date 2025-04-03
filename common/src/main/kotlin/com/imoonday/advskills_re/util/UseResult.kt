@@ -106,11 +106,12 @@ class UseResult(
             skill: Skill,
             data: NbtCompound? = null,
             failedMessage: Text? = null,
+            sound: (success: Boolean) -> SoundEvent? = { null },
             onStart: (() -> Unit)? = null,
         ): UseResult = if (user.startUsing(skill, data)) {
             onStart?.invoke()
-            consume(null)
-        } else fail(failedMessage ?: translateActive(skill, true))
+            consume(null, sound(true))
+        } else fail(failedMessage ?: translateActive(skill, true), sound(false))
 
         /**
          * @param user player who is using the skill

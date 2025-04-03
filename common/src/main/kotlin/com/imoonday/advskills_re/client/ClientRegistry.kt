@@ -97,6 +97,7 @@ object ClientRegistry {
                 SkillRendererHandler.forEachPlayerFeatureRenderer { skill, featureRenderer ->
                     helper.register(SkillLayer(skill, renderer, context, featureRenderer))
                 }
+                helper.register(SkillUsingLayer(renderer, context))
             }
             if (renderer is LivingEntityRenderer) {
                 SkillRendererHandler.forEachLivingFeatureRenderer { skill, featureRenderer ->

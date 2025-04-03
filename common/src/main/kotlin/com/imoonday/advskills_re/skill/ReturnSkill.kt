@@ -21,8 +21,8 @@ class ReturnSkill : LongPressSkill(
     )
 ), UsingRenderTrigger {
 
-    private val returnSound = param("return_sound", ModSounds.RETURN.get()).build()
-    private val chargeTime = paramChargeTime("charge_time", 5 * 20).build()
+    private val returnSound = param("return_sound", ModSounds.RETURN).build()
+    private val chargeTime = paramChargeTime("charge_time", 15 * 20).build()
 
     override fun onPress(player: ServerPlayerEntity): UseResult {
         player.startUsing {

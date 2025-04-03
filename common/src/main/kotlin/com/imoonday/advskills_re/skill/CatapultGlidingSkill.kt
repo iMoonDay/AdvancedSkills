@@ -3,8 +3,8 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
-import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.config.*
+import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.effect.*
@@ -16,12 +16,12 @@ class CatapultGlidingSkill : LongPressSkill(
     SkillConfig(
         id = "catapult_gliding",
         types = listOf(SkillType.MOVEMENT),
-        cooldown = 30,
-        rarity = SkillRarity.RARE
+        cooldown = 60,
+        rarity = SkillRarity.LEGENDARY
     )
 ), FallFlyingTrigger {
 
-    private val launchSound = param("launch_sound", ModSounds.DASH.get()).build()
+    private val launchSound = param("launch_sound", ModSounds.DASH).build()
     private val chargeTime = paramChargeTime("charge_time", 3 * 20).build()
     private val catapultForce = param("catapult_force", 1.0)
         .min(0.0)

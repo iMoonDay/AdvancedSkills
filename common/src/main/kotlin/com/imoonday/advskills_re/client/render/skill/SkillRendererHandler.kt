@@ -136,15 +136,15 @@ object SkillRendererHandler {
             RETURN.registerSkillAboveHeadRenderer()
             LAVA_WALKER.registerSkillAboveHeadRenderer()
 
-            ABSOLUTE_DEFENSE.registerSkillAroundRenderer()
-            ACTIVE_DEFENSE.registerSkillAroundRenderer()
-            DAMAGE_ABSORPTION.registerSkillAroundRenderer()
-            MICRO_BOUNCE.registerSkillAroundRenderer(shieldModel)
-            RAPID_BOUNCE.registerSkillAroundRenderer(shieldModel)
-            EXTREME_BOUNCE.registerSkillAroundRenderer(shieldModel)
-            PERFECT_BOUNCE.registerSkillAroundRenderer(shieldModel)
-            NEGATIVE_RESISTANCE.registerSkillAroundRenderer()
-            DEATH_ARCHIVE.registerSkillAroundRenderer(shieldModel)
+//            ABSOLUTE_DEFENSE.registerSkillAroundRenderer()
+//            ACTIVE_DEFENSE.registerSkillAroundRenderer()
+//            DAMAGE_ABSORPTION.registerSkillAroundRenderer()
+//            MICRO_BOUNCE.registerSkillAroundRenderer(shieldModel)
+//            RAPID_BOUNCE.registerSkillAroundRenderer(shieldModel)
+//            EXTREME_BOUNCE.registerSkillAroundRenderer(shieldModel)
+//            PERFECT_BOUNCE.registerSkillAroundRenderer(shieldModel)
+//            NEGATIVE_RESISTANCE.registerSkillAroundRenderer()
+//            DEATH_ARCHIVE.registerSkillAroundRenderer(shieldModel)
 
             PRIMARY_FREEZE.registerRenderer(PrimaryFreezeSkillRenderer())
             DISGUISE.registerRenderer(DisguiseSkillRenderer())
@@ -158,8 +158,8 @@ object SkillRendererHandler {
         }
     }
 
-    private fun <T> T.registerSkillAboveHeadRenderer(model: ModelIdentifier? = null) where T : Skill, T : FeatureRendererTrigger =
-        this.registerRenderer(SkillAboveHeadRenderer.create(model))
+    private fun <T> T.registerSkillAboveHeadRenderer() where T : Skill, T : FeatureRendererTrigger =
+        SkillUsingRenderer.register(this)
 
     private fun <T> T.registerSkillAroundRenderer(model: ModelIdentifier? = null) where T : Skill, T : RenderPostLivingTrigger =
         this.registerRenderer(SkillAroundRenderer.create(model))

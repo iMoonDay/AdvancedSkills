@@ -28,7 +28,7 @@ class MultipleLaserSkill : LongPressSkill(
     private val damageInterval = param("damage_interval", 2)
         .min(1)
         .build()
-    private val laserSound = param("laser_sound", ModSounds.LASER.get()).build()
+    private val laserSound = param("laser_sound", ModSounds.LASER).build()
     private val laserDuration = paramDuration("laser_duration", 10 * 20, "duration")
         .genericText()
         .build()

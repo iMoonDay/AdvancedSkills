@@ -23,7 +23,7 @@ class RisingShockSkill : Skill(
     )
 ), AutoStopTrigger, GravityTrigger {
 
-    private val riseSound = param("rise_sound", ModSounds.DASH.get()).build()
+    private val riseSound = param("rise_sound", ModSounds.DASH).build()
     private val riseDuration = paramDuration("rise_duration", 8, "duration").build()
     private val range = param("affect_range", 1.0)
         .min(0.0)
@@ -39,11 +39,14 @@ class RisingShockSkill : Skill(
         .descArg(ArgFormatter.INT_PERCENT)
         .build()
 
-    override fun use(user: ServerPlayerEntity): UseResult = UseResult.startUsing(user, this) {
-        user.stopFallFlying()
-        user.velocity = Vec3d(0.0, user.getRiseSpeed(), 0.0)
-        user.updateVelocity()
-    }.withSound(riseSound.getOrNull())
+    override fun use(user: ServerPlayerEntity): UseResult =
+        UseResult.startUsing(user, this,
+            sound = { if (it) riseSound.getOrNull() else null }
+        ) {
+            user.stopFallFlying()
+            user.velocity = Vec3d(0.0, user.getRiseSpeed(), 0.0)
+            user.updateVelocity()
+        }
 
     override fun getMaxUseTime(player: PlayerEntity): Int = riseDuration.get(player)
 

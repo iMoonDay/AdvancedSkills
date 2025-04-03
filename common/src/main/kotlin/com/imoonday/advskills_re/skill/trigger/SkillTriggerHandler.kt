@@ -225,4 +225,8 @@ object SkillTriggerHandler {
     @JvmStatic
     fun canFallFly(player: PlayerEntity): Boolean =
         player.anyTrigger<FallFlyingTrigger> { it.canFallFly(player) }
+
+    @JvmStatic
+    fun getPose(player: PlayerEntity): EntityPose? =
+        player.getTriggers<PoseTrigger>().firstNotNullOfOrNull { it.getPose(player) }
 }

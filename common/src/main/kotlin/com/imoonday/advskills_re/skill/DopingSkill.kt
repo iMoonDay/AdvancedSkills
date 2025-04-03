@@ -3,8 +3,8 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
-import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.config.*
+import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.skill.trigger.client.render.*
 import com.imoonday.advskills_re.util.*
@@ -49,7 +49,7 @@ class DopingSkill : Skill(
         user.addAttributes()
         val cost = healthCost.get(user)
         user.health = max(user.health - cost, 1f)
-        user.playSound(ModSounds.DASH.get())
+        user.playSound(ModSounds.DASH)
     }
 
     override fun tick(player: PlayerEntity, usedTime: Int) {

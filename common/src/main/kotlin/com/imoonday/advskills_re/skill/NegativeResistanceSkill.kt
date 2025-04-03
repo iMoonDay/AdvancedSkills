@@ -41,7 +41,7 @@ class NegativeResistanceSkill : Skill(
     override fun cannotHaveStatusEffect(player: PlayerEntity, effect: StatusEffectInstance): Boolean =
         if (player.isUsing() && !effect.effectType.isBeneficial) {
             (player as? ServerPlayerEntity)?.let {
-                it.playSound(ModSounds.PURIFY.get())
+                it.playSound(ModSounds.PURIFY)
                 it.spawnParticles(
                     ParticleTypes.GLOW_SQUID_INK,
                     false, it.centerPos, 10,

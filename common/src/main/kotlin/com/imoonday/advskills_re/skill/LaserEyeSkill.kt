@@ -3,8 +3,8 @@ package com.imoonday.advskills_re.skill
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.init.*
-import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.config.*
+import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.*
 import net.minecraft.entity.projectile.*
@@ -24,7 +24,7 @@ class LaserEyeSkill : Skill(
     )
 ) {
 
-    private val laserSound = param("laser_sound", ModSounds.LASER.get()).build()
+    private val laserSound = param("laser_sound", ModSounds.LASER).build()
     private val laserCount = param("laser_count", 1)
         .min(0)
         .enhance("count")

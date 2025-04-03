@@ -29,9 +29,6 @@ class OrePerceptionSkill : Skill(
 ), AutoStopTrigger, WorldRendererTrigger {
 
     private val oreBlocks = param("ore_blocks", emptyList<String>()).build()
-    private val updateInterval = param("update_interval", 5)
-        .min(1)
-        .build()
     private val range = param("detect_range", 15.0)
         .min(0.0)
         .enhance("range")
@@ -46,16 +43,6 @@ class OrePerceptionSkill : Skill(
     }
 
     override fun getMaxUseTime(player: PlayerEntity): Int = duration.get(player)
-
-    override fun serverTick(player: ServerPlayerEntity, usedTime: Int) {
-        super.serverTick(player, usedTime)
-        val interval = updateInterval.get(player)
-        if (player.isUsing() && usedTime % interval == 0) {
-            player.server.execute {
-                updateOres(player)
-            }
-        }
-    }
 
     private fun updateOres(player: ServerPlayerEntity) {
         val world = player.world

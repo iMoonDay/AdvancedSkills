@@ -2,8 +2,8 @@ package com.imoonday.advskills_re.skill
 
 import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.init.*
-import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.config.*
+import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.entity.effect.*
 import net.minecraft.entity.player.*
@@ -21,7 +21,7 @@ class AdvancedPurificationSkill : Skill(
     )
 ) {
 
-    private val successSound = param("success_sound", ModSounds.PURIFY.get()).build()
+    private val successSound = param("success_sound", ModSounds.PURIFY).build()
     private val maxDuration = paramDuration("max_removable_duration", 30 * 20, "duration").build()
 
     override fun use(user: ServerPlayerEntity): UseResult = user.statusEffects
@@ -34,7 +34,7 @@ class AdvancedPurificationSkill : Skill(
                 false, user.centerPos, 10,
                 0.25, 0.25, 0.25, 0.1
             )
-            UseResult.success(message("success", Text.translatable(it.translationKey))).withSound(getSuccessSound())
+            UseResult.success(message("success", Text.translatable(it.translationKey)), getSuccessSound())
         } ?: user.statusEffects
         .filter { it.effectType.category == StatusEffectCategory.HARMFUL }
         .randomOrNull()
@@ -53,8 +53,9 @@ class AdvancedPurificationSkill : Skill(
                     "success",
                     Text.translatable(instance.translationKey),
                     amount
-                )
-            ).withSound(getSuccessSound())
+                ),
+                getSuccessSound()
+            )
         }
     ?: UseResult.fail(failedMessage)
 

@@ -21,7 +21,7 @@ class PrimaryPurificationSkill : Skill(
     )
 ) {
 
-    private val purifySound = param("purify_sound", ModSounds.PURIFY.get()).build()
+    private val purifySound = param("purify_sound", ModSounds.PURIFY).build()
     private val purifyDuration = paramDuration("purify_duration", 15 * 20, "duration").build()
 
     override fun use(user: ServerPlayerEntity): UseResult = user.statusEffects

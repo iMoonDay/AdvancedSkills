@@ -4,8 +4,8 @@ import com.imoonday.advskills_re.component.*
 import com.imoonday.advskills_re.component.enhancement.*
 import com.imoonday.advskills_re.entity.*
 import com.imoonday.advskills_re.init.*
-import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.config.*
+import com.imoonday.advskills_re.skill.enums.*
 import com.imoonday.advskills_re.skill.trigger.*
 import com.imoonday.advskills_re.util.*
 import net.minecraft.server.network.*
@@ -20,7 +20,7 @@ class InstantExplosiveSkill : Skill(
     )
 ), SendPlayerVelocityTrigger {
 
-    private val launchSound = param("launch_sound", ModSounds.FIRE.get()).build()
+    private val launchSound = param("launch_sound", ModSounds.FIRE).build()
     private val tntCount = param("tnt_count", 1)
         .enhance("count")
         .value(1.0)

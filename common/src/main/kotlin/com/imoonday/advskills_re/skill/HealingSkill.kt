@@ -17,7 +17,7 @@ abstract class HealingSkill(
     amountBuilderModifier: EnhancedParamBuilder<Float, FloatParamKey, NumericParamBuilder<Float, FloatParamKey>>.() -> Unit = {},
 ) : Skill(config), SynchronousCoolingTrigger {
 
-    private val healSound = param("heal_sound", ModSounds.HEAL.get()).build()
+    private val healSound = param("heal_sound", ModSounds.HEAL).build()
     private val healAmount = param("heal_amount", healingAmount)
         .min(0f)
         .enhance("heal_amount")

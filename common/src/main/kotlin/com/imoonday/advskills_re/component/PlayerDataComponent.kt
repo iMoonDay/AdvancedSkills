@@ -46,7 +46,7 @@ class PlayerDataComponent(override val entity: PlayerEntity) : Component<PlayerE
     }
 
     override fun tick() {
-        container.getAllSkills { skill, _ -> !entity.hasLearned(skill) }.forEach { container.forget(it) }
+//        container.getAllSkills { skill, _ -> !entity.hasLearned(skill) }.forEach { container.forget(it) }
         container.forEachData { it.tick() }
         container.getAllSlots { it.skill.disabled && !it.isEmpty() }.forEach {
             val skill = it.skill

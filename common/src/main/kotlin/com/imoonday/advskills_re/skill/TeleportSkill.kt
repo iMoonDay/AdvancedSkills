@@ -14,13 +14,13 @@ class TeleportSkill : Skill(
     SkillConfig(
         id = "teleport",
         types = listOf(SkillType.MOVEMENT),
-        cooldown = 2,
+        cooldown = 5,
         rarity = SkillRarity.UNCOMMON
     )
 ) {
 
     private val teleportSound = param("teleport_sound", SoundEvents.ENTITY_ENDERMAN_TELEPORT).build()
-    private val teleportRange = param("teleport_range", 2.0)
+    private val teleportRange = param("teleport_range", 5.0)
         .min(0.0)
         .enhance("range")
         .value(2.0)

@@ -20,6 +20,7 @@ import net.minecraft.client.gui.widget.*
 import net.minecraft.entity.player.*
 import net.minecraft.text.*
 import net.minecraft.util.*
+import net.minecraft.util.math.*
 import org.lwjgl.glfw.*
 import java.awt.*
 import java.util.*
@@ -52,12 +53,10 @@ class SkillInventoryScreen(
                 top + skills.sortedWith(ClientConfig.get().skillSorter)
             }
             .toList()
-    var bgWidth: Int = width
-    var bgHeight: Int = height
-    val bgX: Int
-        get() = (width - bgWidth) / 2
-    val bgY: Int
-        get() = (height - bgHeight) / 2
+    private val bgX: Int
+        get() = (width - BG_WIDTH) / 2
+    private val bgY: Int
+        get() = (height - BG_HEIGHT) / 2
     private var equippedSlotOffset: Int = 0
         set(value) {
             field = value.coerceIn(0, equippedSlots.size - 6)
@@ -72,31 +71,22 @@ class SkillInventoryScreen(
 
     override fun init() {
         super.init()
-        bgWidth = 9 * (SLOT_SIZE + 4) + 15 + 13
-        bgHeight = 6 * (SLOT_SIZE + 4)
-        val halfSize = SkillType.entries.size / 2
-        val widthWithGap = 24
-        val gap = (bgWidth - 5 * widthWithGap) / 10
         tabs.clear()
         SkillType.entries.forEachIndexed { index, type ->
-            val reverse = index >= halfSize
-            val (x, y) = if (!reverse) {
-                bgX + (widthWithGap + gap * 2) * index + gap to bgY - 28
-            } else {
-                bgX + (widthWithGap + gap * 2) * (index - halfSize) + gap to bgY + bgHeight - 4
-            }
-            Tab(type, index, x, y, reverse).also {
+            val y = bgY + 20 + index * (TAB_HEIGHT + 5)
+            Tab(type, bgX + BG_WIDTH, y).also {
                 addDrawableChild(it)
                 tabs.add(it)
             }
         }
-        slotGrid = SlotGrid(bgX, bgY + 15, 4, 9, 5, Insets(5, 8, 5, 15))
+        slotGrid = SlotGrid(bgX + 19, bgY + 20, 4, 9, 5, Insets(5, 5, 5, 13))
             .apply { replaceSlots(displaySkills) }
             .also(::addDrawableChild)
         equippedSlots.clear()
         player.skillContainer.getAllSlots().forEachIndexed { index, slot ->
             EquippedSlot(
-                slot, bgX + 25 + index * (SLOT_SIZE + 14 + 5) - equippedSlotOffset * 43, bgY + bgHeight - 7 - SLOT_SIZE
+                slot, bgX + 25 + 21 + index * (SLOT_SIZE + 10 + 5) - equippedSlotOffset * 37,
+                bgY + BG_HEIGHT - 7 - 6 - SLOT_SIZE
             ).apply { visible = index in equippedSlotOffset..<equippedSlotOffset + 6 }
                 .also {
                     addDrawableChild(it)
@@ -104,8 +94,8 @@ class SkillInventoryScreen(
                 }
         }
         val config = ClientConfig.get()
-        var y = bgY + 5
-        ExpandableIconButtonWidget(bgX - 16, y, 16, 16, sortTexture)
+        var y = bgY + 20
+        ExpandableIconButtonWidget(bgX - 9, y, 16, 16, sortTexture)
             .addClickAction(0) { updateSorter(config, it, true) }
             .addClickAction(1) { updateSorter(config, it, false) }
             .setScrollAction { widget, amount ->
@@ -123,7 +113,7 @@ class SkillInventoryScreen(
             .also(::addDrawableChild)
 
         y += 16 + 5
-        ExpandableIconButtonWidget(bgX - 16, y, 16, 16, filterTexture)
+        ExpandableIconButtonWidget(bgX - 9, y, 16, 16, filterTexture)
             .addClickAction(0) { updateFilter(it, true) }
             .addClickAction(1) { updateFilter(it, false) }
             .setScrollAction { widget, amount ->
@@ -141,7 +131,7 @@ class SkillInventoryScreen(
             .also(::addDrawableChild)
 
         y += 16 + 5
-        ExpandableIconButtonWidget(bgX - 16, y, 16, 16, rarityFilterTexture)
+        ExpandableIconButtonWidget(bgX - 9, y, 16, 16, rarityFilterTexture)
             .addClickAction(0) { updateRarityFilter(it, true) }
             .addClickAction(1) { updateRarityFilter(it, false) }
             .setScrollAction { widget, amount ->
@@ -244,12 +234,13 @@ class SkillInventoryScreen(
             player.learnedSkills.size,
             Skills.getEnabledSkills().size
         ) else selectedTab!!.type.displayName.copy().formatted(Formatting.BLACK)
-        context.drawText(
+        context.drawScaledText(
             textRenderer,
             title,
-            width / 2 - textRenderer.getWidth(title) / 2,
-            bgY + 8,
-            0x000000,
+            textRenderer.getWidth(title),
+            width / 2,
+            bgY + 3,
+            0,
             false
         )
         context.drawText(
@@ -263,7 +254,8 @@ class SkillInventoryScreen(
 
     override fun renderBackground(context: DrawContext) {
         context.fillGradient(0, 0, this.width, this.height, -1, -1072689136, -804253680)
-        context.renderPanel(bgX, bgY, bgWidth, bgHeight)
+//        context.renderPanel(bgX, bgY, bgWidth, bgHeight)
+        context.drawTexture(bgTexture, bgX, bgY, 0.0f, 0.0f, BG_WIDTH, BG_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT)
     }
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
@@ -299,15 +291,14 @@ class SkillInventoryScreen(
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, amount: Double): Boolean {
-        if (mouseX.toInt() in bgX..bgX + bgWidth && mouseY.toInt() in bgY + bgHeight - 8 - SLOT_SIZE..bgY + bgHeight - 8) {
-            val slotWidth = 41
+        if (mouseX.toInt() in bgX..bgX + BG_WIDTH && mouseY.toInt() in bgY + BG_HEIGHT - 8 - SLOT_SIZE..bgY + BG_HEIGHT - 8) {
             if (amount > 0) {
                 equippedSlotOffset--
             } else if (amount < 0) {
                 equippedSlotOffset++
             }
             equippedSlots.forEachIndexed { index, slot ->
-                slot.x = bgX + 25 + index * (SLOT_SIZE + 14 + 5) - equippedSlotOffset * slotWidth
+                slot.x = bgX + 25 + 21 + index * (SLOT_SIZE + 10 + 5) - equippedSlotOffset * 37
                 slot.visible = index in equippedSlotOffset..<equippedSlotOffset + 6
             }
         }
@@ -437,9 +428,9 @@ class SkillInventoryScreen(
     inner class EquippedSlot(slot: SkillSlot, x: Int, y: Int) : Slot(slot, slot.skill, x, y) {
 
         val indexX: Int
-            get() = x - 12
+            get() = x - 4
         val indexY: Int
-            get() = y + (height - 9) / 2
+            get() = y - 4
         val indexSize: Int = 9
 
         override fun render(context: DrawContext, mouseX: Int, mouseY: Int, delta: Float) {
@@ -517,19 +508,21 @@ class SkillInventoryScreen(
             mouseX.toInt() in x..x + width && mouseY.toInt() in y..y + viewportHeight
 
         fun isMouseOverScrollbar(mouseX: Int, mouseY: Int): Boolean =
-            mouseX in x + width - 16..x + width - 10 && mouseY in y + padding.top..y + viewportHeight - padding.bottom
+            mouseX in x + width - 13..x + width - 7 && mouseY in y + padding.top..y + viewportHeight - padding.bottom
 
         override fun render(context: DrawContext, mouseX: Int, mouseY: Int, delta: Float) {
             hoveredSlot = null
             // 计算可见行范围
             val startRow = (scrollOffset / (SLOT_SIZE + gap)).coerceAtLeast(0)
             val renderingSlots = slots.toList()
+            renderingSlots.forEach { it.visible = false }
             val endRow = ((scrollOffset + viewportHeight) / (SLOT_SIZE + gap) + 1)
                 .coerceAtMost((renderingSlots.size + columns - 1) / columns + 1)
             // 渲染可见插槽
             context.enableScissor(x, y + padding.top, x + width, y + viewportHeight - padding.bottom)
             for (index in (startRow * columns) until minOf((endRow * columns), renderingSlots.size)) {
                 val slot = renderingSlots[index]
+                slot.visible = true
                 slot.x = x + padding.left + (index % columns) * (SLOT_SIZE + gap)
                 slot.y = y + padding.top + (index / columns) * (SLOT_SIZE + gap) - scrollOffset
                 if (slot.isMouseOver(mouseX.toDouble(), mouseY.toDouble()) && !isOutOfBound(mouseX, mouseY)) {
@@ -547,13 +540,33 @@ class SkillInventoryScreen(
             }
             context.disableScissor()
             // 渲染滚动条
-            context.renderScrollbar(
-                x + width - 16,
+            renderSlider(
+                context,
+                x + width - 13,
                 y + padding.top,
-                viewportHeight - padding.top - padding.bottom,
                 scrollOffset,
                 maxScrollAmount
             )
+        }
+
+        private fun renderSlider(context: DrawContext, x: Int, y: Int, scrollOffset: Int, maxScrollAmount: Int) {
+            val sliderY = if (maxScrollAmount == 0) null
+            else (y + 1 + 94 * (scrollOffset.toFloat() / maxScrollAmount.toFloat())).toInt()
+            if (sliderY == null) {
+                context.setShaderColor(0.8f, 0.8f, 0.8f, 1f)
+            }
+            context.drawTexture(
+                bgTexture,
+                x + 1,
+                sliderY?.coerceIn(y + 1, y + 1 + height - 7) ?: (y + 1),
+                4, 7,
+                0f, 208f,
+                4, 7,
+                TEXTURE_WIDTH, TEXTURE_HEIGHT
+            )
+            if (sliderY == null) {
+                context.setShaderColor(1f, 1f, 1f, 1f)
+            }
         }
 
         override fun mouseScrolled(mouseX: Double, mouseY: Double, amount: Double): Boolean {
@@ -585,7 +598,7 @@ class SkillInventoryScreen(
         ): Boolean {
             if (draggingScrollbar) {
                 val scrollbarHeight = viewportHeight - padding.top - padding.bottom
-                val sliderRange = scrollbarHeight - Renderer2d.SLIDER_HEIGHT
+                val sliderRange = scrollbarHeight - 7
                 if (sliderRange > 0) {
                     // 鼠标 Y 坐标转为滑块位置
                     val relativeY = (mouseY - y - padding.top - 1).coerceIn(0.0, sliderRange.toDouble())
@@ -613,40 +626,46 @@ class SkillInventoryScreen(
     }
 
     inner class Tab(
-        val type: SkillType,
-        val index: Int, x: Int, y: Int,
-        var reverse: Boolean,
-        displayIcon: Skill? = null,
-    ) : ClickableWidget(x, y, 26, 32, type.displayName) {
+        val type: SkillType, x: Int, y: Int,
+    ) : ClickableWidget(x, y, TAB_WIDTH, TAB_HEIGHT, type.displayName) {
 
         val selected
             get() = selectedTab?.type == this.type
         val v: Int
             get() {
-                var v = 0
-                if (reverse) v += 64
-                if (selected) v += 32
+                var v = TAB_V
+                if (selected) v += this.height
                 return v
             }
-        private val displaySkill = displayIcon ?: type.representsSkill()
-
-        override fun renderButton(context: DrawContext, mouseX: Int, mouseY: Int, delta: Float) {
-            context.drawTexture(
-                tabTexture, x, y, if (selected) 0 else -1, 26f, v.toFloat(), width,
-                if (selected) height else height - 4, 256, 256
-            )
-            SkillRenderer.renderIcon(
-                displaySkill,
-                context,
-                x + (width - 16) / 2,
-                y + (height - 16) / 2 + if (reverse) -2 else 2
-            )
-            if (isMouseOver(mouseX.toDouble(), mouseY.toDouble())) {
-                setTooltip(type.displayName)
-            }
-        }
 
         override fun appendClickableNarrations(builder: NarrationMessageBuilder) = Unit
+
+        override fun renderButton(context: DrawContext, mouseX: Int, mouseY: Int, delta: Float) {
+            context.setShaderColor(1.0f, 1.0f, 1.0f, this.alpha)
+            RenderSystem.enableBlend()
+            RenderSystem.enableDepthTest()
+            context.drawTexture(
+                bgTexture, this.x, this.y,
+                0.0f, this.v.toFloat(),
+                this.width, this.height,
+                TEXTURE_WIDTH, TEXTURE_HEIGHT
+            )
+            context.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f)
+            val i = if (this.active) {
+                if (selected) 5635925 else 11184810
+            } else {
+                10526880
+            }
+            this.drawMessage(context, i or (MathHelper.ceil(this.alpha * 255.0f) shl 24))
+        }
+
+        private fun drawMessage(context: DrawContext, color: Int) {
+            context.drawText(
+                textRenderer, this.message, this.x + this.width + 3,
+                this.y + (this.height - textRenderer.fontHeight) / 2 + 1, color, false
+            )
+//            this.drawScrollableText(context, textRenderer, 2, color)
+        }
 
         override fun onClick(mouseX: Double, mouseY: Double) {
             super.onClick(mouseX, mouseY)
@@ -661,6 +680,14 @@ class SkillInventoryScreen(
         private val sortTexture = id("textures/gui/sort.png")
         private val filterTexture = id("textures/gui/filter.png")
         private val rarityFilterTexture = id("textures/gui/rarity_filter.png")
+        private val bgTexture = id("textures/gui/inventory.png")
+        private const val TEXTURE_WIDTH = 512
+        private const val TEXTURE_HEIGHT = 256
+        private const val BG_WIDTH = 294
+        private const val BG_HEIGHT = 173
+        private const val TAB_WIDTH = 20
+        private const val TAB_HEIGHT = 10
+        private const val TAB_V = 176
         private const val SLOT_SIZE = 22
     }
 }

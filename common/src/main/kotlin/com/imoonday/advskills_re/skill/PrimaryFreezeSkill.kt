@@ -20,7 +20,7 @@ class PrimaryFreezeSkill : Skill(
     )
 ), SpecialStateRenderTrigger {
 
-    private val freezeSound = param("freeze_sound", ModSounds.FIRE.get()).build()
+    private val freezeSound = param("freeze_sound", ModSounds.FIRE).build()
     private val freezeRange = param("freeze_range", 0)
         .min(0)
         .enhance("range")

@@ -18,7 +18,7 @@ class PrimarySlownessSkill : Skill(
     )
 ) {
 
-    private val launchSound = param("launch_sound", ModSounds.FIRE.get()).build()
+    private val launchSound = param("launch_sound", ModSounds.FIRE).build()
     private val range = param("slow_range", 0)
         .min(0)
         .enhance("range")

@@ -12,6 +12,7 @@ sealed class ParamKey<T : Any>(
 
     abstract fun get(): T
 
-    fun isEnhanced(player: PlayerEntity): Boolean =
-        player.getEnhancements(skill).filterValues { it.activated }.isNotEmpty()
+    fun isEnhanced(player: PlayerEntity): Boolean = skill.getParam(name)?.run {
+         this.enhancements.any { player.getEnhancement(skill, it) != null }
+     } ?: false
 }

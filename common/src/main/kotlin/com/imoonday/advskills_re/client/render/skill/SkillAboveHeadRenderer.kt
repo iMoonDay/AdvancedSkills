@@ -36,7 +36,8 @@ interface SkillAboveHeadRenderer<T> : IPlayerFeatureRenderer<T> where T : Skill,
 
         matrices.push()
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180f))
-        matrices.translate(-0.5, 0.65, -0.5)
+        matrices.translate(-0.25, 0.65, -0.25)
+        matrices.scale(0.5f, 0.5f, 0.5f)
         val model = context.modelManager.getModel(getRenderModel(skill))
         context.itemRenderer.renderBakedItemQuads(
             matrices,

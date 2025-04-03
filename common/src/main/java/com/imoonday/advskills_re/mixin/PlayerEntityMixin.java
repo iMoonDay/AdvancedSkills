@@ -145,6 +145,16 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerDa
         }
     }
 
+    @Inject(method = "updatePose", at = @At("HEAD"), cancellable = true)
+    private void advskills_re$updatePose(CallbackInfo ci) {
+        PlayerEntity player = (PlayerEntity) (Object) this;
+        EntityPose pose = SkillTriggerHandler.getPose(player);
+        if (pose != null) {
+            setPose(pose);
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "writeCustomDataToNbt", at = @At("TAIL"))
     private void advskills_re$writeCustomDataToNbt(NbtCompound nbt, CallbackInfo ci) {
         nbt.put("playerDataComponent", getDataComponent().toNbt());

@@ -35,6 +35,7 @@ interface SkillAroundRenderer<T> : IPostLivingEntityRenderer<T> where T : Skill,
         val rotateAngleX: Float = sin(age / 5.0f) / 4.0f
         val rotateAngleZ: Float = cos(age / 5.0f) / 4.0f
 
+        val model: BakedModel = client.bakedModelManager.getModel(getRenderModel(skill))
         for (c in 0 until 4) {
             matrices.push()
 
@@ -46,7 +47,6 @@ interface SkillAroundRenderer<T> : IPostLivingEntityRenderer<T> where T : Skill,
             matrices.translate(-0.5, -0.65, -0.5)
 
             matrices.translate(0f, 0f, -0.75f)
-            val model: BakedModel = client.bakedModelManager.getModel(getRenderModel(skill))
             for (dir in Direction.entries) {
                 client.itemRenderer.renderBakedItemQuads(
                     matrices,

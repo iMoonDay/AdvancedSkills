@@ -8,6 +8,7 @@ object ChineseUtils {
 
     @JvmStatic
     fun toFirstChar(chinese: String): String {
+        if (chinese.isEmpty()) return chinese
         val pinyinStr = StringBuilder()
         val newChar = chinese.toCharArray() //转为单个字符
         val defaultFormat = HanyuPinyinOutputFormat()
@@ -29,6 +30,7 @@ object ChineseUtils {
 
     @JvmStatic
     fun toPinyin(chinese: String): String {
+        if (chinese.isEmpty()) return chinese
         val pinyinStr = StringBuilder()
         val newChar = chinese.toCharArray()
         val defaultFormat = HanyuPinyinOutputFormat()

@@ -23,7 +23,7 @@ class PiercingSkill : Skill(
     )
 ), AutoStopTrigger, DangerTrigger, GravityTrigger {
 
-    private val pierceSound = param("pierce_sound", ModSounds.PIERCING.get()).build()
+    private val pierceSound = param("pierce_sound", ModSounds.PIERCING).build()
     private val pierceDuration = paramDuration("pierce_duration", 8, "duration").build()
     private val pierceDamage = param("pierce_damage", 6.0f)
         .enhance("damage")
@@ -37,6 +37,12 @@ class PiercingSkill : Skill(
         .operation(EnhancementOperation.ADDITION)
         .descArg(ArgFormatter.INT_PERCENT)
         .build()
+    private val pierceForce = param("pierce_force", 0.25)
+        .enhance("force")
+        .value(0.15)
+        .operation(EnhancementOperation.ADDITION)
+        .descArg(ArgFormatter.INT_PERCENT)
+        .build()
 
     override fun use(user: ServerPlayerEntity): UseResult {
         val speed = pierceSpeed.get(user)
@@ -44,11 +50,11 @@ class PiercingSkill : Skill(
             val velocity = user.horizontalRotationVector.normalize().multiply(speed, 0.0, speed)
             putDouble(NBT_VELOCITY_X, velocity.x)
             putDouble(NBT_VELOCITY_Z, velocity.z)
-        }) {
+        }, sound = { if (it) pierceSound.getOrNull() else null }) {
             user.stopFallFlying()
             user.velocity = user.horizontalRotationVector.normalize().multiply(speed, 0.0, speed)
             user.updateVelocity()
-        }.withSound(pierceSound.getOrNull())
+        }
     }
 
     override fun onStop(player: ServerPlayerEntity) {
@@ -80,11 +86,17 @@ class PiercingSkill : Skill(
 
         val damage = pierceDamage.get(player)
         val speed = pierceSpeed.get(player)
+        val force = pierceForce.get(player)
         player.world.getOtherEntities(
             player, player.boundingBox
         ) { it is LivingEntity }.forEach {
             it.damage(player.damageSources.playerAttack(player), damage)
-            it.addVelocity(it.pos.subtract(player.pos).normalize().multiply(speed).withAxis(Direction.Axis.Y, 1.0))
+            it.addVelocity(
+                player.velocity
+                    .normalize()
+                    .multiply(speed)
+                    .withAxis(Direction.Axis.Y, force)
+            )
             it.velocityDirty = true
             (it as? ServerPlayerEntity)?.updateVelocity()
         }
