@@ -16,5 +16,6 @@ object AdvancedSkillsClient {
         SkillRendererHandler.register()
         SkillModifierHandler.register()
         ClientRegistry.register()
+        ClientEventHandler.register()
     }
 }

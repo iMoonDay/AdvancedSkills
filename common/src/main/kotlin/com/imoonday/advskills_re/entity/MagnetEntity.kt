@@ -175,12 +175,12 @@ class MagnetEntity(entityType: EntityType<out MagnetEntity>, world: World) : Liv
 
     override fun saveAdditionalSpawnData(buf: PacketByteBuf) {
         buf.writeInt(owner?.id ?: 0)
-        buf.writeUuid(ownerUuid)
+        buf.writeNullable(ownerUuid, PacketByteBuf::writeUuid)
     }
 
     override fun loadAdditionalSpawnData(buf: PacketByteBuf) {
         val entityId = buf.readInt()
-        ownerUuid = buf.readUuid()
+        ownerUuid = buf.readNullable(PacketByteBuf::readUuid)
         owner = world.getEntityById(entityId)
     }
 }

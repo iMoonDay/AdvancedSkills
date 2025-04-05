@@ -270,6 +270,9 @@ advskills_re:
       speed:
         name: 速度增幅
         description: '%s 突刺速度'
+      force:
+        name: 力量增幅
+        description: '%s 击退力度'
     primary_healing:
       name: 初级治疗术
       description: 瞬间恢复4点血量，然后所有治疗术进入冷却

@@ -74,7 +74,7 @@ class SwordSoulGuardingSkill : Skill(
     }
 
     private fun spawnSword(player: ServerPlayerEntity, target: LivingEntity) {
-        if (target.isRemoved || target.isDead) return
+        if (target.isRemoved || target.isDead || target === player) return
         val swordCount = swordCount.get(player)
         player.executeAndAddTask(5, swordCount) {
             player.world.spawnEntity(EnchantedSwordEntity(player.world, player, target).apply {

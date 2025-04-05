@@ -270,6 +270,9 @@ advskills_re:
       speed:
         name: Speed Enhancement
         description: '%s Speed'
+      force:
+        name: Force Enhancement
+        description: '%s Knockback Force'
     primary_healing:
       name: Primary Healing
       description: Instantly heals 4 HP, and then all healing skills enter cooldown

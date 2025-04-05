@@ -39,7 +39,7 @@ abstract class Skill(val config: SkillConfig) : SkillTrigger, ConfigInitializer 
             || GlobalConfig.get().worldConfig.isInBlackList(id)
     private val initializers: MutableList<ConfigInitializer> = mutableListOf()
     private val parameters: Map<String, Parameter> get() = config.parameters
-    private val enhancements: List<Enhancement> get() = config.enhancements
+    internal val enhancements: List<Enhancement> get() = config.enhancements
     val availableEnhancements: List<Enhancement> get() = enhancements.filter { it.maxLevel > 0 }
     val item: SkillItem? get() = Registries.ITEM[id] as? SkillItem
     val cooldown: Int

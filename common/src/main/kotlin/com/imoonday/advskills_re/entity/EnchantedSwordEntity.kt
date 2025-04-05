@@ -77,9 +77,13 @@ class EnchantedSwordEntity(type: EntityType<out EnchantedSwordEntity>, world: Wo
         }
         move(MovementType.SELF, velocity)
         target?.let {
-            if (it.isDead || !it.isAlive || it.isRemoved || it.isInvisible || it.isInvulnerable || it.distanceTo(
-                    owner ?: this
-                ) > 64
+            if (it.isDead
+                || !it.isAlive
+                || it.isRemoved
+                || it === owner
+                || it.isInvisible
+                || it.isInvulnerable
+                || it.distanceTo(owner ?: this) > 64
             ) {
                 discard()
                 return

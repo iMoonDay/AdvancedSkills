@@ -4,24 +4,36 @@ import com.imoonday.advskills_re.skill.trigger.SkillTriggerHandler;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.world.World;
+import net.minecraft.entity.ai.goal.TrackTargetGoal;
+import net.minecraft.entity.mob.MobEntity;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Comparator;
-import java.util.Optional;
 
 @Mixin(ActiveTargetGoal.class)
-public class ActiveTargetGoalMixin {
+public abstract class ActiveTargetGoalMixin extends TrackTargetGoal {
 
-    @Redirect(method = "findClosestTarget", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getClosestPlayer(Lnet/minecraft/entity/ai/TargetPredicate;Lnet/minecraft/entity/LivingEntity;DDD)Lnet/minecraft/entity/player/PlayerEntity;"))
-    private PlayerEntity findClosestPlayer(World instance, TargetPredicate targetPredicate, LivingEntity entity, double x, double y, double z) {
-        Optional<? extends PlayerEntity> closestTaunter = instance.getPlayers().stream().filter(player -> targetPredicate.test(entity, player) && SkillTriggerHandler.isTaunter(player)).min(Comparator.comparingDouble(player -> player.squaredDistanceTo(x, y, z)));
-        if (closestTaunter.isPresent()) {
-            return closestTaunter.get();
-        }
-        return instance.getClosestPlayer(targetPredicate, entity, x, y, z);
+    @Shadow
+    protected TargetPredicate targetPredicate;
+
+    @Shadow
+    @Nullable
+    protected LivingEntity targetEntity;
+
+    protected ActiveTargetGoalMixin(MobEntity mob, boolean checkVisibility) {
+        super(mob, checkVisibility);
+    }
+
+    @Inject(method = "findClosestTarget", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getClosestPlayer(Lnet/minecraft/entity/ai/TargetPredicate;Lnet/minecraft/entity/LivingEntity;DDD)Lnet/minecraft/entity/player/PlayerEntity;", shift = At.Shift.AFTER))
+    private void findClosestPlayer(CallbackInfo ci) {
+        this.mob.getWorld().getPlayers().stream()
+                .filter(player -> this.targetPredicate.test(this.mob, player) && SkillTriggerHandler.isTaunter(player))
+                .min(Comparator.comparingDouble(player1 -> player1.squaredDistanceTo(this.mob)))
+                .ifPresent(player -> this.targetEntity = player);
     }
 }

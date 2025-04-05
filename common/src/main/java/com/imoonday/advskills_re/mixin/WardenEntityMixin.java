@@ -17,7 +17,8 @@ public class WardenEntityMixin {
 
     @Inject(method = "isValidTarget", at = @At("RETURN"), cancellable = true)
     public void advskills_re$isValidTarget(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-        if (ModEffectsKt.isSilenced((WardenEntity) (Object) this)) {
+        WardenEntity warden = (WardenEntity) (Object) this;
+        if (cir.getReturnValue() && ModEffectsKt.isSilenced(warden)) {
             cir.setReturnValue(false);
         }
     }

@@ -58,6 +58,7 @@ class PlayerDataComponent(override val entity: PlayerEntity) : Component<PlayerE
             }
         }
         if (entity is ServerPlayerEntity) {
+            //TODO 过于频繁，影响性能
             val result = choiceData.correct(entity)
             if (dirty || result) {
                 sync()
