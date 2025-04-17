@@ -37,8 +37,9 @@ class InsightfulEyeSkillRenderer : IPlayerFeatureRenderer<InsightfulEyeSkill> {
         val cameraPos = context.renderDispatcher.camera.pos
         if (!player.shouldRender(cameraPos.x, cameraPos.y, cameraPos.z)) return
         if (player.isInvisibleTo(player)) return
-        val size = player.equippedSkills.size
-        player.equippedSkills.forEachIndexed { index, equippedSkill ->
+        val skills = player.equippedSkills
+        val size = skills.size
+        skills.forEachIndexed { index, equippedSkill ->
             matrices.push()
             matrices.scale(0.5f, 0.5f, 0.5f)
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0f))

@@ -9,7 +9,6 @@ import com.imoonday.advskills_re.skill.trigger.client.render.*
 import net.minecraft.client.gui.*
 import net.minecraft.client.network.*
 import net.minecraft.client.render.*
-import net.minecraft.client.util.*
 import net.minecraft.client.util.math.*
 import net.minecraft.entity.*
 
@@ -125,16 +124,16 @@ object SkillRendererHandler {
 
     fun register() {
         with(Skills) {
-            CHARGED_SWEEP.registerSkillAboveHeadRenderer()
-            DOPING.registerSkillAboveHeadRenderer()
-            ITEM_ATTRACTION.registerSkillAboveHeadRenderer()
-            METEOR_SHOWER.registerSkillAboveHeadRenderer()
-            TAUNT.registerSkillAboveHeadRenderer()
-            TIME_REWIND.registerSkillAboveHeadRenderer()
-            WATER_WALKER.registerSkillAboveHeadRenderer()
-            WIND_BLADE.registerSkillAboveHeadRenderer()
-            RETURN.registerSkillAboveHeadRenderer()
-            LAVA_WALKER.registerSkillAboveHeadRenderer()
+//            CHARGED_SWEEP.registerSkillAboveHeadRenderer()
+//            DOPING.registerSkillAboveHeadRenderer()
+//            ITEM_ATTRACTION.registerSkillAboveHeadRenderer()
+//            METEOR_SHOWER.registerSkillAboveHeadRenderer()
+//            TAUNT.registerSkillAboveHeadRenderer()
+//            TIME_REWIND.registerSkillAboveHeadRenderer()
+//            WATER_WALKER.registerSkillAboveHeadRenderer()
+//            WIND_BLADE.registerSkillAboveHeadRenderer()
+//            RETURN.registerSkillAboveHeadRenderer()
+//            LAVA_WALKER.registerSkillAboveHeadRenderer()
 
 //            ABSOLUTE_DEFENSE.registerSkillAroundRenderer()
 //            ACTIVE_DEFENSE.registerSkillAroundRenderer()
@@ -158,9 +157,9 @@ object SkillRendererHandler {
         }
     }
 
-    private fun <T> T.registerSkillAboveHeadRenderer() where T : Skill, T : FeatureRendererTrigger =
-        SkillUsingRenderer.register(this)
+//    private fun <T> T.registerSkillAboveHeadRenderer() where T : Skill, T : FeatureRendererTrigger =
+//        SkillUsingRenderer.register(this)
 
-    private fun <T> T.registerSkillAroundRenderer(model: ModelIdentifier? = null) where T : Skill, T : RenderPostLivingTrigger =
-        this.registerRenderer(SkillAroundRenderer.create(model))
+//    private fun <T> T.registerSkillAroundRenderer(model: ModelIdentifier? = null) where T : Skill, T : RenderPostLivingTrigger =
+//        this.registerRenderer(SkillAroundRenderer.create(model))
 }
