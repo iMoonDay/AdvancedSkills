@@ -27,7 +27,7 @@ object SkillGenerator {
         exceptSkill: (Skill) -> Boolean = { false },
         exceptEnhancement: (Skill, Enhancement) -> Boolean = { _, _ -> false }
     ): DrawPool<Skill, Pair<Skill, Enhancement>> {
-        val learnedSkills = player.learnedSkills
+        val learnedSkills = getLearnedSkills(player)
 
         return DrawPool(
             primaryItems = Skills.getLearnableSkills(learnedSkills),

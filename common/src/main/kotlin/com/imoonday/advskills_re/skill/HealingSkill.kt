@@ -43,7 +43,7 @@ abstract class HealingSkill(
     fun getHealingAmount(player: ServerPlayerEntity): Float = healAmount.get(player)
 
     override fun getOtherSkills(player: PlayerEntity): Set<Skill> =
-        player.learnedSkills.filter {
+        getLearnedSkills(player).filter {
             it is HealingSkill
                 && it != this
                 && it.cooldownWithOthers(this)

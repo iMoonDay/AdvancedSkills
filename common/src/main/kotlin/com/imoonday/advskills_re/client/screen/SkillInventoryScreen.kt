@@ -43,7 +43,7 @@ class SkillInventoryScreen(
     private var rarityFilter: RarityFilter = RarityFilter.NONE
     private lateinit var slotGrid: SlotGrid
     private val displaySkills
-        get() = player.learnedSkills
+        get() = getLearnedSkills(player)
             .asSequence()
             .filterNot(player::hasEquipped)
             .filter { (selectedTab?.type ?: return@filter true) in it.types }
@@ -83,7 +83,7 @@ class SkillInventoryScreen(
             .apply { replaceSlots(displaySkills) }
             .also(::addDrawableChild)
         equippedSlots.clear()
-        player.skillContainer.getAllSlots().forEachIndexed { index, slot ->
+        getSkillContainer(player).getAllSlots().forEachIndexed { index, slot ->
             EquippedSlot(
                 slot, bgX + 25 + 21 + index * (SLOT_SIZE + 10 + 5) - equippedSlotOffset * 37,
                 bgY + BG_HEIGHT - 7 - 6 - SLOT_SIZE
@@ -231,7 +231,7 @@ class SkillInventoryScreen(
         super.render(context, mouseX, mouseY, delta)
         val title = if (selectedTab == null) translate(
             "screen.inventory.title",
-            player.learnedSkills.size,
+            getLearnedSkills(player).size,
             Skills.getEnabledSkills().size
         ) else selectedTab!!.type.displayName.copy().formatted(Formatting.BLACK)
         context.drawScaledText(
@@ -437,7 +437,7 @@ class SkillInventoryScreen(
             if (!visible) return
             super.render(context, mouseX, mouseY, delta)
             selectingSlot?.let {
-                if (hasShiftDown() && player.skillContainer.getEmptySlot(it.skill)?.index == slot?.index) {
+                if (hasShiftDown() && getSkillContainer(player).getEmptySlot(it.skill)?.index == slot?.index) {
                     context.drawBorder(x - 1, y - 1, width + 2, height + 2, 0xFF00FF00.toInt())
                 }
             }

@@ -21,7 +21,7 @@ class SkillWheelScreen : Screen(Text.empty()) {
     override fun render(context: DrawContext, mouseX: Int, mouseY: Int, delta: Float) {
         super.render(context, mouseX, mouseY, delta)
         val player = clientPlayer ?: return
-        var size = player.skillContainer.slotSize
+        var size = getSkillContainer(player).slotSize
         if (size < 0) size = 0
 
         val centerX = context.scaledWindowWidth / 2

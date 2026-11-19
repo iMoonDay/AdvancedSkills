@@ -16,7 +16,7 @@ object ListCommand : PlayerCommand("list") {
         context: CommandContext<ServerCommandSource>,
         player: ServerPlayerEntity,
     ): Int {
-        val skills = player.learnedSkills
+        val skills = getLearnedSkills(player)
 
         val size = skills.size
         if (skills.isNotEmpty()) {

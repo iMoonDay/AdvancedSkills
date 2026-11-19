@@ -46,7 +46,7 @@ object ModKeyBindings {
         val player = client.player ?: return@register
         quickCastSlot = quickCastSlot?.minus(1) ?: 1
         if (quickCastSlot!! < 1) {
-            quickCastSlot = player.skillContainer.slotSize
+            quickCastSlot = getSkillContainer(player).slotSize
         }
     }
 
@@ -54,7 +54,7 @@ object ModKeyBindings {
     val SWITCH_NEXT_SKILL = register("switchNextSkill", GLFW.GLFW_KEY_UNKNOWN, false) { client, _ ->
         val player = client.player ?: return@register
         quickCastSlot = quickCastSlot?.plus(1) ?: 1
-        if (quickCastSlot!! > player.skillContainer.slotSize) {
+        if (quickCastSlot!! > getSkillContainer(player).slotSize) {
             quickCastSlot = 1
         }
     }

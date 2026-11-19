@@ -34,7 +34,7 @@ object DeEnhanceCommand : PlayerCommand("de-enhance") {
         context: CommandContext<ServerCommandSource>,
         player: ServerPlayerEntity,
     ): Int {
-        player.learnedSkills.forEach { player.deEnhanceAll(it) }
+        getLearnedSkills(player).forEach { player.deEnhanceAll(it) }
         context.sendFeedback("deEnhanceSkill.all", player.displayName)
         return 1
     }

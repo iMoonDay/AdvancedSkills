@@ -39,7 +39,7 @@ object SkillSlotRenderer {
         val player = clientPlayer ?: return
         if (player.isSpectator) return
 
-        val layout = getValidLayout(player.skillContainer.slotSize)
+        val layout = getValidLayout(getSkillContainer(player).slotSize)
         if (layout.isEmpty()) return
 
         handleDynamicHide(player, layout)
@@ -51,7 +51,7 @@ object SkillSlotRenderer {
         context.enableScissor(startX, startY, startX + width, startY + height)
 
         val direction = config.dynamicallyHideDirection
-        player.skillContainer.getAllSlots().forEach { slot ->
+        getSkillContainer(player).getAllSlots().forEach { slot ->
             val (x, y) = calculateXY(context, layout, slot.index)?.let {
                 direction.handleOffset(
                     it.first, it.second, offset

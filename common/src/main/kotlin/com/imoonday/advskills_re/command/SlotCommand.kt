@@ -33,7 +33,7 @@ object SlotCommand : PlayerCommand("slot") {
         ).then(literal("reset").executesWithPlayer { _, player -> reset(player) })
 
     private fun reset(player: ServerPlayerEntity): Int {
-        player.skillContainer.resetSlots()
+        getSkillContainer(player).resetSlots()
         player.syncData()
         return 1
     }
@@ -43,31 +43,31 @@ object SlotCommand : PlayerCommand("slot") {
         player: ServerPlayerEntity,
     ): Int {
         val index = IntegerArgumentType.getInteger(context, "index")
-        return player.skillContainer.removeSlot(index)?.run {
+        return getSkillContainer(player).removeSlot(index)?.run {
             player.syncData()
             1
         } ?: 0
     }
 
     private fun addPassive(player: ServerPlayerEntity): Int {
-        val index = (player.skillContainer.getLastSlot(
+        val index = (getSkillContainer(player).getLastSlot(
             { it is SkillSlot.Passive },
             { it is SkillSlot.Generic },
             { it is SkillSlot.Active }
         )?.index ?: 0) + 1
-        return player.skillContainer.addSlot(SkillSlot.Passive(index)).also { player.syncData() } ?: 0
+        return getSkillContainer(player).addSlot(SkillSlot.Passive(index)).also { player.syncData() } ?: 0
     }
 
     private fun addGeneric(player: ServerPlayerEntity): Int {
-        val index = (player.skillContainer.getLastSlot(
+        val index = (getSkillContainer(player).getLastSlot(
             { it is SkillSlot.Generic },
             { it is SkillSlot.Active }
         )?.index ?: 0) + 1
-        return player.skillContainer.addSlot(SkillSlot.Generic(index)).also { player.syncData() } ?: 0
+        return getSkillContainer(player).addSlot(SkillSlot.Generic(index)).also { player.syncData() } ?: 0
     }
 
     private fun addActive(player: ServerPlayerEntity): Int {
-        val index = (player.skillContainer.getLastSlot { it is SkillSlot.Active }?.index ?: 0) + 1
-        return player.skillContainer.addSlot(SkillSlot.Active(index)).also { player.syncData() } ?: 0
+        val index = (getSkillContainer(player).getLastSlot { it is SkillSlot.Active }?.index ?: 0) + 1
+        return getSkillContainer(player).addSlot(SkillSlot.Active(index)).also { player.syncData() } ?: 0
     }
 }

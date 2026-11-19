@@ -32,14 +32,14 @@ class SkillListScreen(
         get() = selectedSlot?.let(player::getSkill)
     private val skillSlots = mutableListOf<EquippedSkillSlot>()
     private val container
-        get() = player.skillContainer
+        get() = getSkillContainer(player)
     private lateinit var enhancementList: EnhancementListWidget
     private lateinit var skillScroll: SkillContainerWidget
     private lateinit var learnButton: ButtonWidget
     private var skillFilter: SkillFilter = SkillFilter.NONE
     private var rarityFilter: RarityFilter = RarityFilter.NONE
     private val displaySkills
-        get() = player.learnedSkills
+        get() = getLearnedSkills(player)
             .asSequence()
             .filter { skillFilter(player, it) && rarityFilter(it) && testSkillFilter(it) }
             .sortedWith(ClientConfig.get().skillListSorter)
@@ -351,7 +351,7 @@ class SkillListScreen(
             5, 5 + textRenderer.fontHeight + 3, 0xFFFFFF, false
         )
         if (skillScroll.children().isEmpty()) {
-            val text = if (player.learnedSkills.isEmpty()) translate("screen.list.empty")
+            val text = if (getLearnedSkills(player).isEmpty()) translate("screen.list.empty")
             else translate("screen.list.noMatch")
             context.drawText(
                 textRenderer,
@@ -369,7 +369,7 @@ class SkillListScreen(
     override fun update() = updateScreen()
 
     fun updateScreen() {
-        if (skillScroll.children().size != player.learnedSkills.size) {
+        if (skillScroll.children().size != getLearnedSkills(player).size) {
             skillScroll.refresh()
         }
         learnButton.active = !player.choiceData.isEmpty()

@@ -30,7 +30,7 @@ class SkillSlotScreen : Screen(translate("screen.slot.title")) {
 
     override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, deltaX: Double, deltaY: Double): Boolean {
         return if (button == 0) {
-            val layout = SkillSlotRenderer.getValidLayout(clientPlayer!!.skillContainer.slotSize)
+            val layout = SkillSlotRenderer.getValidLayout(getSkillContainer(clientPlayer!!).slotSize)
             if (layout.isEmpty()) return false
             val config = ClientConfig.get()
             config.uiOffsetX = client!!.window.scaledWidth - mouseX.toInt() - 22 * layout.maxOf { it.size }

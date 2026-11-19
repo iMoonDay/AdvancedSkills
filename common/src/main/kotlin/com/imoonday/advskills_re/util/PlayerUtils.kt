@@ -66,40 +66,37 @@ object PlayerUtils {
     }
 }
 
-val PlayerEntity.data: PlayerDataComponent
-    get() = (this as PlayerDataContainer).dataComponent
-val PlayerEntity.skillContainer: SkillContainer
-    get() = data.container.also { it.correct(this) }
-val PlayerEntity.learnedSkills: Set<Skill>
-    get() = skillContainer.getAllSkills()
+fun getData(player: PlayerEntity): PlayerDataComponent = (player as PlayerDataContainer).dataComponent
+fun getSkillContainer(player: PlayerEntity): SkillContainer = getData(player).container.also { it.correct(player) }
+fun getLearnedSkills(player: PlayerEntity): Set<Skill> = getSkillContainer(player).getAllSkills()
 
 fun PlayerEntity.syncData(force: Boolean = true) {
     if (this is ServerPlayerEntity) {
         if (force) {
-            this.data.sync()
+            getData(this).sync()
         } else {
-            this.data.dirty = true
+            getData(this).dirty = true
         }
     }
 }
 
 fun PlayerEntity.resetData() {
-    data.reset()
-    data.dirty = true
+    getData(this).reset()
+    getData(this).dirty = true
     properties = NbtCompound()
 }
 
 fun PlayerEntity.copyDataFrom(other: PlayerEntity) {
-    data.readFromNbt(other.data.toNbt())
+    getData(this).readFromNbt(getData(other).toNbt())
 }
 
-fun PlayerEntity.getSlot(index: Int): SkillSlot? = skillContainer.getSlot(index)
+fun PlayerEntity.getSlot(index: Int): SkillSlot? = getSkillContainer(this).getSlot(index)
 
-fun PlayerEntity.getSlot(slot: SkillSlot): SkillSlot? = skillContainer.getSlot(slot.index)
+fun PlayerEntity.getSlot(slot: SkillSlot): SkillSlot? = getSkillContainer(this).getSlot(slot.index)
 
-fun PlayerEntity.hasLearned(skill: Skill): Boolean = skill in learnedSkills
+fun PlayerEntity.hasLearned(skill: Skill): Boolean = skill in getLearnedSkills(this)
 
-fun PlayerEntity.getCooldown(skill: Skill): Int = skillContainer.getData(skill)?.cooldown ?: 0
+fun PlayerEntity.getCooldown(skill: Skill): Int = getSkillContainer(this).getData(skill)?.cooldown ?: 0
 
 fun PlayerEntity.isCooling(skill: Skill): Boolean = getCooldown(skill) > 0
 
@@ -133,16 +130,16 @@ fun PlayerEntity.modifyCooldown(skill: Skill, operation: (Int) -> Int) {
 }
 
 fun PlayerEntity.modifySkillData(skill: Skill, operation: (SkillData) -> Boolean): Boolean =
-    skillContainer.getData(skill)?.run {
+    getSkillContainer(this).getData(skill)?.run {
         val modified = operation(this)
         syncData()
         return modified
     } ?: false
 
 fun PlayerEntity.learn(skill: Skill, toast: Boolean = true, message: Boolean = true): Boolean =
-    skillContainer.learn(skill) { result ->
+    getSkillContainer(this).learn(skill) { result ->
         if (result) {
-            skillContainer.getEmptySlot(skill)?.equip(skill)
+            getSkillContainer(this).getEmptySlot(skill)?.equip(skill)
             (this as? ServerPlayerEntity)?.let {
                 Channels.LEARN_SKILL_S2C.sendToPlayer(it, LearnSkillS2CPacket(skill, toast))
             }
@@ -164,19 +161,19 @@ fun PlayerEntity.learn(skill: Skill, toast: Boolean = true, message: Boolean = t
     }
 
 fun PlayerEntity.learnAll() {
-    if (skillContainer.getAllSkills().size != Skills.getEnabledSkills().size) {
-        skillContainer.learnAll {
-            skillContainer.getEmptySlot(it)?.equip(it)
+    if (getSkillContainer(this).getAllSkills().size != Skills.getEnabledSkills().size) {
+        getSkillContainer(this).learnAll {
+            getSkillContainer(this).getEmptySlot(it)?.equip(it)
         }
         syncData()
     }
     sendMessage(translate("learnSkill.all"))
 }
 
-fun PlayerEntity.hasLearnedAll(): Boolean = learnedSkills.size >= Skills.getEnabledSkills().size
+fun PlayerEntity.hasLearnedAll(): Boolean = getLearnedSkills(this).size >= Skills.getEnabledSkills().size
 
 fun PlayerEntity.forget(skill: Skill, message: Boolean = true): Boolean =
-    skillContainer.forget(skill, { result ->
+    getSkillContainer(this).forget(skill, { result ->
         if (result && message) {
             sendMessage(translate("forgetSkill.message", skill.name).styled {
                 it.withHoverEvent(
@@ -195,8 +192,8 @@ fun PlayerEntity.forget(skill: Skill, message: Boolean = true): Boolean =
     }
 
 fun PlayerEntity.forgetAll() {
-    if (skillContainer.getAllSkills().isNotEmpty()) {
-        skillContainer.forgetAll { slot, skill ->
+    if (getSkillContainer(this).getAllSkills().isNotEmpty()) {
+        getSkillContainer(this).forgetAll { slot, skill ->
             if (this is ServerPlayerEntity && skill is UnequipTrigger) {
                 skill.postUnequipped(this, slot)
             }
@@ -212,7 +209,7 @@ fun PlayerEntity.learnRandomly(filter: (Skill) -> Boolean = { true }): Boolean =
         ?.let { learn(it) } ?: false
 
 fun PlayerEntity.enhanceRandomly(filter: (Skill, Enhancement) -> Boolean = { _, _ -> true }): Boolean =
-    learnedSkills.flatMap { skill ->
+    getLearnedSkills(this).flatMap { skill ->
         skill.availableEnhancements
             .filter { getEnhancementLvl(skill, it.id) < it.maxLevel }
             .map { skill to it }
@@ -220,7 +217,7 @@ fun PlayerEntity.enhanceRandomly(filter: (Skill, Enhancement) -> Boolean = { _, 
     }.randomOrNull()?.let { enhance(it.first, it.second.id) } ?: false
 
 val PlayerEntity.choiceData: ChoiceData
-    get() = data.choiceData
+    get() = getData(this).choiceData
 
 fun ServerPlayerEntity.addChoice() {
     val increment = (levelData.cycle + 1).coerceIn(1, 5)
@@ -343,12 +340,12 @@ fun PlayerEntity.chooseThird(): Boolean = if (this is ServerPlayerEntity) choose
 }
 
 val PlayerEntity.equippedSkills: List<Skill>
-    get() = skillContainer.getAllSlots().map { it.skill }
+    get() = getSkillContainer(this).getAllSlots().map { it.skill }
 
 fun PlayerEntity.hasEquipped(skill: Skill): Boolean = skill in equippedSkills
 
 fun PlayerEntity.equip(skill: Skill): Boolean =
-    skillContainer.getEmptySlot(skill)?.let { equip(skill, it.index) } ?: false
+    getSkillContainer(this).getEmptySlot(skill)?.let { equip(skill, it.index) } ?: false
 
 fun PlayerEntity.equip(skill: Skill, slot: SkillSlot): Boolean = equip(skill, slot.index)
 
@@ -359,11 +356,11 @@ fun PlayerEntity.equip(skill: Skill, index: Int): Boolean {
     } else if (this is ServerPlayerEntity) {
         if (skill.disabled && !skill.isEmpty) return false
         if (!skill.disabled && !hasLearned(skill)) return false
-        val slot = skillContainer.getSlot(index) ?: return false
+        val slot = getSkillContainer(this).getSlot(index) ?: return false
         if (slot.skill == skill || !slot.canEquip(skill)) return false
         val original = slot.skill
         var move = false
-        if (!skill.disabled) skillContainer.getSlot(skill)?.let { it.unequip { move = true } }
+        if (!skill.disabled) getSkillContainer(this).getSlot(skill)?.let { it.unequip { move = true } }
         if (!move) {
             if (skill.disabled) {
                 if (SkillChangeEvents.UNEQUIPPED.invoker().onUnequipped(this, slot, original).isFalse) {
@@ -393,9 +390,9 @@ fun PlayerEntity.equip(skill: Skill, index: Int): Boolean {
     return false
 }
 
-fun PlayerEntity.getSkill(slot: Int) = skillContainer.getSlot(slot)?.skill ?: Skills.EMPTY
+fun PlayerEntity.getSkill(slot: Int) = getSkillContainer(this).getSlot(slot)?.skill ?: Skills.EMPTY
 
-fun PlayerEntity.getSkill(slot: SkillSlot) = skillContainer.getSlot(slot.index)?.skill ?: Skills.EMPTY
+fun PlayerEntity.getSkill(slot: SkillSlot) = getSkillContainer(this).getSlot(slot.index)?.skill ?: Skills.EMPTY
 
 var PlayerEntity.skillExp: Int
     get() {
@@ -427,7 +424,7 @@ var PlayerEntity.skillCycle: Int
         syncData()
     }
 val PlayerEntity.levelData: SkillLevelData
-    get() = data.level
+    get() = getData(this).level
 
 private fun PlayerEntity.updateLevel() {
     updateCycle()
@@ -459,7 +456,7 @@ private fun PlayerEntity.updateCycle() {
 }
 
 val PlayerEntity.usingSkills: Set<Skill>
-    get() = skillContainer.getAllSkills { _, data -> data.using }
+    get() = getSkillContainer(this).getAllSkills { _, data -> data.using }
 
 fun PlayerEntity.startUsing(skill: Skill, data: NbtCompound? = null): Boolean {
     if (skill in usingSkills) return false
@@ -530,7 +527,7 @@ fun PlayerEntity.clearPersistentData(skill: Skill) {
     }
 }
 
-fun PlayerEntity.getData(skill: Skill): SkillData? = skillContainer.getData(skill)
+fun PlayerEntity.getData(skill: Skill): SkillData? = getSkillContainer(this).getData(skill)
 
 fun PlayerEntity.isCharging(skill: Skill): Boolean = skill is LongPressTrigger && isUsing(skill)
 

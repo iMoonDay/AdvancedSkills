@@ -1,6 +1,7 @@
 package com.imoonday.advskills_re.component.condition
 
 import com.google.gson.*
+import com.imoonday.advskills_re.component.condition.ObtainingCondition.Companion.getRangedInt
 import com.imoonday.advskills_re.init.*
 import com.imoonday.advskills_re.mixin.*
 import com.imoonday.advskills_re.util.*
@@ -76,7 +77,7 @@ sealed class ObtainingCondition : Predicate<PlayerEntity> {
             translate("obtainingCondition.hasSkill", Skills.fromIdNullable(skill)?.name ?: skill)
 
         override fun test(player: PlayerEntity): Boolean =
-            player.learnedSkills.any { it.id.toString().equalsOrMatches(skill) }
+            getLearnedSkills(player).any { it.id.toString().equalsOrMatches(skill) }
 
         override fun toNbt() = NbtCompound().apply {
             putInt(NBT_TYPE_KEY, 4)
@@ -365,7 +366,7 @@ sealed class ObtainingCondition : Predicate<PlayerEntity> {
 
         override val description: Text = translate("obtainingCondition.skillAmount", amount)
 
-        override fun test(player: PlayerEntity): Boolean = player.skillContainer.skillSize inRange amount
+        override fun test(player: PlayerEntity): Boolean = getSkillContainer(player).skillSize inRange amount
 
         override fun toNbt() = NbtCompound().apply {
             putInt(NBT_TYPE_KEY, 17)

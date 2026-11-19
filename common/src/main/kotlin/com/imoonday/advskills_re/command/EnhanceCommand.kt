@@ -39,7 +39,7 @@ object EnhanceCommand : PlayerCommand("enhance") {
         context: CommandContext<ServerCommandSource>,
         player: ServerPlayerEntity,
     ): Int {
-        player.learnedSkills.forEach { player.enhanceAll(it, false) }
+        getLearnedSkills(player).forEach { player.enhanceAll(it, false) }
         Channels.ENHANCE_SKILL_S2C.sendToPlayer(player, EnhanceSkillS2CPacket(Text.empty()))
         context.sendFeedback("enhanceSkill.all", player.displayName)
         return 1

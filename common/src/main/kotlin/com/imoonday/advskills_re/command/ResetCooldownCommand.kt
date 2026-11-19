@@ -16,7 +16,7 @@ object ResetCooldownCommand : PlayerCommand("reset-cooldown") {
         context: CommandContext<ServerCommandSource>,
         player: ServerPlayerEntity,
     ): Int {
-        player.learnedSkills.forEach { player.stopCooling(it) }
+        getLearnedSkills(player).forEach { player.stopCooling(it) }
         context.sendFeedback(
             "resetCooldown",
             player.displayName

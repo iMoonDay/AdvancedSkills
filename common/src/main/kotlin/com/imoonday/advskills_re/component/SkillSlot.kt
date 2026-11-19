@@ -103,6 +103,6 @@ sealed class SkillSlot(
             }
         }
 
-        fun isValidIndex(player: PlayerEntity, index: Int): Boolean = player.skillContainer.getSlot(index) != null
+        fun isValidIndex(player: PlayerEntity, index: Int): Boolean = getSkillContainer(player).getSlot(index) != null
     }
 }

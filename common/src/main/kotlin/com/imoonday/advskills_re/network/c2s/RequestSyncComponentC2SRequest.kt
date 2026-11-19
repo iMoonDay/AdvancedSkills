@@ -49,7 +49,7 @@ data class RequestSyncComponentC2SRequest(
         PLAYER_DATA(Channels.SYNC_PLAYER_DATA_S2C) {
 
             override fun createPacket(entity: Entity): NetworkPacket? =
-                (entity as? PlayerEntity)?.run { SyncPlayerDataS2CPacket(id, data.toNbt()) }
+                (entity as? PlayerEntity)?.run { SyncPlayerDataS2CPacket(id, getData(this).toNbt()) }
         };
 
         abstract fun createPacket(entity: Entity): NetworkPacket?
